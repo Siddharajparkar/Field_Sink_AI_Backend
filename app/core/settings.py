@@ -1,0 +1,32 @@
+"""App settings. The profile (dev, test, production) comes from the APP_PROFILE env var.
+
+Nested values use a double underscore: ADAPTERS__LLM=azure
+"""
+from functools import lru_cache
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_nested_delimiter="__", env_ignore_empty=True)
+
+    app_profile: Literal["dev", "test", "production"] = "dev"
+    log_level: str = "INFO"
+    # Names only here; real values live in the environment, never in the repo.
+    database_url: str | None = None
+    # Which adapter each port uses. Missing means "fake" (refused in production).
+    adapters: dict[str, str] = {}
+    # Secret used to hash one-time codes. Required in production; random per process otherwise.
+    otp_hash_secret: str | None = None
+    # Secret used to sign login tokens. Required in production; random per process otherwise.
+    jwt_secret: str | None = None
+    # Browser origins allowed to call the API (the frontend). JSON list in the env var, for example
+    # CORS_ORIGINS=["https://app.example.com"]. Unset means: the Vite dev server in dev and test, nothing in production.
+    cors_origins: list[str] | None = None
+    config_registry_path: str = "config/registry.yaml"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

@@ -1,0 +1,36 @@
+[
+  {
+    "engineer_id": "e-1",
+    "depot_id": "d-1",
+    "name": "Placeholder Engineer 1",
+    "email": "engineer1@example.invalid",
+    "phone": "PLACEHOLDER-PHONE-E1",
+    "skills": [
+      "m-x100",
+      "m-p200"
+    ],
+    "x-placeholder": true
+  },
+  {
+    "engineer_id": "e-2",
+    "depot_id": "d-1",
+    "name": "Placeholder Engineer 2",
+    "email": "engineer2@example.invalid",
+    "phone": "PLACEHOLDER-PHONE-E2",
+    "skills": [
+      "m-x100"
+    ],
+    "x-placeholder": true
+  },
+  {
+    "engineer_id": "e-3",
+    "depot_id": "d-1",
+    "name": "Placeholder Engineer 3",
+    "email": "engineer3@example.invalid",
+    "phone": "PLACEHOLDER-PHONE-E3",
+    "skills": [
+      "m-x100"
+    ],
+    "x-placeholder": true
+  }
+]

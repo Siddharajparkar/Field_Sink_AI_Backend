@@ -1,0 +1,29 @@
+[
+  {
+    "contact_id": "ct-1",
+    "customer_id": "c-1",
+    "name": "Placeholder Contact 1",
+    "email": "placeholder1@example.invalid",
+    "phone": "PLACEHOLDER-PHONE-1",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "ct-2",
+    "customer_id": "c-2",
+    "name": "Placeholder Contact 2",
+    "email": "placeholder2@example.invalid",
+    "phone": "PLACEHOLDER-PHONE-2",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "ct-3",
+    "customer_id": "c-3",
+    "name": "Placeholder Contact 3",
+    "email": "placeholder3@example.invalid",
+    "phone": "PLACEHOLDER-PHONE-3",
+    "is_signoff": true,
+    "x-placeholder": true
+  }
+]

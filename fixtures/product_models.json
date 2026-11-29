@@ -1,0 +1,12 @@
+[
+  {
+    "model_id": "m-x100",
+    "name": "AquaChill X100",
+    "family": "chiller"
+  },
+  {
+    "model_id": "m-p200",
+    "name": "PumpMaster P200",
+    "family": "pump"
+  }
+]

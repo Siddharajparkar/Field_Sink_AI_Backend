@@ -1,0 +1,50 @@
+[
+  {
+    "asset_id": "a-1",
+    "site_id": "s-1",
+    "model_id": "m-x100",
+    "serial_no": "SN-SAMPLE-0001",
+    "qr_code": "QR-SAMPLE-0001",
+    "install_date": "2025-01-15"
+  },
+  {
+    "asset_id": "a-2",
+    "site_id": "s-2",
+    "model_id": "m-p200",
+    "serial_no": "SN-SAMPLE-0002",
+    "qr_code": "QR-SAMPLE-0002",
+    "install_date": "2025-01-15"
+  },
+  {
+    "asset_id": "a-3",
+    "site_id": "s-3",
+    "model_id": "m-x100",
+    "serial_no": "SN-SAMPLE-0003",
+    "qr_code": "QR-SAMPLE-0003",
+    "install_date": "2025-01-15"
+  },
+  {
+    "asset_id": "a-4",
+    "site_id": "s-1",
+    "model_id": "m-p200",
+    "serial_no": "SN-SAMPLE-0004",
+    "qr_code": "QR-SAMPLE-0004",
+    "install_date": "2025-01-15"
+  },
+  {
+    "asset_id": "a-5",
+    "site_id": "s-2",
+    "model_id": "m-x100",
+    "serial_no": "SN-SAMPLE-0005",
+    "qr_code": "QR-SAMPLE-0005",
+    "install_date": "2025-01-15"
+  },
+  {
+    "asset_id": "a-6",
+    "site_id": "s-3",
+    "model_id": "m-p200",
+    "serial_no": "SN-SAMPLE-0006",
+    "qr_code": "QR-SAMPLE-0006",
+    "install_date": "2025-01-15"
+  }
+]

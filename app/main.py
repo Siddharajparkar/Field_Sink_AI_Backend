@@ -1,0 +1,51 @@
+"""App entry point. Builds the app and mounts modules by convention. Do not add routes here."""
+from contextlib import AsyncExitStack, asynccontextmanager
+
+from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.core.errors import install_error_handlers
+from app.core.logging import setup_logging
+from app.core.module_loader import API_PREFIX, mount_modules
+from app.core.settings import Settings, get_settings
+from app.core.startup_guard import check_startup
+
+DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]  # the Vite dev server
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Modules register startup/shutdown work (for example MCP session managers) in app.state.module_lifespans.
+    async with AsyncExitStack() as stack:
+        for factory in app.state.module_lifespans:
+            await stack.enter_async_context(factory())
+        yield
+
+
+def create_app(module_packages: tuple[str, ...] = ("app.modules",), settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    setup_logging(settings.log_level)
+    check_startup(settings)  # production refuses Fake and mock adapters
+    app = FastAPI(title="FieldServe AI", version="0.1.0", lifespan=lifespan)
+    app.state.module_lifespans = []
+    install_error_handlers(app)
+    origins = settings.cors_origins
+    if origins is None:
+        origins = [] if settings.app_profile == "production" else DEV_ORIGINS
+    if origins:  # credentials are needed for the httpOnly refresh cookie
+        app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True,
+                           allow_methods=["*"], allow_headers=["*"])
+
+    health = APIRouter(tags=["health"])
+
+    @health.get("/health", operation_id="getHealth")
+    def get_health() -> dict:
+        return {"status": "ok"}
+
+    app.include_router(health)  # /health for probes
+    app.include_router(health, prefix=API_PREFIX, include_in_schema=False)  # /api/v1/health as in the contract
+    mount_modules(app, module_packages, settings)
+    return app
+
+
+app = create_app()

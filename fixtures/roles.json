@@ -1,0 +1,6 @@
+[
+  {"role": "customer", "description": "Raises and follows tickets", "permissions": ["chat.use", "tickets.read.own", "signoff.give"]},
+  {"role": "engineer", "description": "Does the visits", "permissions": ["jobs.read.own", "copilot.use", "finish.use", "sync.use"]},
+  {"role": "lead", "description": "Approves, escalates, audits", "permissions": ["tickets.read.all", "approvals.decide", "audit.read", "audit.undo", "kb.read"]},
+  {"role": "admin", "description": "Users, certifications, contacts, settings", "permissions": ["admin.users", "admin.contacts", "admin.config"]}
+]

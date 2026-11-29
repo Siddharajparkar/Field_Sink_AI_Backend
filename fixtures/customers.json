@@ -1,0 +1,38 @@
+[
+  {
+    "customer_id": "c-1",
+    "name": "Sample Customer 1",
+    "sites": [
+      {
+        "site_id": "s-1",
+        "address": "1 Sample Street, Sample City",
+        "lat": 18.51,
+        "lon": 73.81
+      }
+    ]
+  },
+  {
+    "customer_id": "c-2",
+    "name": "Sample Customer 2",
+    "sites": [
+      {
+        "site_id": "s-2",
+        "address": "2 Sample Street, Sample City",
+        "lat": 18.52,
+        "lon": 73.82
+      }
+    ]
+  },
+  {
+    "customer_id": "c-3",
+    "name": "Sample Customer 3",
+    "sites": [
+      {
+        "site_id": "s-3",
+        "address": "3 Sample Street, Sample City",
+        "lat": 18.53,
+        "lon": 73.83
+      }
+    ]
+  }
+]

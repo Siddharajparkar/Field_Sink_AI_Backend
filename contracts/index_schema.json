@@ -1,0 +1,25 @@
+{
+  "$comment": "Contract C2. Source of truth is the ingestion repo; this is a pinned read-only copy. Written once here in Phase 0 and copied (open question Q8).",
+  "contract_id": "C2",
+  "version": "1.0.0",
+  "index_name": "fieldserve-kb",
+  "chunk_id": {
+    "format": "doc:section:chunk",
+    "pattern": "^[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[0-9]+$",
+    "example": "man-x100:4.2:0"
+  },
+  "fields": {
+    "chunk_id": {"type": "string", "key": true},
+    "doc_id": {"type": "string", "filterable": true},
+    "section_ref": {"type": "string"},
+    "text": {"type": "string", "searchable": true},
+    "vector": {"type": "float[]", "note": "lives only in Azure AI Search, never in Postgres. Dimensions TODO-M1 (depends on embedding model)."},
+    "acl_role": {"type": "string", "filterable": true},
+    "product_id": {"type": "string", "filterable": true},
+    "doc_type": {"type": "string", "filterable": true, "values_from": "doc_types"},
+    "content_hash": {"type": "string"},
+    "version": {"type": "string"}
+  },
+  "required_fields": ["chunk_id", "doc_id", "section_ref", "text", "acl_role", "product_id", "doc_type", "content_hash", "version"],
+  "doc_types": ["manual", "sop", "bulletin", "resolved_case", "lesson", "image_case"]
+}

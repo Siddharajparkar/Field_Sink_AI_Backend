@@ -1,0 +1,11 @@
+[
+  {
+    "wo_id": "wo-1",
+    "ticket_id": "t-2",
+    "engineer_id": "e-1",
+    "status": "in_progress",
+    "est_cost": 250.0,
+    "est_hours": 2.0,
+    "scheduled_at": "2026-11-21T10:00:00Z"
+  }
+]

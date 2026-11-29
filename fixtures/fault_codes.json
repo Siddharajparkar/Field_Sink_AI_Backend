@@ -1,0 +1,152 @@
+[
+  {
+    "fault_id": "f-01",
+    "model_id": "m-x100",
+    "code": "E01",
+    "title": "Sample fault 1",
+    "severity": "medium",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-01",
+        "description": "Worn compressor bearing",
+        "typical_fix": "Replace bearing set",
+        "typical_hours": 3.0
+      }
+    ]
+  },
+  {
+    "fault_id": "f-02",
+    "model_id": "m-x100",
+    "code": "E02",
+    "title": "Sample fault 2",
+    "severity": "high",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-02",
+        "description": "Blocked condenser coil",
+        "typical_fix": "Clean coil",
+        "typical_hours": 1.5
+      }
+    ]
+  },
+  {
+    "fault_id": "f-03",
+    "model_id": "m-x100",
+    "code": "E03",
+    "title": "Sample fault 3",
+    "severity": "low",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-03",
+        "description": "Failed pressure sensor",
+        "typical_fix": "Replace sensor",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "f-04",
+    "model_id": "m-x100",
+    "code": "E04",
+    "title": "Sample fault 4",
+    "severity": "medium",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-04",
+        "description": "Low refrigerant",
+        "typical_fix": "Leak test and recharge",
+        "typical_hours": 2.5
+      }
+    ]
+  },
+  {
+    "fault_id": "f-05",
+    "model_id": "m-x100",
+    "code": "E05",
+    "title": "Sample fault 5",
+    "severity": "high",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-05",
+        "description": "Loose power wiring",
+        "typical_fix": "Reseat and torque terminals",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "f-06",
+    "model_id": "m-p200",
+    "code": "E06",
+    "title": "Sample fault 6",
+    "severity": "low",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-06",
+        "description": "Worn compressor bearing",
+        "typical_fix": "Replace bearing set",
+        "typical_hours": 3.0
+      }
+    ]
+  },
+  {
+    "fault_id": "f-07",
+    "model_id": "m-p200",
+    "code": "E07",
+    "title": "Sample fault 7",
+    "severity": "medium",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-07",
+        "description": "Blocked condenser coil",
+        "typical_fix": "Clean coil",
+        "typical_hours": 1.5
+      }
+    ]
+  },
+  {
+    "fault_id": "f-08",
+    "model_id": "m-p200",
+    "code": "E08",
+    "title": "Sample fault 8",
+    "severity": "high",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-08",
+        "description": "Failed pressure sensor",
+        "typical_fix": "Replace sensor",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "f-09",
+    "model_id": "m-p200",
+    "code": "E09",
+    "title": "Sample fault 9",
+    "severity": "low",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-09",
+        "description": "Low refrigerant",
+        "typical_fix": "Leak test and recharge",
+        "typical_hours": 2.5
+      }
+    ]
+  },
+  {
+    "fault_id": "f-10",
+    "model_id": "m-p200",
+    "code": "E10",
+    "title": "Sample fault 10",
+    "severity": "medium",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-10",
+        "description": "Loose power wiring",
+        "typical_fix": "Reseat and torque terminals",
+        "typical_hours": 0.5
+      }
+    ]
+  }
+]

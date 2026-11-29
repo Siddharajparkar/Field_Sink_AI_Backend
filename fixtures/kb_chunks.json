@@ -1,0 +1,35 @@
+[
+  {
+    "chunk_id": "man-x100:4.2:0",
+    "doc_id": "man-x100",
+    "section_ref": "4.2",
+    "doc_type": "manual",
+    "product_id": "m-x100",
+    "acl_role": "engineer",
+    "version": "1",
+    "title": "X100 manual, cleaning the condenser",
+    "text": "Sample text: switch off power, then clean the condenser coil with low-pressure water."
+  },
+  {
+    "chunk_id": "sop-safety:1.1:0",
+    "doc_id": "sop-safety",
+    "section_ref": "1.1",
+    "doc_type": "sop",
+    "product_id": "m-x100",
+    "acl_role": "engineer",
+    "version": "1",
+    "title": "Lock-out procedure",
+    "text": "Sample text: apply lock-out before opening any panel. Shown as written."
+  },
+  {
+    "chunk_id": "bul-007:2:0",
+    "doc_id": "bul-007",
+    "section_ref": "2",
+    "doc_type": "bulletin",
+    "product_id": "m-p200",
+    "acl_role": "engineer",
+    "version": "1",
+    "title": "P200 bearing bulletin",
+    "text": "Sample text: early P200 units can show bearing noise; inspect before replacing the pump."
+  }
+]
