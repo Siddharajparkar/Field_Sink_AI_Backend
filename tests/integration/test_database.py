@@ -2,7 +2,6 @@ import os
 import re
 import subprocess
 import sys
-from pathlib import Path
 
 import psycopg
 import pytest
@@ -50,17 +49,25 @@ def test_upgrade_creates_every_plan_table_and_downgrade_removes_them(scratch_db)
     assert run_alembic(scratch_db, "upgrade", "head").returncode == 0
 
 
-def test_no_vector_columns_and_no_cross_schema_foreign_keys(scratch_db):
+def test_pgvector_extension_and_same_schema_foreign_keys(scratch_db):
     init_roles(scratch_db)
     assert run_alembic(scratch_db, "upgrade", "head").returncode == 0
     with psycopg.connect(scratch_db) as conn:
         types = conn.execute(
             "SELECT table_schema, table_name, column_name, udt_name FROM information_schema.columns "
             "WHERE table_schema IN ('svc','app','kb')").fetchall()
-        bad = [t for t in types if "vector" in t[3].lower() or "vector" in t[2].lower()]
-        assert not bad, f"vector column found: {bad}"
+        vector_columns = [t for t in types if "vector" in t[3].lower() or "vector" in t[2].lower()]
+        assert vector_columns == [("kb", "chunks", "embedding", "vector")]
         ext = conn.execute("SELECT extname FROM pg_extension").fetchall()
-        assert ("vector",) not in ext
+        assert ("vector",) in ext
+        indexes = conn.execute(
+            "SELECT indexdef FROM pg_indexes WHERE schemaname = 'kb' AND tablename = 'chunks'"
+        ).fetchall()
+        index_definitions = [index[0].lower() for index in indexes]
+        assert any("using hnsw" in definition and "vector_cosine_ops" in definition
+                   for definition in index_definitions)
+        assert any("using gin" in definition and "(tsv)" in definition
+                   for definition in index_definitions)
         fks = conn.execute(
             "SELECT n1.nspname, c1.relname, n2.nspname, c2.relname FROM pg_constraint k "
             "JOIN pg_class c1 ON c1.oid = k.conrelid JOIN pg_namespace n1 ON n1.oid = c1.relnamespace "
@@ -71,9 +78,37 @@ def test_no_vector_columns_and_no_cross_schema_foreign_keys(scratch_db):
     assert not cross, f"foreign key across schemas: {cross}"
 
 
-def test_migration_source_has_no_vector_type():
-    text = Path(ROOT / "app/db/migrations/versions/0001_initial.py").read_text(encoding="utf-8").lower()
-    assert "vector" not in text.replace("no vector columns", "").replace("no vectors", "").replace("vectors live", "")
+def test_pgvector_and_keyword_search_return_the_inserted_chunk(scratch_db):
+    init_roles(scratch_db)
+    result = run_alembic(scratch_db, "upgrade", "head")
+    assert result.returncode == 0, result.stderr
+
+    vector = [1.0] + [0.0] * 1535
+    vector_literal = "[" + ",".join(str(value) for value in vector) + "]"
+    with psycopg.connect(scratch_db, autocommit=True) as conn:
+        conn.execute(
+            "INSERT INTO kb.documents (doc_id, doc_type, status) "
+            "VALUES ('doc-1', 'manual', 'active')"
+        )
+        conn.execute(
+            "INSERT INTO kb.chunks "
+            "(chunk_id, doc_id, section_ref, chunk_text, embedding, content_hash, acl_role, product_id) "
+            "VALUES ('doc-1:1:0', 'doc-1', '1', 'pump failure repair', "
+            "%s::public.vector, 'hash-1', 'engineer', 'model-1')",
+            (vector_literal,),
+        )
+        vector_hit = conn.execute(
+            "SELECT chunk_id FROM kb.chunks "
+            "ORDER BY embedding <=> %s::public.vector LIMIT 1",
+            (vector_literal,),
+        ).fetchone()
+        keyword_hit = conn.execute(
+            "SELECT chunk_id FROM kb.chunks "
+            "WHERE tsv @@ plainto_tsquery('simple', 'pump failure')"
+        ).fetchone()
+
+    assert vector_hit == ("doc-1:1:0",)
+    assert keyword_hit == ("doc-1:1:0",)
 
 
 def test_status_check_blocks_invented_values(scratch_db):
