@@ -156,11 +156,20 @@ def test_fixture_statuses_exist_in_state_spec():
 # ---------- C2 index schema ----------
 def test_index_schema():
     schema = load_json("contracts/index_schema.json")
-    assert schema["index_name"] == "fieldserve-kb"
+    assert schema["storage"] == {
+        "engine": "PostgreSQL",
+        "extension": "vector",
+        "minimum_version": 16,
+    }
+    assert schema["table"] == "kb.chunks"
+    assert schema["columns"]["embedding"]["type"] == "vector(1536)"
+    assert schema["columns"]["tsv"]["type"] == "tsvector"
+    assert schema["columns"]["tsv"]["generated_from"] == "chunk_text"
+    assert {index["method"] for index in schema["indexes"]} == {"hnsw", "gin"}
     assert set(schema["doc_types"]) == {"manual", "sop", "bulletin", "resolved_case", "lesson", "image_case"}
-    for field in ("acl_role", "product_id", "doc_type", "content_hash", "section_ref", "version"):
-        assert field in schema["fields"]
-    assert set(schema["required_fields"]) <= set(schema["fields"])
+    for field in ("acl_role", "product_id", "content_hash", "section_ref", "chunk_text", "embedding", "tsv"):
+        assert field in schema["columns"]
+    assert set(schema["ingestion_required_fields"]) <= set(schema["columns"])
     pattern = re.compile(schema["chunk_id"]["pattern"])
     assert pattern.match(schema["chunk_id"]["example"])
     for chunk in load_json("fixtures/kb_chunks.json"):

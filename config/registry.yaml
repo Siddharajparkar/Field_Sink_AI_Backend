@@ -1,7 +1,7 @@
 # Contract C5. Every business value is a key here: type, bounds, default, owner.
 # default: null with todo: TODO-M1 means the plan gives no number. M1 decides. Nothing is invented.
 contract_id: C5
-version: 1.0.0
+version: 2.0.0
 keys:
   # ---- money and approvals ----
   approval.cost_threshold:

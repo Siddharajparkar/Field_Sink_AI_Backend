@@ -5,6 +5,7 @@
 | ID | Date and time (IST) | Contract (C1 to C9) | Version before | Version after | Type (additive or breaking) | Changed by | What changed | Why | Who is affected | Approved by (owner, consumers, M1) | Code updated on (both sides) | Pull request |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | CC-001 | 29 Nov 2026 | C1 to C9 | none | 1.0.0 | first version | M1 Siddharaj | All contracts created in Phase 0 | Start of build | Everyone | M1 | 29 Nov 2026 | (link) |
+| CC-002 | 8 Dec 2026 12:31 IST | C2 | 1.0.0 | 2.0.0 | breaking | M1 Siddharaj | Replaced the Azure AI Search index schema with the PostgreSQL `kb.chunks` contract: 1,536-dimension pgvector, generated full-text column, HNSW and GIN indexes | Align C2 with D-019 and task 720 | Backend retrieval and ingestion consumers (M1, M2, M3, M5) | M1 approved; consumer approvals pending | Pending migration | Not opened |
 
 ## Approval table (from the master plan)
 | Contract | Approves a change |

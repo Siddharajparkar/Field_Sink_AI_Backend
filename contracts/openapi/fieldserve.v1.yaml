@@ -3,7 +3,7 @@ info:
   title: FieldServe AI API
   version: 1.0.0
   x-contract-id: C1
-  x-contract-version: 1.0.0
+  x-contract-version: 2.0.0
   description: |
     Contract C1. Build against this file, not against another person's code.
     Rules: every error is RFC 7807 (application/problem+json); every write accepts

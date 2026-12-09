@@ -1,5 +1,5 @@
 contract_id: C9
-version: 1.0.0
+version: 2.0.0
 owner: M3
 status: DRAFT-M1   # Plan names the ticket.created webhook and these handlers; payloads are proposed.
 jobs:
