@@ -65,6 +65,13 @@ optional = ["svc.site_contacts", "svc.site_depot_distances", "svc.asset_bulletin
 order = ["svc.depots", "svc.customers", "svc.customer_contacts", "svc.sites", "svc.site_contacts",
          "svc.site_depot_distances", "svc.assets", "svc.contracts", "svc.asset_bulletin_status", "svc.stock"]
 
+[steps.work_orders_history]
+task = "154"
+file = "work_orders_history.json"
+required = ["svc.work_orders_history"]
+optional = []
+order = ["svc.work_orders_history"]
+
 [expected_counts]
 "svc.product_models" = 8          # brief: 5 (dataset has 4 families x 2 versions)
 "svc.fault_codes" = 115           # brief: ~50; only codes used by the 300 WOs (154) and 60 new tickets (156)
