@@ -57,6 +57,14 @@ optional = ["svc.service_bulletins", "svc.part_model_compat", "svc.root_cause_pa
 order = ["svc.product_models", "svc.service_bulletins", "svc.fault_codes", "svc.parts", "svc.part_model_compat",
          "svc.root_causes", "svc.root_cause_parts", "svc.root_cause_procedures", "svc.fault_parts"]
 
+[steps.installed_base]
+task = "152"
+file = "installed_base.json"
+required = ["svc.depots", "svc.customers", "svc.customer_contacts", "svc.sites", "svc.assets", "svc.contracts", "svc.stock"]
+optional = ["svc.site_contacts", "svc.site_depot_distances", "svc.asset_bulletin_status"]
+order = ["svc.depots", "svc.customers", "svc.customer_contacts", "svc.sites", "svc.site_contacts",
+         "svc.site_depot_distances", "svc.assets", "svc.contracts", "svc.asset_bulletin_status", "svc.stock"]
+
 [expected_counts]
 "svc.product_models" = 8          # brief: 5 (dataset has 4 families x 2 versions)
 "svc.fault_codes" = 115           # brief: ~50; only codes used by the 300 WOs (154) and 60 new tickets (156)
