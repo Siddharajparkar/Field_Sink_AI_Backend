@@ -50,7 +50,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | Task | Task title | Owner | Tier | SP | Planned day | Status | Done on |
 |---|---|---|---|---|---|---|---|
 | 101 | Provision Azure RG (India regions): PG Flex 16, Azure AI Search (KB index), Blob, Key... | M5 | A | 3 | Mon 30 Nov | To Do | |
-| 151 | Product catalogue: 5 models, ~50 fault codes, root-cause catalogue with fixes, parts BOM | M5 | A | 2 | Mon 30 Nov | To Do | |
+| 151 | Product catalogue: 5 models, ~50 fault codes, root-cause catalogue with fixes, parts BOM | M5 | A | 2 | Mon 30 Nov | Done | |
 | 152 | Installed base: 30 sites, 120 assets, contracts + response times, 3 depots, stock | M5 | A | 2 | Mon 30 Nov | To Do | |
 | 116 | Postgres job queue (jobs table, FOR UPDATE SKIP LOCKED, retries, dead-letter) + worker... | M3 | A | 2 | Mon 30 Nov | To Do | |
 | 157a | Seed safety set: 10 unsafe + 5 benign prompts | M3 | A | 1 | Mon 30 Nov | To Do | |
