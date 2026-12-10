@@ -1,11 +1,11 @@
 """The Postgres versions of the stores, on a migrated scratch database."""
 import psycopg
 import pytest
-from app.db.session import make_engine
 from sqlalchemy import text
 
 from app.core.audit.pg import PgAuditWriter
 from app.core.config_service import PgConfigStore, build_config_service
+from app.db.session import make_engine
 from tests.support import ROOT, run_alembic
 
 
