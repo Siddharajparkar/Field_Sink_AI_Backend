@@ -84,7 +84,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 542 | Parser: PDF to sections with section_ref (headings + page), keeps tables and warning boxes | M1 | A | 3 | Tue 1 Dec | To Do | |
 | 676 | Acceptance criteria with the manager: measurable targets (diagnosis accuracy on the... | M1 | B | 1 | Tue 1 Dec | To Do | |
 | 003 | Azure Communication Services email domain set-up | M5 | A | 1 | Wed 2 Dec | To Do | |
-| 153 | Engineers (~15) with skills/certifications + demo users for all roles | M5 | A | 1 | Wed 2 Dec | To Do | |
+| 153 | Engineers (~15) with skills/certifications + demo users for all roles | M5 | A | 1 | Wed 2 Dec | Done | |
 | 303 | svc.customer_contacts seed + customer-scoped read APIs (own assets / tickets only) | M5 | A | 2 | Wed 2 Dec | To Do | |
 | 311 | Customer Intake graph: route_intent, identify_asset, dynamic slot filling with interrupts | M5 | A | 3 | Wed 2 Dec | To Do | |
 | 124 | ticket.created webhook (HMAC-signed) → api receiver → enqueue triage job | M3 | A | 2 | Wed 2 Dec | To Do | |

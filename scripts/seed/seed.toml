@@ -65,6 +65,14 @@ optional = ["svc.site_contacts", "svc.site_depot_distances", "svc.asset_bulletin
 order = ["svc.depots", "svc.customers", "svc.customer_contacts", "svc.sites", "svc.site_contacts",
          "svc.site_depot_distances", "svc.assets", "svc.contracts", "svc.asset_bulletin_status", "svc.stock"]
 
+[steps.engineers_users]
+task = "153"
+file = "engineers.json"
+required = ["app.roles", "svc.engineers", "svc.engineer_skills", "svc.engineer_availability", "app.users"]
+optional = ["svc.certifications", "svc.engineer_certifications"]
+order = ["app.roles", "svc.certifications", "svc.engineers", "svc.engineer_skills", "svc.engineer_certifications",
+         "svc.engineer_availability", "app.users"]
+
 [steps.work_orders_history]
 task = "154"
 file = "work_orders_history.json"
