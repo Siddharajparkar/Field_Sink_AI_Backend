@@ -14,36 +14,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
       - id: detect
-        shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
-            echo "contracts_only=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            files="$(git diff --name-only "$BASE_SHA...$GITHUB_SHA")"
-          else
-            files="$(git diff --name-only "$BASE_SHA" "$GITHUB_SHA")"
-          fi
-
-          if [[ -z "$files" ]]; then
-            echo "contracts_only=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          contracts_only=true
-          while IFS= read -r path; do
-            case "$path" in
-              contracts/*|config/registry.yaml|spec/*|team/CONTRACT_LOG.md|team/DECISIONS.md|docs/plan/DECISIONS.md|tests/contract/test_contract_files.py|.github/workflows/ci.yml) ;;
-              *) contracts_only=false; break ;;
-            esac
-          done <<< "$files"
-          echo "contracts_only=$contracts_only" >> "$GITHUB_OUTPUT"
+        run: python scripts/detect_contract_scope.py
 
   test:
     needs: scope
