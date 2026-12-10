@@ -72,6 +72,15 @@ required = ["svc.work_orders_history"]
 optional = []
 order = ["svc.work_orders_history"]
 
+[steps.labelled_tickets]
+task = "156"
+file = "tickets_labelled.json"
+required = ["svc.tickets", "svc.ticket_events", "app.uploads"]
+optional = []
+order = ["svc.tickets", "svc.ticket_events", "app.uploads"]
+
+# Counts the tests check (a table is checked once its step is in this file). The brief's targets are in the comments; where the dataset differs, the user's
+# dataset (v3) is the agreed source.
 [expected_counts]
 "svc.product_models" = 8          # brief: 5 (dataset has 4 families x 2 versions)
 "svc.fault_codes" = 115           # brief: ~50; only codes used by the 300 WOs (154) and 60 new tickets (156)

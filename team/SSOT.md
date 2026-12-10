@@ -67,7 +67,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 540 | Ingestion repo bootstrap: package layout, config, CLI (ingest run), Dockerfile, lint +... | M1 | A | 2 | Mon 30 Nov | To Do | |
 | 541 | Source loader: read corpus from Blob / local folder, manifest per document (doc_id... | M1 | A | 2 | Mon 30 Nov | To Do | |
 | 154 | 300 historical work orders generated from the root-cause catalogue | M5 | A | 2 | Tue 1 Dec | Done | |
-| 156 | 60 labelled tickets with ground truth (+ ~10 error-screen photos, 8 above threshold) | M5 | A | 3 | Tue 1 Dec | To Do | |
+| 156 | 60 labelled tickets with ground truth (+ ~10 error-screen photos, 8 above threshold) | M5 | A | 3 | Tue 1 Dec | Done | |
 | 530 | Azure deployment design: environments, identity, Key Vault references, networking, CI/CD... | M5 | A | 2 | Tue 1 Dec | To Do | |
 | 114 | RBAC dependency (customer, engineer, lead, admin) + cert lookup + admin user/cert APIs | M3 | A | 2 | Tue 1 Dec | To Do | |
 | 117 | Notifications table + SSE stream + “ticket done / approval needed / escalation” events | M3 | A | 2 | Tue 1 Dec | To Do | |
