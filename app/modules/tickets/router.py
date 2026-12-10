@@ -2,14 +2,20 @@
 
 Covers tickets, approvals, the engineer's jobs and offers, the Finish steps and the lead board.
 """
+from datetime import UTC, datetime, timedelta
+
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from app.core.contract import guard
-from app.core.deps import get_config_service, get_otp_service
+from app.core.contract import contract_roles, guard
+from app.core.deps import get_config_service
 from app.core.fixtures import NOW, cursor_param, limit_param, load, paginate
-from app.core.otp import OtpResult
+from app.core.security import Claims
+from app.providers import registry
+from app.providers.notifier.interface import NotificationMessage
 
+LIST_CUSTOMER_TICKETS = contract_roles("listCustomerTickets")
+REVIEW_ROLES = contract_roles("reviewJob")
 router = APIRouter(tags=["tickets", "approvals", "engineer", "finish", "lead"])
 
 
@@ -21,9 +27,11 @@ def _find(items: list[dict], key: str, value: str, what: str) -> dict:
 
 
 # ---------------- tickets ----------------
-@router.get("/customer/tickets", operation_id="listCustomerTickets", dependencies=guard("listCustomerTickets"))
-def list_customer_tickets(limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param)):
-    return paginate([t for t in load("tickets") if t["customer_id"] == "c-1"], limit, cursor)
+@router.get("/customer/tickets", operation_id="listCustomerTickets")
+def list_customer_tickets(claims: Claims = Depends(LIST_CUSTOMER_TICKETS), limit: int = Depends(limit_param),
+                          cursor: str | None = Depends(cursor_param)):
+    # Only the caller's own account. The database enforces the same rule with row-level security (app/db/rls.py).
+    return paginate([t for t in load("tickets") if t["customer_id"] == claims.customer_id], limit, cursor)
 
 
 @router.get("/tickets", operation_id="listTickets", dependencies=guard("listTickets"))
@@ -134,35 +142,47 @@ def confirm_job_log(id: str, body: dict):
     return {**_draft(), **body}
 
 
-def _signoff_identifier(wo_id: str) -> str:
-    """The phone number of the customer's sign-off contact for this work order."""
+def _customer_of(wo_id: str) -> tuple[dict, str]:
     wo = _find(load("work_orders"), "wo_id", wo_id, "Work order")
     ticket = _find(load("tickets"), "ticket_id", wo["ticket_id"], "Ticket")
-    contact = next((c for c in load("contacts") if c["customer_id"] == ticket["customer_id"] and c["is_signoff"]), None)
-    if contact is None:
-        raise HTTPException(409, "No sign-off contact for this customer")
-    return contact["phone"]
+    return wo, ticket["customer_id"]
 
 
-@router.post("/jobs/{id}/request-signoff", operation_id="requestSignoff", status_code=202,
-             dependencies=guard("requestSignoff"))
-def request_signoff(id: str):
-    # A fresh random code per work order, sent through the OTP delivery port.
-    get_otp_service().issue(_signoff_identifier(id), "signoff", wo_id=id)
-    return {"accepted": True, "expires_in": get_config_service().require("otp.expiry_seconds")}
+def _customer_user_id(customer_id: str) -> str:
+    user = next((u for u in load("users") if u.get("customer_id") == customer_id), None)
+    return user["user_id"] if user else f"customer:{customer_id}"
 
 
-class Signoff(BaseModel):
-    code: str
-    rating: int | None = None
+@router.post("/jobs/{id}/request-review", operation_id="requestReview", status_code=202,
+             dependencies=guard("requestReview"))
+def request_review(id: str):
+    """The engineer finished: tell the customer in the app and start the review deadline (decision D-023).
+
+    No code and no text or email: the in-app notification is the whole delivery. Phase 0 stub: the deadline
+    job (review_deadline in contracts/jobs.yaml, task 332) is not queued yet.
+    """
+    _, customer_id = _customer_of(id)
+    hours = get_config_service().require("review.deadline_hours")
+    registry.get_adapter("notifier").send(NotificationMessage(
+        _customer_user_id(customer_id), "review.requested",
+        "Your job is done. Please rate it and tell us if the problem is fixed."))
+    deadline = datetime.now(UTC) + timedelta(hours=hours)
+    return {"accepted": True, "deadline_at": deadline.strftime("%Y-%m-%dT%H:%M:%SZ")}
 
 
-@router.post("/jobs/{id}/signoff", operation_id="signoffJob", dependencies=guard("signoffJob"))
-def signoff_job(id: str, body: Signoff):
-    result = get_otp_service().verify_latest(_signoff_identifier(id), "signoff", body.code, wo_id=id)
-    if result != OtpResult.OK:
-        raise HTTPException(401, "Invalid or expired code")
-    return {**_find(load("work_orders"), "wo_id", id, "Work order"), "status": "closed"}
+class Review(BaseModel):
+    stars: int = Field(ge=1, le=5)
+    text: str | None = None
+    fixed: bool
+
+
+@router.post("/jobs/{id}/review", operation_id="reviewJob")
+def review_job(id: str, body: Review, claims: Claims = Depends(REVIEW_ROLES)):
+    """Stars, a written review and 'Is the problem fixed?'. Yes closes the work order, no reopens it (in_progress)."""
+    wo, customer_id = _customer_of(id)
+    if claims.customer_id != customer_id:
+        raise HTTPException(403, "This work order belongs to another customer")
+    return {**wo, "status": "closed" if body.fixed else "in_progress"}
 
 
 @router.post("/jobs/{id}/fix-failed", operation_id="reportFixFailed", status_code=201,

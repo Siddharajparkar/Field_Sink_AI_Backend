@@ -22,6 +22,18 @@ class FakeVectorStore:
             hits.append(VectorHit(d.id, self._cosine(vector, d.vector), d.fields))
         return sorted(hits, key=lambda h: h.score, reverse=True)[:top_k]
 
+    def search_keyword(self, query: str, top_k: int = 5, filters: dict | None = None) -> list[VectorHit]:
+        words = {w.lower() for w in query.split()}
+        hits = []
+        for d in self.docs.values():
+            if filters and any(d.fields.get(k) != v for k, v in filters.items()):
+                continue
+            text_words = {w.strip(".,;:").lower() for w in str(d.fields.get("text", "")).split()}
+            matched = len(words & text_words)
+            if matched:
+                hits.append(VectorHit(d.id, matched / len(words), d.fields))
+        return sorted(hits, key=lambda h: h.score, reverse=True)[:top_k]
+
     def delete(self, ids: list[str]) -> None:
         for i in ids:
             self.docs.pop(i, None)

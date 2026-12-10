@@ -1,9 +1,9 @@
 """Job queue and the Postgres checkpointer, on a migrated scratch database."""
 import psycopg
 import pytest
+from app.db.session import make_engine
 from sqlalchemy import text
 
-from app.db.session import make_engine
 from app.jobs import registry as job_registry
 from app.jobs import runner
 from app.modules.agents import registry as graph_registry

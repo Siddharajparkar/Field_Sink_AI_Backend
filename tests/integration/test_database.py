@@ -7,14 +7,14 @@ import psycopg
 import pytest
 
 from scripts import db_init
-from tests.support import ROOT, run_alembic
+from tests.support import ROOT, database_url_for_role, run_alembic
 
 PLAN = (ROOT / "docs" / "plan" / "FieldServe_Master_Plan.md").read_text(encoding="utf-8")
 
 
 def init_roles(url):
     with psycopg.connect(url, autocommit=True) as conn:
-        for stmt in db_init.statements({"app_rw": "x", "ingest_rw": "y"}):
+        for stmt in db_init.statements({r: "x" for r in db_init.ROLES}):
             conn.execute(stmt)
 
 
@@ -32,6 +32,7 @@ def plan_tables():
     names = set()
     for cell in re.findall(r"`((?:svc|app|kb)\.[a-z_]+)`", part):
         names.add(cell)
+    names -= {"app.otp_challenges"}  # dropped by migration 0003: sign-off no longer uses one-time codes (D-043)
     return names
 
 
@@ -56,7 +57,7 @@ def test_pgvector_extension_and_same_schema_foreign_keys(scratch_db):
         types = conn.execute(
             "SELECT table_schema, table_name, column_name, udt_name FROM information_schema.columns "
             "WHERE table_schema IN ('svc','app','kb')").fetchall()
-        vector_columns = [t for t in types if "vector" in t[3].lower() or "vector" in t[2].lower()]
+        vector_columns = [t for t in types if t[3].lower() == "vector"]  # tsvector is not a vector column
         assert vector_columns == [("kb", "chunks", "embedding", "vector")]
         ext = conn.execute("SELECT extname FROM pg_extension").fetchall()
         assert ("vector",) in ext
@@ -121,32 +122,43 @@ def test_status_check_blocks_invented_values(scratch_db):
 
 
 def test_role_grants(scratch_db):
-    """P0.2 check: app_rw cannot write kb.*; ingest_rw can; ingest_rw cannot touch svc/app."""
+    """P0.2 check: app cannot write kb.*; ingest can; ingest cannot touch svc or app; agent only reads and traces."""
     init_roles(scratch_db)
     assert run_alembic(scratch_db, "upgrade", "head").returncode == 0
-    base, _, db = scratch_db.rpartition("/")
-    user_base = base.replace("postgres:@", "").replace("postgres@", "")
-    host = user_base.split("://", 1)[1]
-
     def url(role):
-        return f"postgresql://{role}@{host}/{db}"
+        return database_url_for_role(scratch_db, role)
 
-    ins_doc = "INSERT INTO kb.documents (doc_id, doc_type) VALUES ('d1','manual')"
-    with psycopg.connect(url("app_rw"), autocommit=True) as conn:
+    ins_doc = "INSERT INTO kb.documents (doc_id, doc_type, status) VALUES ('d1','manual','active')"
+    with psycopg.connect(url("app"), autocommit=True) as conn:
+        conn.execute("SELECT set_config('app.role', 'system', false)")
         conn.execute("INSERT INTO svc.customers (customer_id, name) VALUES ('c1','x')")
         conn.execute("SELECT * FROM kb.documents")
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             conn.execute(ins_doc)
-    with psycopg.connect(url("ingest_rw"), autocommit=True) as conn:
+    with psycopg.connect(url("ingest"), autocommit=True) as conn:
         conn.execute(ins_doc)
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             conn.execute("SELECT * FROM svc.customers")
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             conn.execute("SELECT * FROM app.users")
+    with psycopg.connect(url("agent"), autocommit=True) as conn:
+        conn.execute("SELECT set_config('app.role', 'system', false)")
+        conn.execute("SELECT * FROM svc.customers")
+        conn.execute("INSERT INTO app.agent_runs (run_id, graph, status) VALUES ('r1', 'triage', 'running')")
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute("INSERT INTO svc.customers (customer_id, name) VALUES ('c2','y')")
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            conn.execute("SELECT * FROM app.users")
+
+
+def test_vector_extension_is_enabled_by_db_init(scratch_db):
+    init_roles(scratch_db)
+    with psycopg.connect(scratch_db) as conn:
+        assert ("vector",) in conn.execute("SELECT extname FROM pg_extension").fetchall()
 
 
 def test_db_init_refuses_to_run_without_environment():
-    drop = {"ADMIN_DATABASE_URL", "APP_RW_PASSWORD", "INGEST_RW_PASSWORD"}
+    drop = {"ADMIN_DATABASE_URL", *(db_init.password_var(r) for r in db_init.ROLES)}
     env = {k: v for k, v in os.environ.items() if k not in drop}
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "db_init.py")], capture_output=True, text=True,
                        env=env, check=False)

@@ -73,13 +73,16 @@ def test_drill_a_new_endpoint_in_a_new_module(tmp_path, monkeypatch):
 def test_drill_b_new_table_and_migration(scratch_db, tmp_path):
     migrations = tmp_path / "migrations"
     shutil.copytree(ROOT / "app" / "db" / "migrations", migrations, ignore=shutil.ignore_patterns("__pycache__"))
-    (migrations / "versions" / "0002_drill_widgets.py").write_text(
-        'import sqlalchemy as sa\nfrom alembic import op\n\nrevision = "0002"\ndown_revision = "0001"\n'
+    (migrations / "versions" / "0099_drill_widgets.py").write_text(
+        'import sqlalchemy as sa\nfrom alembic import op\n\nrevision = "0099"\ndown_revision = "0004"\n'
         'branch_labels = None\ndepends_on = None\n\n\ndef upgrade():\n'
         '    op.create_table("drill_widgets", sa.Column("widget_id", sa.Text, primary_key=True), schema="app")\n\n\n'
         'def downgrade():\n    op.drop_table("drill_widgets", schema="app")\n', encoding="utf-8")
+    from scripts import db_init
+
     with psycopg.connect(scratch_db, autocommit=True) as conn:
-        conn.execute("CREATE SCHEMA IF NOT EXISTS app")
+        for stmt in db_init.statements({r: "x" for r in db_init.ROLES}):
+            conn.execute(stmt)
     cfg = Config()
     cfg.set_main_option("script_location", str(migrations))
     cfg.set_main_option("sqlalchemy.url", scratch_db)
@@ -91,7 +94,7 @@ def test_drill_b_new_table_and_migration(scratch_db, tmp_path):
     with drill():
         command.upgrade(cfg, "head")
         assert has_table()
-        command.downgrade(cfg, "0001")
+        command.downgrade(cfg, "0004")
         assert not has_table()
 
 
@@ -128,7 +131,7 @@ def test_drill_d_new_notifier_adapter_selected_by_config():
 
             ports = register_real_adapters()
             try:
-                prod = {"app_profile": "production", "otp_hash_secret": "s", "jwt_secret": "j"}
+                prod = {"app_profile": "production", "jwt_secret": "j"}
                 create_app(settings=Settings(adapters={**ports, "notifier": "drill_email"}, **prod))
                 with pytest.raises(StartupError):
                     create_app(settings=Settings(adapters={**ports, "notifier": "fake"}, **prod))

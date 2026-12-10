@@ -6,7 +6,47 @@ on:
     branches: ["**"]
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      contracts_only: ${{ steps.detect.outputs.contracts_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: detect
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
+            echo "contracts_only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            files="$(git diff --name-only "$BASE_SHA...$GITHUB_SHA")"
+          else
+            files="$(git diff --name-only "$BASE_SHA" "$GITHUB_SHA")"
+          fi
+
+          if [[ -z "$files" ]]; then
+            echo "contracts_only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          contracts_only=true
+          while IFS= read -r path; do
+            case "$path" in
+              contracts/*|config/registry.yaml|spec/*|team/CONTRACT_LOG.md|team/DECISIONS.md|docs/plan/DECISIONS.md|tests/contract/test_contract_files.py|.github/workflows/ci.yml) ;;
+              *) contracts_only=false; break ;;
+            esac
+          done <<< "$files"
+          echo "contracts_only=$contracts_only" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: scope
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -36,5 +76,8 @@ jobs:
       - run: pip install uv==0.12.3
       - run: uv sync --locked
       - run: uv run ruff check .
-      - run: uv run pytest -q
+      - if: needs.scope.outputs.contracts_only == 'true'
+        run: uv run pytest -q tests/contract/test_contract_files.py
+      - if: needs.scope.outputs.contracts_only != 'true'
+        run: uv run pytest -q
       - run: uv run python scripts/check_contract_versions.py

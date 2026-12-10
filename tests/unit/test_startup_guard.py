@@ -19,26 +19,24 @@ def real_adapters():
 
 def test_production_refuses_default_fake_adapters():
     with pytest.raises(StartupError) as err:
-        check_startup(Settings(app_profile="production", otp_hash_secret="s", jwt_secret="j"))
+        check_startup(Settings(app_profile="production", jwt_secret="j"))
     assert "llm" in str(err.value) and "Fake" in str(err.value)
 
 
 def test_production_refuses_create_app_with_one_fake(real_adapters):
     adapters = {**REAL, "notifier": "fake"}
     with pytest.raises(StartupError) as err:
-        create_app(settings=Settings(app_profile="production", adapters=adapters, otp_hash_secret="s", jwt_secret="j"))
+        create_app(settings=Settings(app_profile="production", adapters=adapters, jwt_secret="j"))
     assert "notifier" in str(err.value)
 
 
-def test_production_refuses_missing_secrets(real_adapters):
-    with pytest.raises(StartupError, match="OTP_HASH_SECRET"):
-        check_startup(Settings(app_profile="production", adapters=REAL, jwt_secret="j"))
+def test_production_refuses_missing_jwt_secret(real_adapters):
     with pytest.raises(StartupError, match="JWT_SECRET"):
-        check_startup(Settings(app_profile="production", adapters=REAL, otp_hash_secret="s"))
+        check_startup(Settings(app_profile="production", adapters=REAL))
 
 
 def test_production_starts_when_nothing_is_fake(real_adapters):
-    check_startup(Settings(app_profile="production", adapters=REAL, otp_hash_secret="s", jwt_secret="j"))
+    check_startup(Settings(app_profile="production", adapters=REAL, jwt_secret="j"))
 
 
 @pytest.mark.parametrize("profile", ["dev", "test"])

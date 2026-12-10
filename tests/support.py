@@ -5,14 +5,23 @@ import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
+
 from app.core.audit import MemoryAuditWriter
 from app.core.config_service import ConfigService, MemoryConfigStore, load_registry
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def database_url_for_role(database_url: str, role: str, password: str = "x") -> str:
+    """Keep the database connection options while switching to a test role."""
+    conninfo = conninfo_to_dict(database_url)
+    conninfo.update(user=role, password=password)
+    return make_conninfo(**conninfo)
+
+
 class Clock:
-    """A clock the test moves by hand. Works as seconds (config) or datetime (OTP)."""
+    """A clock the test moves by hand. Works as seconds (config) or datetime."""
 
     def __init__(self):
         self.seconds = 0.0

@@ -47,7 +47,7 @@ paths:
     post:
       tags: [auth]
       operationId: login
-      summary: Log in with phone number or email plus password
+      summary: Customer uses registered phone and email; staff use email and password
       security: []
       x-roles: [customer, engineer, lead, admin]
       parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
@@ -83,29 +83,6 @@ paths:
       x-roles: [customer, engineer, lead, admin]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Me"}}}}
-  /auth/otp/request:
-    post:
-      tags: [auth]
-      operationId: requestOtp
-      summary: Send a one-time code to a phone number or email (login by phone or email)
-      security: []
-      x-roles: [customer, engineer, lead, admin]
-      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
-      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/OtpRequest"}}}}
-      responses:
-        "202": {description: "Always the same reply, whether or not the identifier is known", content: {application/json: {schema: {$ref: "#/components/schemas/OtpAccepted"}}}}
-  /auth/otp/verify:
-    post:
-      tags: [auth]
-      operationId: verifyOtp
-      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
-      summary: Check the one-time code and return tokens
-      security: []
-      x-roles: [customer, engineer, lead, admin]
-      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/OtpVerify"}}}}
-      responses:
-        "200": {$ref: "#/components/responses/TokenResponse"}
-        "401": {$ref: "#/components/responses/Problem"}
   /auth/dev-login:
     post:
       tags: [auth]
@@ -353,26 +330,28 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/DraftLog"}}}}
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/DraftLog"}}}}
-  /jobs/{id}/request-signoff:
+  /jobs/{id}/request-review:
     post:
       tags: [finish]
-      operationId: requestSignoff
-      summary: Sends a fresh one-time code to the customer sign-off contact
+      operationId: requestReview
+      summary: Notify the customer to review the completed job
       x-roles: [engineer]
       parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
       responses:
-        "202": {description: accepted, content: {application/json: {schema: {$ref: "#/components/schemas/OtpAccepted"}}}}
-  /jobs/{id}/signoff:
+        "202": {description: accepted, content: {application/json: {schema: {$ref: "#/components/schemas/ReviewRequestAccepted"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /jobs/{id}/review:
     post:
       tags: [finish]
-      operationId: signoffJob
-      summary: Customer enters the code to sign off
-      x-roles: [engineer, customer]
+      operationId: reviewJob
+      summary: Customer rates the job and says whether the problem is fixed
+      x-roles: [customer]
       parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
-      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Signoff"}}}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/JobReview"}}}}
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/WorkOrder"}}}}
-        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
   /jobs/{id}/fix-failed:
     post:
       tags: [finish]
@@ -540,6 +519,27 @@ paths:
       parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}, {name: doc_type, in: query, schema: {type: string}}]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/KbDocumentPage"}}}}
+  /kb/uploads:
+    post:
+      tags: [kb]
+      operationId: createKbUpload
+      summary: Register a knowledge document and start ingestion
+      x-roles: [lead, admin]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/KbUploadRequest"}}}}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/KbDocument"}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+  /kb/ingestion-runs:
+    get:
+      tags: [kb]
+      operationId: listIngestionRuns
+      summary: List knowledge document ingestion status
+      x-roles: [lead, admin]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/IngestionRunPage"}}}}
   /kb/sections/{chunk_id}:
     get:
       tags: [kb]
@@ -651,34 +651,17 @@ components:
     # ----- auth -----
     LoginRequest:
       type: object
-      required: [identifier, password]
+      required: [email]
       properties:
-        identifier: {type: string, description: phone number or email}
-        password: {type: string}
+        email: {type: string}
+        phone: {type: string, nullable: true, description: Required with email for customer login}
+        password: {type: string, nullable: true, description: Required for staff login}
+        role: {type: string, nullable: true, description: Login entry role}
     DevLoginRequest:
       type: object
       required: [role]
       properties:
         role: {type: string, description: "Role name (roles are data). Default roles: customer, engineer, lead, admin."}
-    OtpRequest:
-      type: object
-      required: [identifier, purpose]
-      properties:
-        identifier: {type: string, description: phone number or email}
-        purpose: {type: string, enum: [login, signoff]}
-    OtpAccepted:
-      type: object
-      required: [accepted]
-      properties:
-        accepted: {type: boolean}
-        expires_in: {type: integer, description: seconds}
-    OtpVerify:
-      type: object
-      required: [identifier, code, purpose]
-      properties:
-        identifier: {type: string}
-        code: {type: string}
-        purpose: {type: string, enum: [login, signoff]}
     TokenResponse:
       type: object
       required: [access_token, token_type, expires_in, role]
@@ -896,6 +879,19 @@ components:
       allOf:
         - {$ref: "#/components/schemas/Page"}
         - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/WorkOrder"}}}}
+    JobReview:
+      type: object
+      required: [stars, fixed]
+      properties:
+        stars: {type: integer, minimum: 1, maximum: 5}
+        text: {type: string, nullable: true}
+        fixed: {type: boolean}
+    ReviewRequestAccepted:
+      type: object
+      required: [accepted, deadline_at]
+      properties:
+        accepted: {type: boolean}
+        deadline_at: {type: string, format: date-time}
 
     # ----- approvals / offers -----
     Approval:
@@ -1002,6 +998,30 @@ components:
       allOf:
         - {$ref: "#/components/schemas/Page"}
         - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/KbDocument"}}}}
+    KbUploadRequest:
+      type: object
+      required: [doc_type, title, product_id]
+      properties:
+        doc_type: {type: string, enum: [manual, sop, bulletin, resolved_case, lesson, image_case]}
+        title: {type: string}
+        product_id: {type: string}
+    IngestionRun:
+      type: object
+      required: [run_id, status, started_at, finished_at, counts]
+      properties:
+        run_id: {type: string}
+        status: {type: string}
+        started_at: {type: string, format: date-time}
+        finished_at: {type: string, format: date-time, nullable: true}
+        counts:
+          type: object
+          properties:
+            documents: {type: integer}
+            chunks: {type: integer}
+    IngestionRunPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/IngestionRun"}}}}
     RetrievalLog:
       type: object
       required: [log_id, query, at]
@@ -1043,12 +1063,6 @@ components:
         root_cause_id: {type: string, nullable: true}
         parts_used: {type: array, items: {type: object}}
         hours: {type: number}
-    Signoff:
-      type: object
-      required: [code]
-      properties:
-        code: {type: string}
-        rating: {type: integer, minimum: 1, maximum: 5}
     FixFailed:
       type: object
       required: [reason]

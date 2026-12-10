@@ -3,13 +3,13 @@
 **Owner:** M3
 
 ## What it does
-Tickets, approvals, the engineer's jobs and offers, the Finish steps (notes, log, sign-off by code) and the lead board.
+Tickets, approvals, the engineer's jobs and offers, the Finish steps (notes, log, customer review) and the lead board.
 
 ## Routes
 `/tickets*`, `/customer/tickets`, `/approvals*`, `/engineer/*`, `/jobs/{id}/*`, `/lead/board`, `/lead/exceptions`
 
 ## Status
-Phase 0: answers come from fixtures. Sign-off is real: a fresh code goes to the customer's sign-off contact and must be entered.
+Phase 0: answers come from fixtures. The customer review is built with the real rules: `request-review` sends an in-app notice and a 48-hour deadline, `review` takes stars, text and fixed yes or no (yes closes, no reopens).
 
 ## How to run
 ```

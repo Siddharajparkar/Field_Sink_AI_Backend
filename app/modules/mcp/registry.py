@@ -7,6 +7,7 @@ import importlib
 SERVERS = {
     "sms": "app.modules.mcp.servers.sms.server",
     "knowledge": "app.modules.mcp.servers.knowledge.server",
+    "calculator": "app.modules.mcp.servers.calculator.server",
     "toolbox": "app.modules.mcp.servers.toolbox.server",
 }
 

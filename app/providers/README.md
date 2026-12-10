@@ -1,6 +1,6 @@
 # providers (foundation)
 
-The ports: LLM, Embedder, VectorStore, Guard, BlobStore, Notifier, OTP delivery, ServiceSystem (contract C8).
+The ports: LLM, Embedder, VectorStore, Guard, BlobStore, Notifier, ServiceSystem (contract C8). Seven ports: the OTP-delivery port was removed (decision D-043).
 Each port folder has `interface.py` (the contract), `fake.py` (for dev and tests) and `azure.py`.
 Only M1 edits the interfaces. Everyone else adds adapters.
 
@@ -13,11 +13,13 @@ The production profile refuses to start if any port uses a Fake.
 2. Set `ADAPTERS__<PORT>=<name>`.
 
 ## Built so far
-| Port | Fake | Azure |
+| Port | Fake | Real adapter |
 |---|---|---|
 | llm, embedder | yes | yes (Azure OpenAI, needs `AZURE_OPENAI_*`) |
 | blobstore | yes | yes (needs `AZURE_STORAGE_*`) |
-| vectorstore, guard, notifier, otp_delivery, service_system | yes | not built yet |
+| vectorstore | yes | `pgvector` adapter (PostgreSQL `kb.chunks`, needs `DATABASE_URL`) |
+| notifier | yes | `inapp` adapter (a row in `app.notifications`, needs `DATABASE_URL`) |
+| guard, service_system | yes | not built yet |
 
 The Azure adapters were tested with stub clients only (no Azure resources existed at build time).
 
