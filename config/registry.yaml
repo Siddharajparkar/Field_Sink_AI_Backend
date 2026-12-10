@@ -1,7 +1,7 @@
 # Contract C5. Every business value is a key here: type, bounds, default, owner.
 # default: null with todo: TODO-M1 means the plan gives no number. M1 decides. Nothing is invented.
 contract_id: C5
-version: 1.0.0
+version: 2.0.0
 keys:
   # ---- money and approvals ----
   approval.cost_threshold:
@@ -17,15 +17,13 @@ keys:
   offer.expiry_minutes:
     {type: integer, min: 1, max: null, default: null, owner: M3, todo: TODO-M1, note: "How long an engineer has to accept an offer."}
 
-  # ---- OTP (login and sign-off) ----
-  otp.length:
-    {type: integer, min: 4, max: 10, default: 6, owner: M2, note: "Number of digits. Set to 6 by M1 on 29 Nov."}
-  otp.expiry_seconds:
-    {type: integer, min: 30, max: 3600, default: 600, owner: M2, note: "Plan task text says a 10-minute expiry."}
-  otp.max_attempts:
-    {type: integer, min: 1, max: 20, default: 5, owner: M2, note: "Plan task text says 5 tries."}
-  otp.rate_limit_per_hour:
-    {type: integer, min: 1, max: null, default: null, owner: M2, todo: TODO-M1}
+  # ---- review ----
+  review.deadline_hours:
+    {type: integer, min: 1, max: null, default: 48, owner: M1, note: "Close and flag a work order if the customer does not review within 48 hours."}
+
+  # ---- estimate ----
+  estimate.max_retries:
+    {type: integer, min: 0, max: null, default: 2, owner: M3, note: "Maximum estimate retries from decision D-048."}
   auth.access_token_minutes:
     {type: integer, min: 1, max: 1440, default: 15, owner: M2, note: "Task 113 in the M2 guide says access token 15 min."}
   auth.refresh_token_days:
