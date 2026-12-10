@@ -12,7 +12,7 @@ from app.main import create_app
 from app.modules.mcp.registry import SERVERS, build_server
 from tests.support import ROOT
 
-CONTRACTS = {"sms": "sms-mcp", "knowledge": "knowledge-mcp"}
+CONTRACTS = {"sms": "sms-mcp", "knowledge": "knowledge-mcp", "calculator": "calculator-mcp"}
 SAMPLE_ARGS = {
     "get_asset": {"asset_id": "a-1"}, "get_contract": {"asset_id": "a-1"},
     "check_stock": {"part_id": "p-1"}, "get_ticket": {"ticket_id": "t-1"},
@@ -20,6 +20,8 @@ SAMPLE_ARGS = {
     "get_work_order": {"wo_id": "wo-1"}, "create_work_order": {"ticket_id": "t-1", "est_cost": 10.0},
     "update_work_order_status": {"wo_id": "wo-1", "status": "in_progress"},
     "search_documents": {"query": "condenser coil"}, "get_section": {"chunk_id": "man-x100:4.2:0"},
+    "sum": {"numbers": [1.5, 2.5, 3]}, "multiply": {"a": 2.5, "b": 4}, "percent": {"value": 1200, "percent": 18},
+    "hours_to_sla": {"opened_at": "2026-12-10T08:00:00Z", "sla_hours": 4, "now": "2026-12-10T09:30:00Z"},
     "similar_work_orders": {"fault_id": "f-02"}, "propose_kb_entry": {"title": "t", "body": "b", "ticket_id": "t-1"},
 }
 
@@ -95,7 +97,17 @@ def test_mcp_stubs_are_not_mounted_in_production():
 
     try:
         ports = register_real_adapters()
-        app = create_app(settings=Settings(app_profile="production", adapters=ports, otp_hash_secret="s", jwt_secret="j"))
+        app = create_app(settings=Settings(app_profile="production", adapters=ports, jwt_secret="j"))
     finally:
         unregister_real_adapters()
     assert TestClient(app).post("/mcp/sms/mcp", json={}).status_code == 404
+
+
+def test_calculator_tools_are_exact_and_have_no_side_effects():
+    server = build_server("calculator")
+    assert call(server, "sum", {"numbers": [0.5, 0.25, 4]})["result"] == 4.75
+    assert call(server, "multiply", {"a": 2.5, "b": 1200})["result"] == 3000
+    assert call(server, "percent", {"value": 1200, "percent": 18})["result"] == 216
+    late = call(server, "hours_to_sla", {"opened_at": "2026-12-10T08:00:00Z", "sla_hours": 4,
+                                         "now": "2026-12-10T13:00:00Z"})
+    assert late["hours_left"] == -1  # one hour late

@@ -23,7 +23,7 @@ class ConfigUpdate(BaseModel):
 def get_runtime_config():
     config = get_config_service()
     flags = {k.removeprefix("flags."): bool(config.get(k)) for k in config.specs if k.startswith("flags.")}
-    limit_keys = ("images.max_upload_mb", "otp.length", "otp.expiry_seconds")
+    limit_keys = ("images.max_upload_mb", "review.deadline_hours")
     return {"flags": flags, "languages": config.get("languages.supported") or [],
             "limits": {k: config.get(k) for k in limit_keys if config.get(k) is not None}}
 
@@ -51,7 +51,7 @@ def put_config_value(key: str, body: ConfigUpdate, claims: Claims = Depends(PUT_
 # ---- admin: users, certifications, contacts (answer from fixtures in Phase 0) ----
 @router.get("/admin/users", operation_id="listUsers", dependencies=guard("listUsers"))
 def list_users(limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param)):
-    return paginate(load("users"), limit, cursor)
+    return paginate([{k: v for k, v in u.items() if k != "password_hash"} for u in load("users")], limit, cursor)
 
 
 @router.post("/admin/users", operation_id="createUser", status_code=201, dependencies=guard("createUser"))

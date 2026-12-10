@@ -18,6 +18,14 @@ def load_yaml(rel):
     return yaml.safe_load((ROOT / rel).read_text(encoding="utf-8"))
 
 
+def load_kb_contract():
+    """C2 is contracts/kb_chunks.md: text for people, one json block for the tests."""
+    text = (ROOT / "contracts" / "kb_chunks.md").read_text(encoding="utf-8")
+    assert f"**Version:** {VERSION}" in text
+    block = re.search(r"```json\n(.*?)\n```", text, flags=re.DOTALL)
+    return json.loads(block.group(1))
+
+
 def load_json(rel):
     return json.loads((ROOT / rel).read_text(encoding="utf-8"))
 
@@ -31,7 +39,8 @@ def openapi():
 def test_versions_match_contract_version_file(openapi):
     assert re.fullmatch(r"\d+\.\d+\.\d+", VERSION)
     assert openapi["info"]["x-contract-version"] == VERSION
-    assert load_json("contracts/index_schema.json")["version"] == VERSION
+    assert load_kb_contract()["version"] == VERSION
+    assert load_json("contracts/mcp/calculator-mcp.json")["version"] == VERSION
     assert load_json("contracts/mcp/sms-mcp.json")["version"] == VERSION
     assert load_json("contracts/mcp/knowledge-mcp.json")["version"] == VERSION
     for rel in ("spec/states.yaml", "config/registry.yaml", "contracts/jobs.yaml"):
@@ -70,8 +79,7 @@ def test_list_endpoints_are_paged(openapi):
 
 def test_plan_endpoint_groups_present(openapi):
     needed = [
-        "/auth/login", "/auth/refresh", "/auth/logout", "/me", "/auth/otp/request",
-        "/auth/otp/verify", "/auth/dev-login", "/config/runtime", "/admin/config/{key}",
+        "/auth/login", "/auth/refresh", "/auth/logout", "/me", "/auth/dev-login", "/config/runtime", "/admin/config/{key}",
         "/chat/threads", "/chat/threads/{id}", "/chat/threads/{id}/messages",
         "/chat/threads/{id}/stream", "/customer/tickets", "/tickets", "/tickets/{id}",
         "/tickets/{id}/timeline", "/tickets/{id}/feedback", "/approvals",
@@ -79,11 +87,11 @@ def test_plan_endpoint_groups_present(openapi):
         "/engineer/offers/{id}/accept", "/engineer/offers/{id}/reject",
         "/engineer/jobs/{id}/start", "/copilot/sessions", "/copilot/sessions/{id}/messages",
         "/copilot/sessions/{id}/stream", "/jobs/{id}/notes", "/jobs/{id}/draft-log",
-        "/jobs/{id}/confirm-log", "/jobs/{id}/request-signoff", "/jobs/{id}/signoff",
+        "/jobs/{id}/confirm-log", "/jobs/{id}/request-review", "/jobs/{id}/review",
         "/jobs/{id}/fix-failed", "/uploads", "/uploads/{id}", "/uploads/{id}/link",
         "/lead/board", "/lead/exceptions", "/audit", "/audit/{id}/undo", "/learning/report",
         "/admin/users", "/admin/certifications", "/admin/contacts", "/kb/documents",
-        "/kb/sections/{chunk_id}", "/kb/retrieval-logs", "/notifications",
+        "/kb/uploads", "/kb/ingestion-runs", "/kb/sections/{chunk_id}", "/kb/retrieval-logs", "/notifications",
         "/notifications/stream", "/sync/batch", "/health",
     ]
     missing = [p for p in needed if p not in openapi["paths"]]
@@ -106,7 +114,7 @@ FIXTURE_SCHEMAS = {
 }
 FIXTURE_COUNTS = {
     "product_models": 2, "fault_codes": 10, "customers": 3, "assets": 6, "contacts": 3,
-    "engineers": 3, "tickets": 3, "work_orders": 1, "kb_chunks": 3, "resolved_cases": 2, "users": 4,
+    "engineers": 3, "tickets": 3, "work_orders": 1, "kb_chunks": 3, "resolved_cases": 2, "users": 5,
 }
 
 
@@ -155,7 +163,7 @@ def test_fixture_statuses_exist_in_state_spec():
 
 # ---------- C2 index schema ----------
 def test_index_schema():
-    schema = load_json("contracts/index_schema.json")
+    schema = load_kb_contract()
     assert schema["storage"] == {
         "engine": "PostgreSQL",
         "extension": "vector",
@@ -179,7 +187,8 @@ def test_index_schema():
 
 
 # ---------- C3 MCP ----------
-@pytest.mark.parametrize("rel", ["contracts/mcp/sms-mcp.json", "contracts/mcp/knowledge-mcp.json"])
+@pytest.mark.parametrize("rel", ["contracts/mcp/sms-mcp.json", "contracts/mcp/knowledge-mcp.json",
+                                 "contracts/mcp/calculator-mcp.json"])
 def test_mcp_tool_schemas(rel):
     data = load_json(rel)
     names = [t["name"] for t in data["tools"]]
@@ -247,7 +256,7 @@ def test_config_registry():
 
 def test_config_registry_covers_plan_values():
     keys = set(load_yaml("config/registry.yaml")["keys"])
-    wanted = ["approval.cost_threshold", "otp.length", "otp.expiry_seconds", "otp.max_attempts",
+    wanted = ["approval.cost_threshold", "review.deadline_hours", "estimate.max_retries",
               "retention.months", "retry.max_attempts", "budget.per_ticket",
               "learning.duplicate_similarity_threshold", "languages.supported",
               "sla.response_hours_by_priority", "approval.timer_minutes_by_priority"]
@@ -257,7 +266,7 @@ def test_config_registry_covers_plan_values():
 # ---------- C9 jobs ----------
 def test_jobs_contract():
     jobs = load_yaml("contracts/jobs.yaml")
-    assert {"triage_ticket", "settle_work_order", "learn_case", "reflect_failure", "retention"} <= set(jobs["jobs"])
+    assert {"triage_ticket", "settle_work_order", "learn_case", "reflect_failure", "retention", "review_deadline", "ingest_run"} <= set(jobs["jobs"])
     for job in jobs["jobs"].values():
         Draft202012Validator.check_schema(job["payload"])
     hook = jobs["webhooks"]["ticket.created"]

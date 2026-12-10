@@ -10,10 +10,8 @@ from app.core.config_service import (
     PgConfigStore,
     build_config_service,
 )
-from app.core.otp import MemoryOtpStore, OtpService, PgOtpStore, secret_for
 from app.core.settings import get_settings
 from app.db.session import make_engine
-from app.providers import registry
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -38,15 +36,7 @@ def get_config_service() -> ConfigService:
     return build_config_service(str(path if path.is_absolute() else ROOT / path), store, get_audit_writer())
 
 
-@lru_cache
-def get_otp_service() -> OtpService:
-    engine = get_engine()
-    store = PgOtpStore(engine) if engine else MemoryOtpStore()
-    return OtpService(store, registry.get_adapter("otp_delivery"), get_config_service(),
-                      secret_for(get_settings().otp_hash_secret))
-
-
 def reset_deps() -> None:
     """For tests: forget every shared service."""
-    for fn in (get_engine, get_audit_writer, get_config_service, get_otp_service):
+    for fn in (get_engine, get_audit_writer, get_config_service):
         fn.cache_clear()

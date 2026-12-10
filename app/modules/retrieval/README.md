@@ -6,7 +6,7 @@
 Query rewrite, hybrid search, re-check in Postgres, citations. KB admin routes.
 
 ## Routes
-`/kb/documents`, `/kb/sections/{chunk_id}`, `/kb/retrieval-logs`
+`/kb/documents`, `/kb/sections/{chunk_id}`, `/kb/retrieval-logs` (the upload page routes are in `kb_admin`)
 
 ## Status
 Phase 0: answers come from the fixture chunks.
