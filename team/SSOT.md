@@ -54,7 +54,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 152 | Installed base: 30 sites, 120 assets, contracts + response times, 3 depots, stock | M5 | A | 2 | Mon 30 Nov | Done | |
 | 116 | Postgres job queue (jobs table, FOR UPDATE SKIP LOCKED, retries, dead-letter) + worker... | M3 | A | 2 | Mon 30 Nov | To Do | |
 | 157a | Seed safety set: 10 unsafe + 5 benign prompts | M3 | A | 1 | Mon 30 Nov | To Do | |
-| 171 | LangGraph state, Postgres checkpointer, agent_runs/agent_steps tracer, token cost meter | M3 | A | 2 | Mon 30 Nov | To Do | |
+| 171 | LangGraph state, Postgres checkpointer, agent_runs/agent_steps tracer, token cost meter | M3 | A | 2 | Mon 30 Nov | Done | |
 | 191 | structure_notes + draft_visit_log | M3 | A | 2 | Mon 30 Nov | To Do | |
 | 102 | Dockerfile for the api and the worker, built in CI only. No local Docker and no... | M2 | A | 2 | Mon 30 Nov | To Do | |
 | 113 | Auth: login, refresh (httpOnly cookie), logout, /me; argon2 hashing; lockout after 5 fails | M2 | A | 3 | Mon 30 Nov | To Do | |
