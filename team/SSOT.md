@@ -167,7 +167,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 712 | Sync engine: connectivity detection, exponential backoff with jitter, resumable chunked... | M4 | B | 3 | Sun 13 Dec | To Do | |
 | 393 | knowledge-mcp server: search_documents, get_section, similar_work_orders, propose_kb_entry | M1 | A | 2 | Sun 13 Dec | In Review |  |
 | 523 | Ingestion design: initial bulk run (parse, chunk, embed, upsert, idempotent ids) and... | M1 | A | 2 | Sun 13 Dec | To Do | |
-| 727 | Backend upload API (admin and lead only): store file in Blob, register document, enqueue... | M1 | A | 2 | Sun 13 Dec | To Do | |
+| 727 | Backend upload API (admin and lead only): store file in Blob, register document, enqueue... | M1 | A | 2 | Sun 13 Dec | In Review |  |
 | 302 | Session resume: latest chat thread + open-ticket summary on login | M5 | C | 2 | Mon 14 Dec | To Do | |
 | 313 | [Phase 2] Duplicate check (same asset, open, same fault; semantic match = stretch) →... | M5 | B | 2 | Mon 14 Dec | To Do | |
 | 381 | Semantic duplicate detection + customer FAQ answers from public docs only | M5 | B | 3 | Mon 14 Dec | To Do | |
