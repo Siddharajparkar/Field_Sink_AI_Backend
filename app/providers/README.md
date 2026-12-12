@@ -15,13 +15,16 @@ The production profile refuses to start if any port uses a Fake.
 ## Built so far
 | Port | Fake | Real adapter |
 |---|---|---|
-| llm, embedder | yes | yes (Azure OpenAI, needs `AZURE_OPENAI_*`) |
+| llm, embedder | yes | yes (Azure OpenAI or Foundry, needs `AZURE_OPENAI_*`; 10 s timeout, answer length cap, embedding size check) |
 | blobstore | yes | yes (needs `AZURE_STORAGE_*`) |
 | vectorstore | yes | `pgvector` adapter (PostgreSQL `kb.chunks`, needs `DATABASE_URL`) |
 | notifier | yes | `inapp` adapter (a row in `app.notifications`, needs `DATABASE_URL`) |
-| guard, service_system | yes | not built yet |
+| guard | yes | yes (`azure`: Azure AI Content Safety over HTTPS, Prompt Shields on input; fails closed; needs `AZURE_CONTENT_SAFETY_*`) |
+| service_system | yes | not built yet (M2, task 673) |
 
-The Azure adapters were tested with stub clients only (no Azure resources existed at build time).
+There is no Azure vector store (vectors are in PostgreSQL, D-019) and no mailer (no email or SMS, D-023: the in-app notifier is the notifier).
+
+The Azure adapters are tested with stub clients and a mock HTTP transport, so the normal tests never call Azure and cost nothing. `tests/smoke` has three opt-in checks against the real resources (`AZURE_SMOKE=1`, a few cents).
 
 ## Test
 `uv run pytest -q tests/unit/test_ports.py tests/unit/test_azure_adapters.py tests/unit/test_startup_guard.py`
