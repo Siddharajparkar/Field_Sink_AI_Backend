@@ -9,7 +9,13 @@ Query rewrite, hybrid search, re-check in Postgres, citations. KB admin routes.
 `/kb/documents`, `/kb/sections/{chunk_id}`, `/kb/retrieval-logs` (the upload page routes are in `kb_admin`)
 
 ## Status
-Phase 0: answers come from the fixture chunks.
+- **Done (task 162):** `service.search(engine, ctx, query, embedder, ...)` runs hybrid search on `kb.chunks`: one SQL gives the keyword
+  list and the vector list, both filtered by role, active document, product and document type; `fuse()` merges them (RRF);
+  the top 8 come back with chunk ids. Every search is written to `app.retrieval_logs`. Defaults come from `retrieval.top_k` (8)
+  and `retrieval.min_score` (0).
+- **Not yet:** query rewrite (550), similar work orders (164), the section viewer route (163). The routes below still answer
+  from the fixture chunks.
+- **Open:** the target "top 4 holds the gold section for 90 % of the 40 dev questions" needs the eval set (task 157, M3).
 
 ## How to run
 ```
@@ -22,6 +28,7 @@ uv run pytest -q -k contract
 ```
 
 ## Rules
+- The caller's role comes from `RlsContext`. Run searches inside `rls_transaction` (the `search` helper does): the database then repeats the access rule.
 - Other modules call this module's Python functions (`service.py`), never its tables.
 - Agents never write SQL.
 - Foundation code (`app/core`, `app/providers`, `app/db`) never imports this module.
