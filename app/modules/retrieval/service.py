@@ -49,6 +49,7 @@ class Chunk:
     sources: tuple[str, ...] = ()  # which lists found it: "keyword", "vector"
     vector_similarity: float | None = None  # cosine similarity, when the vector list found it
     keyword_rank: float | None = None  # ts_rank, when the keyword list found it
+    acl_role: str | None = None
     extra: dict = field(default_factory=dict)
 
 
@@ -68,7 +69,7 @@ vec AS (
   WHERE c.embedding IS NOT NULL AND {access}
   ORDER BY c.embedding <=> q.v, c.chunk_id LIMIT :pool
 )
-SELECT h.src, h.rnk, h.raw, c.chunk_id, c.doc_id, c.section_ref, c.chunk_text, c.product_id,
+SELECT h.src, h.rnk, h.raw, c.chunk_id, c.doc_id, c.section_ref, c.chunk_text, c.product_id, c.acl_role,
        d.doc_type, d.title, d.version
 FROM (SELECT * FROM kw UNION ALL SELECT * FROM vec) h
 JOIN kb.chunks c ON c.chunk_id = h.chunk_id
@@ -113,6 +114,11 @@ def _can_read_everything(role: str) -> bool:
     return role in STAFF_ROLES
 
 
+def role_may_read(role: str, acl_role: str | None) -> bool:
+    """The access rule in Python (same as the SQL and as migration 0004). Used where there is no database (dev mode)."""
+    return bool(role) and (_can_read_everything(role) or acl_role in (None, "public", role))
+
+
 def hybrid_search(conn, ctx: RlsContext, query: str, query_vector: list[float], *, top_k: int = DEFAULT_TOP_K,
                   min_score: float = 0.0, product_id: str | None = None,
                   doc_types: list[str] | None = None) -> list[Chunk]:
@@ -155,9 +161,32 @@ def hybrid_search(conn, ctx: RlsContext, query: str, query_vector: list[float], 
         hits.append(Chunk(chunk_id=chunk_id, doc_id=r.doc_id, section_ref=r.section_ref, text=r.chunk_text,
                           doc_type=r.doc_type, title=r.title, product_id=r.product_id, version=r.version,
                           score=score, sources=tuple(sorted(e["sources"])), vector_similarity=e["sim"],
-                          keyword_rank=e["kw"]))
+                          keyword_rank=e["kw"], acl_role=r.acl_role))
     hits.sort(key=lambda h: (-h.score, h.chunk_id))  # equal scores keep a stable order
     return hits[:top_k]
+
+
+_SECTION_SQL = """
+SELECT c.chunk_id, c.doc_id, c.section_ref, c.chunk_text, c.product_id, c.acl_role, d.doc_type, d.title, d.version
+FROM kb.chunks c JOIN kb.documents d ON d.doc_id = c.doc_id
+WHERE c.chunk_id = :chunk_id AND {access}
+"""
+
+
+def get_section(engine: Engine, ctx: RlsContext, chunk_id: str) -> Chunk | None:
+    """One chunk by id, if this caller may read it; None otherwise. None covers 'does not exist', 'document is not
+    active' and 'your role may not read it' alike, so the API can answer 404 for all three and never reveal which."""
+    if not ctx.role:
+        raise ValueError("reading a section needs the caller's role")
+    stmt = text(_SECTION_SQL.format(access=_ACCESS)).bindparams(bindparam("doc_types", type_=ARRAY(Text)))
+    with rls_transaction(engine, ctx) as conn:
+        r = conn.execute(stmt, {"chunk_id": chunk_id, "role": ctx.role, "staff": _can_read_everything(ctx.role),
+                                "product": None, "doc_types": None}).first()
+    if r is None:
+        return None
+    return Chunk(chunk_id=r.chunk_id, doc_id=r.doc_id, section_ref=r.section_ref, text=r.chunk_text,
+                 doc_type=r.doc_type, title=r.title, product_id=r.product_id, version=r.version, score=1.0,
+                 acl_role=r.acl_role)
 
 
 def log_search(engine: Engine, query: str, tier: str, hits: int, latency_ms: int) -> None:

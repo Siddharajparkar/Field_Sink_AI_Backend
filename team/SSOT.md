@@ -115,7 +115,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 214 | Admin: users, certifications, customer contacts, cost threshold | M4 | A | 2 | Thu 10 Dec | To Do | |
 | 316 | Live ticket status in chat (SSE): triaged, engineer assigned, in progress, done | M4 | A | 1 | Thu 10 Dec | To Do | |
 | 697 | Runtime config endpoint consumed by the app: feature flags, languages, limits; no... | M4 | B | 1 | Thu 10 Dec | To Do | |
-| 162 | Hybrid retrieval in PostgreSQL: one SQL for full-text rank + pgvector rank + ACL filter... | M1 | A | 3 | Thu 10 Dec | To Do | |
+| 162 | Hybrid retrieval in PostgreSQL: one SQL for full-text rank + pgvector rank + ACL filter... | M1 | A | 3 | Thu 10 Dec | In Review |  |
 | 164 | Similar-WO search in backend retrieval: fault code + model match in SQL, plus resolved... | M1 | A | 1 | Thu 10 Dec | To Do | |
 | 545 | Upserter: id doc:section:chunk, content-hash idempotent, remove stale chunks, register... | M1 | A | 2 | Thu 10 Dec | To Do | |
 | 106 | OpenTelemetry → App Insights; dashboards for latency, errors, tokens; 5xx alert | M5 | C | 2 | Fri 11 Dec | To Do | |
@@ -183,7 +183,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 582 | Frontend tests: component tests + Playwright end-to-end for customer chat, engineer... | M4 | B | 3 | Mon 14 Dec | To Do | |
 | 728 | Knowledge upload page (admin and lead only): pick files, upload, see ingestion status and... | M4 | B | 3 | Mon 14 Dec | To Do | |
 | 522 | Retrieval / RAG design: index schema, hybrid query (BM25 + vector + ACL filter, RRF)... | M1 | B | 2 | Mon 14 Dec | To Do | |
-| 550 | Query rewrite + embed query + same-SQL filter for active documents and role access (RLS... | M1 | A | 2 | Mon 14 Dec | To Do | |
+| 550 | Query rewrite + embed query + same-SQL filter for active documents and role access (RLS... | M1 | A | 2 | Mon 14 Dec | In Review |  |
 | 560 | Learn-from-closed-work-order trigger: Settle emits an event and a learn_case job picks it... | M1 | B | 1 | Mon 14 Dec | To Do | |
 | 612 | Design fast path: tier 1 exact + symptom match, tier 2 vector, gate, staleness, shadow... | M1 | B | 1 | Mon 14 Dec | To Do | |
 | 107 | Server hardening: HTTPS + reverse proxy, open ports, auto-restart of API and worker, CORS... | M5 | C | 2 | Tue 15 Dec | To Do | |
@@ -283,7 +283,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 680 | Self-healing simulation: scripted failed fix leads to a lesson, probation, and a... | M3 | C | 2 | Sun 20 Dec | To Do | |
 | 681 | Fast-path tests: wrong-fault-code case, stale case, failed case blocked, shadow... | M4 | C | 2 | Sun 20 Dec | To Do | |
 | 683 | Proof tests: blurry photo, reused photo, wrong QR, far-away location | M4 | C | 2 | Sun 20 Dec | To Do | |
-| 163 | Section viewer API (ACL-checked) behind citation chips | M1 | B | 1 | Sun 20 Dec | To Do | |
+| 163 | Section viewer API (ACL-checked) behind citation chips | M1 | B | 1 | Sun 20 Dec | In Review |  |
 | 565 | Recurring-issue recommendation: Triage and Copilot use the matching resolved case (fix... | M1 | B | 2 | Sun 20 Dec | To Do | |
 | 643 | Index gate-passed image cases (caption + text embedding, doc_type image_case) and... | M1 | B | 2 | Sun 20 Dec | To Do | |
 
