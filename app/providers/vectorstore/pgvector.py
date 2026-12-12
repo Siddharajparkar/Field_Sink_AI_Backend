@@ -12,7 +12,7 @@ DIMENSIONS = 1536
 FILTER_COLUMNS = ("doc_id", "acl_role", "product_id")  # the only fields a caller may filter on
 
 
-def _literal(vector: list[float]) -> str:
+def vector_literal(vector: list[float]) -> str:
     if len(vector) != DIMENSIONS:
         raise ValueError(f"vector must have {DIMENSIONS} numbers, got {len(vector)}")
     return "[" + ",".join(repr(float(v)) for v in vector) + "]"
@@ -44,7 +44,7 @@ class PgVectorStore:
             "content_hash = EXCLUDED.content_hash, acl_role = EXCLUDED.acl_role, "
             "product_id = EXCLUDED.product_id, index_status = EXCLUDED.index_status")
         rows = [{"id": d.id, "doc_id": d.fields.get("doc_id"), "section_ref": d.fields.get("section_ref"),
-                 "chunk_text": d.fields.get("text"), "embedding": _literal(d.vector),
+                 "chunk_text": d.fields.get("text"), "embedding": vector_literal(d.vector),
                  "content_hash": d.fields.get("content_hash"), "acl_role": d.fields.get("acl_role"),
                  "product_id": d.fields.get("product_id"), "index_status": d.fields.get("index_status", "indexed")}
                 for d in docs]
@@ -64,7 +64,7 @@ class PgVectorStore:
             "1 - (embedding <=> CAST(:q AS public.vector)) AS score FROM kb.chunks "
             f"WHERE embedding IS NOT NULL{where} ORDER BY embedding <=> CAST(:q AS public.vector) LIMIT :k")
         with self.engine.connect() as conn:
-            return self._hits(conn.execute(sql, {"q": _literal(vector), "k": top_k, **params}))
+            return self._hits(conn.execute(sql, {"q": vector_literal(vector), "k": top_k, **params}))
 
     def search_keyword(self, query: str, top_k: int = 5, filters: dict | None = None) -> list[VectorHit]:
         where, params = _where(filters)
