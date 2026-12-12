@@ -14,8 +14,8 @@ Query rewrite, hybrid search, re-check in Postgres, citations. KB admin routes.
   the top 8 come back with chunk ids. Every search is written to `app.retrieval_logs`. Defaults come from `retrieval.top_k` (8)
   and `retrieval.min_score` (0).
 - **Done (task 550):** `rewrite_query(llm, question, history)` makes a short search query with the LLM port (prompt in `prompts/retrieval/query_rewrite.v1.txt`); `run_search(..., llm=..., history=...)` uses it. Any failure keeps the original question. The caller (the Copilot) decides whether to rewrite.
-- **Not yet:** similar work orders (164), the section viewer route (163). The routes below still answer
-  from the fixture chunks.
+- **Done (task 163):** `GET /kb/sections/{chunk_id}` reads one chunk with the same access rule; forbidden, inactive and missing all answer 404. Without a database it reads the fixtures with the same rule.
+- **Not yet:** similar work orders (164, needs the seed data). `/kb/documents` and `/kb/retrieval-logs` still answer from the fixtures.
 - **Open:** the target "top 4 holds the gold section for 90 % of the 40 dev questions" needs the eval set (task 157, M3).
 
 ## How to run
