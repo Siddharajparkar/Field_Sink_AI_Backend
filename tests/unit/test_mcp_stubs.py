@@ -8,7 +8,9 @@ from jsonschema import Draft202012Validator
 
 from app.core import deps
 from app.core.settings import Settings
+from app.db.rls import RlsContext
 from app.main import create_app
+from app.modules.mcp.acting_as import acting_as
 from app.modules.mcp.registry import SERVERS, build_server
 from tests.support import ROOT
 
@@ -51,18 +53,20 @@ def test_tool_names_and_inputs_match_the_contract(name):
 def test_one_call_per_tool_matches_the_output_schema(name):
     deps.reset_deps()
     server = build_server(name)
-    for tool in contract(name)["tools"]:
-        output = call(server, tool["name"], SAMPLE_ARGS[tool["name"]])
-        errors = list(Draft202012Validator(tool["output_schema"]).iter_errors(output))
-        assert not errors, f"{tool['name']}: {errors[0].message}"
+    with acting_as(RlsContext(role="engineer")):
+        for tool in contract(name)["tools"]:
+            output = call(server, tool["name"], SAMPLE_ARGS[tool["name"]])
+            errors = list(Draft202012Validator(tool["output_schema"]).iter_errors(output))
+            assert not errors, f"{tool['name']}: {errors[0].message}"
 
 
 def test_knowledge_search_finds_the_right_chunk_and_never_returns_candidates():
     server = build_server("knowledge")
-    assert call(server, "search_documents", {"query": "condenser coil"})["hits"][0]["chunk_id"] == "man-x100:4.2:0"
-    cases = call(server, "similar_work_orders", {"fault_id": "f-06"})["cases"]
-    assert cases == []  # the only case for f-06 is a candidate
-    assert call(server, "propose_kb_entry", SAMPLE_ARGS["propose_kb_entry"])["status"] == "candidate"
+    with acting_as(RlsContext(role="engineer")):
+        assert call(server, "search_documents", {"query": "condenser coil"})["hits"][0]["chunk_id"] == "man-x100:4.2:0"
+        cases = call(server, "similar_work_orders", {"fault_id": "f-06"})["cases"]
+        assert cases == []  # the only case for f-06 is a candidate
+        assert call(server, "propose_kb_entry", SAMPLE_ARGS["propose_kb_entry"])["status"] == "candidate"
 
 
 def test_sms_work_order_threshold_rule():

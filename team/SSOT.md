@@ -116,7 +116,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 316 | Live ticket status in chat (SSE): triaged, engineer assigned, in progress, done | M4 | A | 1 | Thu 10 Dec | To Do | |
 | 697 | Runtime config endpoint consumed by the app: feature flags, languages, limits; no... | M4 | B | 1 | Thu 10 Dec | To Do | |
 | 162 | Hybrid retrieval in PostgreSQL: one SQL for full-text rank + pgvector rank + ACL filter... | M1 | A | 3 | Thu 10 Dec | In Review |  |
-| 164 | Similar-WO search in backend retrieval: fault code + model match in SQL, plus resolved... | M1 | A | 1 | Thu 10 Dec | To Do | |
+| 164 | Similar-WO search in backend retrieval: fault code + model match in SQL, plus resolved... | M1 | A | 1 | Thu 10 Dec | In Progress |  |
 | 545 | Upserter: id doc:section:chunk, content-hash idempotent, remove stale chunks, register... | M1 | A | 2 | Thu 10 Dec | To Do | |
 | 106 | OpenTelemetry → App Insights; dashboards for latency, errors, tokens; 5xx alert | M5 | C | 2 | Fri 11 Dec | To Do | |
 | 529 | Evaluation design: metrics, labelled-ticket schema, acceptance thresholds, test matrix | M5 | B | 2 | Fri 11 Dec | To Do | |
@@ -165,7 +165,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 215 | [Phase 2] Metric tiles read the latest eval-run JSON | M4 | B | 1 | Sun 13 Dec | To Do | |
 | 645 | After-photo capture in the app only (no gallery) + QR / serial scan that must match the... | M4 | B | 3 | Sun 13 Dec | To Do | |
 | 712 | Sync engine: connectivity detection, exponential backoff with jitter, resumable chunked... | M4 | B | 3 | Sun 13 Dec | To Do | |
-| 393 | knowledge-mcp server: search_documents, get_section, similar_work_orders, propose_kb_entry | M1 | A | 2 | Sun 13 Dec | To Do | |
+| 393 | knowledge-mcp server: search_documents, get_section, similar_work_orders, propose_kb_entry | M1 | A | 2 | Sun 13 Dec | In Review |  |
 | 523 | Ingestion design: initial bulk run (parse, chunk, embed, upsert, idempotent ids) and... | M1 | A | 2 | Sun 13 Dec | To Do | |
 | 727 | Backend upload API (admin and lead only): store file in Blob, register document, enqueue... | M1 | A | 2 | Sun 13 Dec | To Do | |
 | 302 | Session resume: latest chat thread + open-ticket summary on login | M5 | C | 2 | Mon 14 Dec | To Do | |

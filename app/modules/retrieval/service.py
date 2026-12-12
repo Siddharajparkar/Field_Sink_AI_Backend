@@ -10,9 +10,11 @@ The two lists are merged by reciprocal rank fusion (RRF) in plain Python (`fuse`
     from app.modules.retrieval.service import search
     hits = search(engine, ctx, "condenser not cooling", embedder, product_id="x100")
 """
+import hashlib
 import logging
 import re
 import time
+import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -187,6 +189,59 @@ def get_section(engine: Engine, ctx: RlsContext, chunk_id: str) -> Chunk | None:
     return Chunk(chunk_id=r.chunk_id, doc_id=r.doc_id, section_ref=r.section_ref, text=r.chunk_text,
                  doc_type=r.doc_type, title=r.title, product_id=r.product_id, version=r.version, score=1.0,
                  acl_role=r.acl_role)
+
+
+# ---------------- similar closed work orders and resolved cases (task 164) ----------------
+_SIMILAR_HISTORY_SQL = """
+SELECT h.history_id AS case_id, h.fix, h.hours::float8 AS hours, (a.model_id IS NOT NULL AND a.model_id = :model) AS same_model
+FROM svc.work_orders_history h LEFT JOIN svc.assets a ON a.asset_id = h.asset_id
+WHERE h.fault_id = :fault AND h.fix IS NOT NULL
+"""
+_SIMILAR_CASES_SQL = """
+SELECT case_id, fix, hours::float8 AS hours FROM app.resolved_cases
+WHERE fault_id = :fault AND status = 'active' AND fix IS NOT NULL
+"""
+SCORE_SAME_FAULT_AND_MODEL = 1.0  # a closed work order for the same fault on the same model
+SCORE_SAME_FAULT = 0.7  # same fault, another (or unknown) model
+SCORE_RESOLVED_CASE = 0.9  # an approved resolved case for the fault (cases carry no model)
+
+
+def similar_cases(engine: Engine, ctx: RlsContext, fault_id: str, model_id: str | None = None,
+                  top_k: int = DEFAULT_TOP_K) -> list[dict]:
+    """Closed work orders (svc.work_orders_history) and ACTIVE resolved cases (app.resolved_cases) for a fault.
+    A candidate, probation-failed or demoted case is never returned. The fixed scores are explained above; ties
+    are broken by id so the order is stable. Returns dicts: case_id, fix, hours, score, source."""
+    if not ctx.role:
+        raise ValueError("a search needs the caller's role")
+    if top_k < 1:
+        raise ValueError("top_k must be at least 1")
+    with rls_transaction(engine, ctx) as conn:
+        history = conn.execute(text(_SIMILAR_HISTORY_SQL), {"fault": fault_id, "model": model_id}).all()
+        cases = conn.execute(text(_SIMILAR_CASES_SQL), {"fault": fault_id}).all()
+    out = [{"case_id": r.case_id, "fix": r.fix, "hours": r.hours, "source": "work_order",
+            "score": SCORE_SAME_FAULT_AND_MODEL if (model_id and r.same_model) else SCORE_SAME_FAULT} for r in history]
+    out += [{"case_id": r.case_id, "fix": r.fix, "hours": r.hours, "source": "resolved_case",
+             "score": SCORE_RESOLVED_CASE} for r in cases]
+    out.sort(key=lambda c: (-c["score"], c["case_id"]))
+    return out[:top_k]
+
+
+def propose_candidate(engine: Engine, ctx: RlsContext, title: str, body: str, ticket_id: str) -> dict:
+    """Store a proposed knowledge entry as a CANDIDATE resolved case. It is never a chunk and never returned by
+    search or by `similar_cases` until the automatic gates (tasks 700, 701) make it active. The same proposal twice
+    gives the same case (the fingerprint is unique). The real duplicate rules are tasks 562 to 564."""
+    if not ctx.role or ctx.role == "anonymous":
+        raise PermissionError("proposing an entry needs a signed-in caller")
+    fingerprint = "proposal:" + hashlib.sha256(f"{ticket_id}\n{title.strip()}\n{body.strip()}".encode()).hexdigest()[:40]
+    case_id = f"cand-{uuid.uuid4().hex[:12]}"
+    with rls_transaction(engine, ctx) as conn:
+        conn.execute(text(
+            "INSERT INTO app.resolved_cases (case_id, ticket_id, fingerprint, status, fix) "
+            "VALUES (:id, :ticket, :fp, 'candidate', :fix) ON CONFLICT (fingerprint) DO NOTHING"),
+            {"id": case_id, "ticket": ticket_id, "fp": fingerprint, "fix": f"{title.strip()}: {body.strip()}"})
+        row = conn.execute(text("SELECT case_id, status FROM app.resolved_cases WHERE fingerprint = :fp"),
+                           {"fp": fingerprint}).one()
+    return {"case_id": row.case_id, "status": row.status}
 
 
 def log_search(engine: Engine, query: str, tier: str, hits: int, latency_ms: int) -> None:
