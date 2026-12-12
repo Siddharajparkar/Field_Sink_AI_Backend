@@ -9,7 +9,11 @@ The knowledge upload page's backend (admin and lead only): store a file, registe
 `POST /kb/uploads`, `GET /kb/ingestion-runs`. (`/kb/documents`, `/kb/sections/{chunk_id}` and `/kb/retrieval-logs` are in `retrieval`.)
 
 ## Status
-Phase 0: fixed answers. Real flow: Blob store, `kb.documents` row, `ingest_run` job.
+- **Done (task 727):** `POST /kb/uploads` checks the file, stores it in Blob (`kb/uploads/<doc_id>/<name>`), queues an `ingest_run` job and answers `pending`. The same file twice gives one document and one job. Default access is staff only (`acl_role` = engineer).
+- **Done:** `GET /kb/ingestion-runs` shows the state of each ingestion job (pending, running, done, failed).
+- The API never writes `kb.*`; the ingestion worker (task 545) registers the document and its chunks.
+- **Open:** the file fields are a proposed contract change (CC-003); the 25 MB limit should become a config key.
+- Without a database (dev) a metadata-only request keeps answering the Phase 0 record.
 
 ## How to run
 ```
