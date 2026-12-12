@@ -149,7 +149,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 660 | PWA service worker: offline shell, prefetch assigned jobs and visit packs, offline banner | M4 | B | 2 | Sat 12 Dec | To Do | |
 | 661 | Local drafts for the Finish wizard + queued photo uploads and sends with background sync... | M4 | B | 3 | Sat 12 Dec | To Do | |
 | 713 | Storage resilience: request persistent storage, quota guard, compression, crash-safe... | M4 | B | 2 | Sat 12 Dec | To Do | |
-| 166 | Provider adapters (LLM, Embedder, VectorStore, Guard, Mailer, Blob) for Foundry + 10 s... | M1 | A | 3 | Sat 12 Dec | To Do | |
+| 166 | Provider adapters (LLM, Embedder, VectorStore, Guard, Mailer, Blob) for Foundry + 10 s... | M1 | A | 3 | Sat 12 Dec | In Review |  |
 | 546 | Initial bulk ingestion of the full corpus plus the 300 historical work orders as resolved... | M1 | A | 2 | Sat 12 Dec | To Do | |
 | 549 | ACL and product tagging on every chunk (acl_role, product_id) + canary tokens in... | M1 | A | 1 | Sat 12 Dec | To Do | |
 | 105 | [Phase 2] Infrastructure-as-code for the resources and a deployment guide for the app... | M5 | C | 3 | Sun 13 Dec | To Do | |
