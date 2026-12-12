@@ -21,7 +21,7 @@ Commands are for **Windows PowerShell**. Every step ends with **"You should see"
 
 ## 1. What you are setting up
 - **The backend:** one Python app (FastAPI). It serves the API, and can also serve the built frontend. A worker process runs background jobs from the same code.
-- **The tests:** 296 tests. They start **their own throwaway PostgreSQL 16 with pgvector** from a Python package (`pgserver`), so the database layer, row-level security and vector search are tested on your laptop. Nothing is installed system-wide and nothing is left behind.
+- **The tests:** 311 tests. They start **their own throwaway PostgreSQL 16 with pgvector** from a Python package (`pgserver`), so the database layer, row-level security and vector search are tested on your laptop. Nothing is installed system-wide and nothing is left behind.
 - **No cloud is needed to develop.** Without `DATABASE_URL` the app keeps its config and audit log in memory and answers from the shared fixtures. The shared Azure database, Foundry and Blob are used later, by M1 and M5 (section 9).
 
 This codebase is the branch `feature/m1-backend-rag`, built on GitHub's `feature/FSA-720-pgvector` (commit `3b18a5f`) **plus M1's later work** (retrieval and the tasks after it).
@@ -195,7 +195,7 @@ If `uv` picks the wrong Python, tell it: `uv sync --frozen --python 3.12` (or `3
 ```
 uv run pytest -q
 ```
-You should see: **`296 passed`**. A few log lines about `pgserver` at the end are normal.
+You should see: **`311 passed`**. A few log lines about `pgserver` at the end are normal.
 
 **Step 3. Style check** (CI runs this too).
 ```
@@ -325,7 +325,7 @@ Never run these against a shared database unless M1 says so. All values come fro
 - [ ] The zip has `uv.lock` and no `.venv`, `.git`, `.env`
 - [ ] On the office laptop, the mirror copy preview (5.2 step 5) showed only expected deletions
 - [ ] `uv sync --frozen` finished without errors
-- [ ] `uv run pytest -q` shows **296 passed**
+- [ ] `uv run pytest -q` shows **311 passed**
 - [ ] `uv run ruff check .` shows `All checks passed!`
 - [ ] http://127.0.0.1:8000/health shows `{"status":"ok"}`
 - [ ] Customer login (phone and email) and staff login (email and password) work; email alone gives `401`
