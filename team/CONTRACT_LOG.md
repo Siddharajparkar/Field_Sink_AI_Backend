@@ -20,3 +20,4 @@
 | C8 Ports | M1 + adapter owner |
 | C9 Jobs and webhooks | M3 + M1 |
 Breaking change: every consumer must approve. Emergency: M1 alone, then log within 1 hour.
+| CC-003 | 13 Dec 2026 | C1, C9 | 2.0.0 | 2.0.0 (proposed, not merged) | additive | M1 Siddharaj (built with Claude) | C1: `KbUploadRequest` gets optional `file_name`, `content_base64` and `acl_role` (public, engineer, lead); C9: the `ingest_run` payload gets optional `doc_type`, `title`, `product_id`, `acl_role`, `version`, `blob_path`, `file_name`, `content_hash`, `uploaded_by`; `IngestionRun` rows may carry `doc_id`. In this branch only `contracts/jobs.yaml` is edited; the OpenAPI file is not edited yet. | The 2.0.0 upload request has no way to carry the file | M4 (upload page, task 728), M3 (job contract), M2 | Not yet: needs owner M2, consumers M4 and M3, and M1 | not yet | (not opened) |
