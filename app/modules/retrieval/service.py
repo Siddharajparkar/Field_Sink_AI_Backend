@@ -14,6 +14,7 @@ import logging
 import re
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from sqlalchemy import Engine, bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY
@@ -21,6 +22,7 @@ from sqlalchemy.types import Text
 
 from app.db.rls import RlsContext, rls_transaction
 from app.providers.embedder.interface import EmbedderPort
+from app.providers.llm.interface import LLMPort
 from app.providers.vectorstore.pgvector import DIMENSIONS, vector_literal
 
 log = logging.getLogger(__name__)
@@ -29,6 +31,8 @@ STAFF_ROLES = ("lead", "admin", "system")  # same list as the policies in migrat
 RRF_K = 60  # the usual constant of reciprocal rank fusion; a rank counts 1 / (k + rank)
 POOL = 50  # candidates taken from each list before fusion
 DEFAULT_TOP_K = 8
+PROMPT_FILE = "retrieval/query_rewrite.v1.txt"  # under prompts/ (the versioned prompt store of task 692 replaces this)
+PROMPTS_DIR = Path(__file__).resolve().parents[3] / "prompts"
 
 
 @dataclass(frozen=True)
@@ -168,19 +172,79 @@ def log_search(engine: Engine, query: str, tier: str, hits: int, latency_ms: int
         log.warning("could not write app.retrieval_logs (the login may lack the right)", exc_info=True)
 
 
-def search(engine: Engine, ctx: RlsContext, query: str, embedder: EmbedderPort, *, top_k: int | None = None,
-           min_score: float | None = None, product_id: str | None = None, doc_types: list[str] | None = None,
-           config=None) -> list[Chunk]:
-    """Embed the query, search with the caller's rights, log the search. `config` is the config service (optional):
-    it supplies `retrieval.top_k` and `retrieval.min_score` when the caller does not pass them."""
+@dataclass(frozen=True)
+class RewriteResult:
+    query: str  # the text to search with (the original question when the rewrite was not used)
+    rewritten: bool
+    reason: str  # "ok", or why the original question was kept: "empty", "error"
+    tokens_in: int = 0
+    tokens_out: int = 0
+
+
+@dataclass(frozen=True)
+class SearchResult:
+    hits: list[Chunk]
+    query_used: str
+    rewrite: RewriteResult | None  # None when no rewrite was asked for
+
+
+def load_prompt(name: str = PROMPT_FILE) -> str:
+    return (PROMPTS_DIR / name).read_text(encoding="utf-8").strip()
+
+
+def _clean(raw: str, max_chars: int) -> str:
+    """One line of plain words: first non-empty line, labels, quotes and list marks removed, cut at a word end."""
+    line = next((ln for ln in raw.splitlines() if ln.strip()), "")
+    line = re.sub(r"^\s*(search query|query)\s*:\s*", "", line.strip(), flags=re.IGNORECASE)
+    line = re.sub(r"^[\s\-*>\d.)]+", "", line).strip(" \t\"'`")
+    line = re.sub(r"\s+", " ", line)
+    if len(line) > max_chars:
+        line = line[:max_chars].rsplit(" ", 1)[0]
+    return line
+
+
+def rewrite_query(llm: LLMPort, question: str, history: list[dict] | None = None, *, max_history_turns: int = 6,
+                  max_chars: int = 300, model: str | None = None) -> RewriteResult:
+    """Ask the LLM for a short standalone search query. Any problem keeps the original question, so a failing
+    model can slow a search down but never stop it. The question and history go in as data, after the prompt."""
+    turns = [m for m in (history or []) if m.get("role") in ("user", "assistant") and m.get("content")]
+    context = "\n".join(f"{m['role']}: {m['content']}" for m in turns[-max_history_turns:])
+    user = (f"Conversation so far:\n{context}\n\n" if context else "") + f"Question: {question}"
+    try:
+        result = llm.complete([{"role": "system", "content": load_prompt()}, {"role": "user", "content": user}],
+                              model=model)
+    except Exception:
+        log.warning("query rewrite failed; the original question is used", exc_info=True)
+        return RewriteResult(question, False, "error")
+    query = _clean(result.text or "", max_chars)
+    if not query:
+        return RewriteResult(question, False, "empty", result.tokens_in, result.tokens_out)
+    return RewriteResult(query, True, "ok", result.tokens_in, result.tokens_out)
+
+
+def run_search(engine: Engine, ctx: RlsContext, question: str, embedder: EmbedderPort, *, llm: LLMPort | None = None,
+               history: list[dict] | None = None, top_k: int | None = None, min_score: float | None = None,
+               product_id: str | None = None, doc_types: list[str] | None = None, config=None) -> SearchResult:
+    """Optionally rewrite the question (when `llm` is given), embed it, search with the caller's rights, log it.
+    `config` is the config service (optional): it supplies `retrieval.top_k` and `retrieval.min_score`.
+    The keyword list uses the words of both the question and the rewrite, so a fault code the person typed is kept."""
     if top_k is None:
         top_k = int(config.get("retrieval.top_k")) if config is not None else DEFAULT_TOP_K
     if min_score is None:
         min_score = float(config.get("retrieval.min_score") or 0.0) if config is not None else 0.0
     started = time.perf_counter()
-    vector = embedder.embed([query])[0]
+    rewrite = rewrite_query(llm, question, history) if llm is not None else None
+    query_used = rewrite.query if rewrite else question
+    keyword_text = f"{question} {rewrite.query}" if rewrite and rewrite.rewritten else question
+    vector = embedder.embed([query_used])[0]
     with rls_transaction(engine, ctx) as conn:
-        hits = hybrid_search(conn, ctx, query, vector, top_k=top_k, min_score=min_score,
+        hits = hybrid_search(conn, ctx, keyword_text, vector, top_k=top_k, min_score=min_score,
                              product_id=product_id, doc_types=doc_types)
-    log_search(engine, query, "hybrid", len(hits), int((time.perf_counter() - started) * 1000))
-    return hits
+    tier = "hybrid+rewrite" if rewrite and rewrite.rewritten else "hybrid"
+    log_search(engine, question, tier, len(hits), int((time.perf_counter() - started) * 1000))
+    return SearchResult(hits, query_used, rewrite)
+
+
+def search(engine: Engine, ctx: RlsContext, query: str, embedder: EmbedderPort, **kwargs) -> list[Chunk]:
+    """Same as `run_search`, returning only the chunks."""
+    return run_search(engine, ctx, query, embedder, **kwargs).hits
