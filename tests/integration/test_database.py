@@ -151,6 +151,22 @@ def test_role_grants(scratch_db):
             conn.execute("SELECT * FROM app.users")
 
 
+def test_migrator_login_runs_the_migrations(scratch_db):
+    """The runbook runs Alembic as migrator, not as admin (docs/SETUP.md)."""
+    init_roles(scratch_db)
+    r = run_alembic(database_url_for_role(scratch_db, "migrator"), "upgrade", "head")
+    assert r.returncode == 0, r.stderr
+    assert "kb.chunks" in tables(scratch_db)
+
+
+@pytest.mark.parametrize("role", ["app", "agent", "worker", "ingest"])
+def test_only_migrator_may_create_schemas(scratch_db, role):
+    init_roles(scratch_db)
+    url = database_url_for_role(scratch_db, role)
+    with psycopg.connect(url, autocommit=True) as conn, pytest.raises(psycopg.errors.InsufficientPrivilege):
+        conn.execute("CREATE SCHEMA not_allowed")
+
+
 def test_vector_extension_is_enabled_by_db_init(scratch_db):
     init_roles(scratch_db)
     with psycopg.connect(scratch_db) as conn:
