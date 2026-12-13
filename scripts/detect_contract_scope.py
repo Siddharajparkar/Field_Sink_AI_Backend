@@ -6,7 +6,6 @@ ALLOWED_PATHS = {
     "config/registry.yaml",
     "team/CONTRACT_LOG.md",
     "team/DECISIONS.md",
-    "docs/plan/DECISIONS.md",
     "tests/contract/test_contract_files.py",
     ".github/workflows/ci.yml",
 }
