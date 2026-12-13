@@ -96,7 +96,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 528 | UX wireframes: customer chat, engineer screen, lead dashboard, admin (360 px first) | M4 | A | 3 | Wed 9 Dec | To Do | |
 | 571 | Streaming hook (SSE) for chat, notifications and ticket status with reconnect and resume | M4 | A | 2 | Wed 9 Dec | To Do | |
 | 729 | Notification bell + in-app alert banner for all roles (review request, approval needed... | M4 | A | 2 | Wed 9 Dec | To Do | |
-| 165 | Ingestion repo: VectorStore interface + pgvector store (kb.chunks) + FakeVectorStore... | M1 | A | 2 | Wed 9 Dec | To Do | |
+| 165 | Ingestion repo: VectorStore interface + pgvector store (kb.chunks) + FakeVectorStore... | M1 | A | 2 | Wed 9 Dec | In Review | |
 | 543 | Chunker (~400 tokens, 15 % overlap) with metadata (doc, section, product, ACL) | M1 | A | 2 | Wed 9 Dec | To Do | |
 | 544 | Embedder step: batches of 16 via the Embedder interface, retry with backoff, Fake... | M1 | A | 2 | Wed 9 Dec | To Do | |
 | 304 | svc.site_contacts + contact choice for the review request in Intake | M5 | A | 1 | Thu 10 Dec | To Do | |
