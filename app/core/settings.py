@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     # Names only here; real values live in the environment, never in the repo.
     database_url: str | None = None
+    # The ingest database login, the only one that may write the knowledge tables (publishing a resolved case).
+    database_url_ingest: str | None = None
     # Which adapter each port uses. Missing means "fake" (refused in production).
     adapters: dict[str, str] = {}
     # Secret used to sign login tokens. Required in production; random per process otherwise.
