@@ -32,6 +32,7 @@ NO_SOURCE = ("No reliable source: I could not find this in the knowledge base. "
 BLOCKED = "I cannot show this answer. The problem has been recorded; please ask your lead."
 UNAVAILABLE = "The assistant is not available right now. Please try again, or use the service manual."
 PHOTO_NOTE = "(I could not use the photo: {reason}.)"
+UNKNOWN_CODE = "(The photo shows {codes}, which is not in the fault code list. Please check the code.)"
 
 
 class FixState(TypedDict, total=False):
@@ -76,7 +77,8 @@ def _done(state: FixState, node: str, status: str, output: str, **extra) -> dict
 
 
 def build_fix_graph(llm: LLMPort, tools, ctx: RlsContext, *, load_photo=None, max_photo_mb: int | None = None,
-                    top_k: int | None = None, checkpointer: Any = None):
+                    top_k: int | None = None, checkpointer: Any = None, known_codes=None):
+    """`known_codes(codes) -> set` checks codes read from a photo against the catalogue (core.catalogue)."""
     def step(state: FixState, node: str, **update) -> dict:
         return {**update, "path": [*state.get("path", []), node]}
 
@@ -92,8 +94,17 @@ def build_fix_graph(llm: LLMPort, tools, ctx: RlsContext, *, load_photo=None, ma
         except Exception:
             log.warning("vision extract failed", exc_info=True)
             return step(state, "vision_extract", photo_note=PHOTO_NOTE.format(reason="it could not be read now"))
-        return step(state, "vision_extract", photo={"error_codes": list(facts.error_codes), "model": facts.model,
-                                                    "sha256": facts.sha256})
+        note = {}
+        if known_codes is not None and facts.error_codes:
+            try:
+                unknown = sorted(set(facts.error_codes) - known_codes(facts.error_codes))
+            except Exception:
+                log.warning("catalogue check failed", exc_info=True)
+                unknown = []
+            if unknown:
+                note = {"photo_note": UNKNOWN_CODE.format(codes=", ".join(unknown))}
+        return step(state, "vision_extract", **note, photo={"error_codes": list(facts.error_codes),
+                                                            "model": facts.model, "sha256": facts.sha256})
 
     def search(state: FixState) -> dict:
         question = _question(state)

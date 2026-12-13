@@ -80,8 +80,8 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 212 | Approvals queue: draft work orders over the cost threshold (money only), cost breakdown... | M4 | A | 2 | Tue 8 Dec | To Do | |
 | 730 | Separate entry and app shell per role (customer, engineer, lead, admin). No role cards... | M4 | A | 1 | Tue 8 Dec | To Do | |
 | 542 | Parser: PDF to sections with section_ref (headings + page), keeps tables and warning boxes | M1 | A | 3 | Tue 8 Dec | To Do | |
-| 720 | pgvector migration: extension, kb.chunks (text, vector, tsvector, ACL columns), HNSW +... | M1 | A | 2 | Tue 8 Dec | To Do | |
-| 721 | RLS design note: DB roles (app, agent, worker, ingest, migrator), per-transaction... | M1 | A | 1 | Tue 8 Dec | To Do | |
+| 720 | pgvector migration: extension, kb.chunks (text, vector, tsvector, ACL columns), HNSW +... | M1 | A | 2 | Tue 8 Dec | In Review |  |
+| 721 | RLS design note: DB roles (app, agent, worker, ingest, migrator), per-transaction... | M1 | A | 1 | Tue 8 Dec | In Review |  |
 | 153 | Engineers (~15) with skills/certifications + demo users for all roles | M5 | A | 1 | Wed 9 Dec | To Do | |
 | 303 | svc.customer_contacts seed + customer-scoped read APIs (own assets / tickets only) | M5 | A | 2 | Wed 9 Dec | To Do | |
 | 311 | Customer Intake graph: route_intent, identify_asset, dynamic slot filling with interrupts | M5 | A | 3 | Wed 9 Dec | To Do | |
@@ -182,7 +182,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 334 | Review form data on Ticket 360: rating, remark, fixed yes/no (the form itself is FSA-647) | M4 | B | 1 | Mon 14 Dec | To Do | |
 | 582 | Frontend tests: component tests + Playwright end-to-end for customer chat, engineer... | M4 | B | 3 | Mon 14 Dec | To Do | |
 | 728 | Knowledge upload page (admin and lead only): pick files, upload, see ingestion status and... | M4 | B | 3 | Mon 14 Dec | To Do | |
-| 522 | Retrieval / RAG design: index schema, hybrid query (BM25 + vector + ACL filter, RRF)... | M1 | B | 2 | Mon 14 Dec | To Do | |
+| 522 | Retrieval / RAG design: index schema, hybrid query (BM25 + vector + ACL filter, RRF)... | M1 | B | 2 | Mon 14 Dec | In Review |  |
 | 550 | Query rewrite + embed query + same-SQL filter for active documents and role access (RLS... | M1 | A | 2 | Mon 14 Dec | In Review |  |
 | 560 | Learn-from-closed-work-order trigger: Settle emits an event and a learn_case job picks it... | M1 | B | 1 | Mon 14 Dec | In Progress |  |
 | 612 | Design fast path: tier 1 exact + symptom match, tier 2 vector, gate, staleness, shadow... | M1 | B | 1 | Mon 14 Dec | In Review |  |
@@ -277,7 +277,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 548 | Ingestion tests: parser and chunker unit tests, idempotency (run twice, no change), Fake... | M1 | B | 2 | Sat 19 Dec | To Do | |
 | 601 | Run the initial bulk ingestion on the deployed environment and smoke-test retrieval | M1 | B | 1 | Sat 19 Dec | To Do | |
 | 672 | Contract tests: kb.chunks table contract and chunk id checked in both the ingestion and... | M1 | C | 1 | Sat 19 Dec | To Do | |
-| 698 | Dynamic catalogue and taxonomy: fault codes, products and safety tags read from the... | M1 | B | 2 | Sat 19 Dec | To Do | |
+| 698 | Dynamic catalogue and taxonomy: fault codes, products and safety tags read from the... | M1 | B | 2 | Sat 19 Dec | In Progress |  |
 | 341 | In-app notifications and alerts only (no email, no SMS); manager "job done" alerts | M3 | B | 2 | Sun 20 Dec | To Do | |
 | 668 | Multilingual eval set (Hindi, Marathi, Hinglish) and checks | M3 | C | 1 | Sun 20 Dec | To Do | |
 | 680 | Self-healing simulation: scripted failed fix leads to a lesson, probation, and a... | M3 | C | 2 | Sun 20 Dec | To Do | |
@@ -285,7 +285,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 683 | Proof tests: blurry photo, reused photo, wrong QR, far-away location | M4 | C | 2 | Sun 20 Dec | To Do | |
 | 163 | Section viewer API (ACL-checked) behind citation chips | M1 | B | 1 | Sun 20 Dec | In Review |  |
 | 565 | Recurring-issue recommendation: Triage and Copilot use the matching resolved case (fix... | M1 | B | 2 | Sun 20 Dec | In Progress |  |
-| 643 | Index gate-passed image cases (caption + text embedding, doc_type image_case) and... | M1 | B | 2 | Sun 20 Dec | To Do | |
+| 643 | Index gate-passed image cases (caption + text embedding, doc_type image_case) and... | M1 | B | 2 | Sun 20 Dec | In Progress |  |
 
 ## 7. Contracts and versions
 | ID | Contract | File | Version | Owner | Last change |

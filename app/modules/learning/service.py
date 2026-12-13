@@ -227,12 +227,18 @@ def publish_case(engine: Engine, ingest_engine: Engine, case_id: str, embedder: 
         "acl_role": CASE_ACL, "product_id": summary.model_id})])
     with rls_transaction(engine, SYSTEM) as conn:
         conn.execute(text("UPDATE app.resolved_cases SET published_at = now() WHERE case_id = :c"), {"c": case_id})
+    from app.modules.learning.image_cases import (
+        publish_image_case,  # it imports this module's neighbours
+    )
+
+    publish_image_case(engine, ingest_engine, case_id, embedder)  # nothing to do without usable photos
     return case_chunk_id(case_id)
 
 
 def unpublish_case(engine: Engine, ingest_engine: Engine, case_id: str) -> None:
-    """Take a demoted or stale case out of search (its document becomes inactive)."""
+    """Take a demoted or stale case, and its photo entry, out of search (the documents become inactive)."""
     with ingest_engine.begin() as conn:
-        conn.execute(text("UPDATE kb.documents SET status = 'inactive' WHERE doc_id = :d"), {"d": case_doc_id(case_id)})
+        conn.execute(text("UPDATE kb.documents SET status = 'inactive' WHERE doc_id = ANY(:d)"),
+                     {"d": [case_doc_id(case_id), f"img-{case_id}"]})
     with rls_transaction(engine, SYSTEM) as conn:
         conn.execute(text("UPDATE app.resolved_cases SET published_at = NULL WHERE case_id = :c"), {"c": case_id})

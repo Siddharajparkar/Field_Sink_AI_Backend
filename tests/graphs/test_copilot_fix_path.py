@@ -205,3 +205,10 @@ def test_a_photo_that_is_too_large_is_refused():
     out, *_ = run(["q", ENOUGH, GOOD], load_photo=lambda t, u: jpeg() + b"0" * (1024 * 1024), max_photo_mb=1,
                   state={"input": "q", "ticket_id": "t-1", "upload_id": "up-1"})
     assert "too large" in out["output"]
+
+
+def test_a_code_that_is_not_in_the_catalogue_is_flagged():
+    reply = '{"error_codes": ["E126", "E999"], "model": null, "visible_text": ""}'
+    out, *_ = run([reply, "q", ENOUGH, GOOD], load_photo=lambda t, u: jpeg(), known_codes=lambda codes: {"E126"},
+                  state={"input": "q", "ticket_id": "t-1", "upload_id": "up-1"})
+    assert out["status"] == "answered" and "E999, which is not in the fault code list" in out["output"]
