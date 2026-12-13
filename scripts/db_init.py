@@ -45,6 +45,10 @@ def statements(passwords: dict[str, str]) -> list[sql.Composable]:
         out.append(sql.SQL("GRANT ALL ON SCHEMA {s} TO migrator").format(s=_i(schema)))
     out.append(sql.SQL("GRANT migrator TO CURRENT_USER"))  # so the admin login may set migrator's default privileges
     out.append(sql.SQL("CREATE EXTENSION IF NOT EXISTS vector WITH SCHEMA public"))
+    # Alembic runs as migrator, and "CREATE SCHEMA IF NOT EXISTS" needs this right even when the schema is there.
+    # The database name is only known on the server, hence the DO block.
+    out.append(sql.SQL("DO $$ BEGIN EXECUTE format('GRANT CREATE ON DATABASE %I TO migrator', "
+                       "current_database()); END $$"))
 
     def grant(role, schema, privs):
         s, r = _i(schema), _i(role)
