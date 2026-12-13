@@ -12,4 +12,7 @@ class LLMResult:
 
 class LLMPort(Protocol):
     def complete(self, messages: list[dict], *, model: str | None = None) -> LLMResult:
-        """messages: [{"role": "system"|"user"|"assistant", "content": str}]"""
+        """messages: [{"role": "system"|"user"|"assistant", "content": str}]
+
+        For a picture, `content` is a list of parts: {"type": "text", "text": ...} and
+        {"type": "image_url", "image_url": {"url": "data:image/...;base64,..."}} (the shape Azure OpenAI takes)."""

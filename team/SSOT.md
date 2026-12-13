@@ -133,9 +133,9 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 211 | Lead ticket board (priority, status, SLA risk filters) + Ticket 360 timeline view | M4 | A | 3 | Fri 11 Dec | To Do | |
 | 315 | Customer chat UI: phone + email login, streaming chat, quick-reply chips, photo, summary... | M4 | A | 3 | Fri 11 Dec | To Do | |
 | 403 | Device test pass: Android Chrome, iOS Safari, laptop Chrome/Edge — login, chat, upload... | M4 | B | 1 | Fri 11 Dec | To Do | |
-| 182 | Copilot vision_extract for error-screen / label photos (attachment_id) | M1 | A | 1 | Fri 11 Dec | To Do | |
-| 183 | Copilot fix path: query_rewrite + knowledge-mcp search + sufficiency + no-reliable-source | M1 | A | 2 | Fri 11 Dec | To Do | |
-| 184 | Copilot cited_answer with [S#] citations + verifier + canary scan | M1 | A | 3 | Fri 11 Dec | To Do | |
+| 182 | Copilot vision_extract for error-screen / label photos (attachment_id) | M1 | A | 1 | Fri 11 Dec | In Progress |  |
+| 183 | Copilot fix path: query_rewrite + knowledge-mcp search + sufficiency + no-reliable-source | M1 | A | 2 | Fri 11 Dec | In Review |  |
+| 184 | Copilot cited_answer with [S#] citations + verifier + canary scan | M1 | A | 3 | Fri 11 Dec | In Progress |  |
 | 221 | Eval harness: replay 60 tickets (40 dev / 20 hold-out) → diagnosis acc, hours MAE... | M5 | C | 3 | Sat 12 Dec | To Do | |
 | 640 | Vision confidence + fault-code check against the catalogue; low confidence triggers an... | M5 | B | 2 | Sat 12 Dec | To Do | |
 | 696 | No-hardcode checks in CI: flag business numbers and strings in policy modules, config... | M5 | C | 1 | Sat 12 Dec | To Do | |
