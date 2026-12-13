@@ -64,7 +64,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 402 | Upload widget: camera / gallery / file / drag-drop / paste, client resize, progress, retry | M4 | A | 2 | Mon 7 Dec | To Do | |
 | 524 | Split the repo skeleton into three repos (frontend, backend, ingestion); CODEOWNERS... | M1 | A | 2 | Mon 7 Dec | To Do | |
 | 540 | Ingestion repo bootstrap: package layout, config, CLI (ingest run), lint + test CI, Fake... | M1 | A | 2 | Mon 7 Dec | In Review | |
-| 541 | Source loader: read corpus from Blob / local folder, manifest per document (doc_id... | M1 | A | 2 | Mon 7 Dec | To Do | |
+| 541 | Source loader: read corpus from Blob / local folder, manifest per document (doc_id... | M1 | A | 2 | Mon 7 Dec | In Review | |
 | 154 | 300 historical work orders generated from the root-cause catalogue | M5 | A | 2 | Tue 8 Dec | To Do | |
 | 156 | 60 labelled tickets with ground truth (+ ~10 error-screen photos, 8 above threshold) | M5 | A | 3 | Tue 8 Dec | To Do | |
 | 530 | Deployment design: environments, identity, Key Vault via managed identity, single-server... | M5 | A | 2 | Tue 8 Dec | To Do | |
