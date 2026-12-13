@@ -25,3 +25,7 @@ uv run pytest -q -k config
 - Other modules call this module's Python functions (`service.py`), never its tables.
 - Agents never write SQL.
 - Foundation code (`app/core`, `app/providers`, `app/db`) never imports this module.
+
+## Catalogue (task 698, M1)
+`catalogue.py` reads products, fault codes and safety tags from the database on every call. `register` adds missing
+entries and never changes existing ones. The `ingest_run` job will call it with what the parser finds.

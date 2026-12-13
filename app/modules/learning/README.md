@@ -21,6 +21,10 @@ Learning loop built (tasks 560 to 564, 194b). `/learning/report` still counts th
 The visit log must hold, in `app.visit_logs.structured`: `symptoms`, `root_cause`, `fix_steps` (or `fix`), and optionally
 `parts`, `hours`. Without a root cause and a fix no case is made. `pii.py` removes names, phones and e-mails.
 
+Photo cases (643, `image_cases.py`): `publish_case` also indexes captions of photos with consent and status `accepted` or
+`verified` as `doc_type=image_case`; `similar_photo_cases` returns earlier cases, with 5-minute photo links only for
+photos the caller may see.
+
 ## How to run
 ```
 uv run uvicorn app.main:app --reload   (then open http://127.0.0.1:8000/docs)
