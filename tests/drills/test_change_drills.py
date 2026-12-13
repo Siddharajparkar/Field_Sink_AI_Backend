@@ -74,7 +74,7 @@ def test_drill_b_new_table_and_migration(scratch_db, tmp_path):
     migrations = tmp_path / "migrations"
     shutil.copytree(ROOT / "app" / "db" / "migrations", migrations, ignore=shutil.ignore_patterns("__pycache__"))
     (migrations / "versions" / "0099_drill_widgets.py").write_text(
-        'import sqlalchemy as sa\nfrom alembic import op\n\nrevision = "0099"\ndown_revision = "0004"\n'
+        'import sqlalchemy as sa\nfrom alembic import op\n\nrevision = "0099"\ndown_revision = "0005"\n'
         'branch_labels = None\ndepends_on = None\n\n\ndef upgrade():\n'
         '    op.create_table("drill_widgets", sa.Column("widget_id", sa.Text, primary_key=True), schema="app")\n\n\n'
         'def downgrade():\n    op.drop_table("drill_widgets", schema="app")\n', encoding="utf-8")
@@ -94,7 +94,7 @@ def test_drill_b_new_table_and_migration(scratch_db, tmp_path):
     with drill():
         command.upgrade(cfg, "head")
         assert has_table()
-        command.downgrade(cfg, "0004")
+        command.downgrade(cfg, "0005")
         assert not has_table()
 
 

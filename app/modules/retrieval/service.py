@@ -199,7 +199,7 @@ WHERE h.fault_id = :fault AND h.fix IS NOT NULL
 """
 _SIMILAR_CASES_SQL = """
 SELECT case_id, fix, hours::float8 AS hours FROM app.resolved_cases
-WHERE fault_id = :fault AND status = 'active' AND fix IS NOT NULL
+WHERE fault_id = :fault AND status = 'active' AND NOT stale AND fix IS NOT NULL
 """
 SCORE_SAME_FAULT_AND_MODEL = 1.0  # a closed work order for the same fault on the same model
 SCORE_SAME_FAULT = 0.7  # same fault, another (or unknown) model

@@ -184,8 +184,8 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 728 | Knowledge upload page (admin and lead only): pick files, upload, see ingestion status and... | M4 | B | 3 | Mon 14 Dec | To Do | |
 | 522 | Retrieval / RAG design: index schema, hybrid query (BM25 + vector + ACL filter, RRF)... | M1 | B | 2 | Mon 14 Dec | To Do | |
 | 550 | Query rewrite + embed query + same-SQL filter for active documents and role access (RLS... | M1 | A | 2 | Mon 14 Dec | In Review |  |
-| 560 | Learn-from-closed-work-order trigger: Settle emits an event and a learn_case job picks it... | M1 | B | 1 | Mon 14 Dec | To Do | |
-| 612 | Design fast path: tier 1 exact + symptom match, tier 2 vector, gate, staleness, shadow... | M1 | B | 1 | Mon 14 Dec | To Do | |
+| 560 | Learn-from-closed-work-order trigger: Settle emits an event and a learn_case job picks it... | M1 | B | 1 | Mon 14 Dec | In Progress |  |
+| 612 | Design fast path: tier 1 exact + symptom match, tier 2 vector, gate, staleness, shadow... | M1 | B | 1 | Mon 14 Dec | In Review |  |
 | 107 | Server hardening: HTTPS + reverse proxy, open ports, auto-restart of API and worker, CORS... | M5 | C | 2 | Tue 15 Dec | To Do | |
 | 233 | README, runbook, deployed URLs, credentials handover | M5 | B | 1 | Tue 15 Dec | To Do | |
 | 371 | Network lock-down: PostgreSQL, Blob and Key Vault reachable only from the app server... | M5 | C | 3 | Tue 15 Dec | To Do | |
@@ -202,10 +202,10 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 363 | Customer phone + email registered by admin (this is the login identity), contact... | M4 | B | 2 | Tue 15 Dec | To Do | |
 | 648 | Finish wizard step: "fix did not work" form with the required fields | M4 | B | 2 | Tue 15 Dec | To Do | |
 | 657 | Consent line and privacy notice in upload and location permission flow | M4 | B | 1 | Tue 15 Dec | To Do | |
-| 561 | Resolved-case builder: structured summary (model, fault code, symptoms, root cause, fix... | M1 | B | 2 | Tue 15 Dec | To Do | |
-| 562 | Exact-duplicate check: fingerprint of model + fault code + root cause + fix; same... | M1 | B | 1 | Tue 15 Dec | To Do | |
-| 563 | Semantic near-duplicate check: embed the case, search resolved cases of the same model +... | M1 | B | 2 | Tue 15 Dec | To Do | |
-| 564 | Duplicate outcome: do not ingest; link the work order to the existing entry and raise its... | M1 | B | 1 | Tue 15 Dec | To Do | |
+| 561 | Resolved-case builder: structured summary (model, fault code, symptoms, root cause, fix... | M1 | B | 2 | Tue 15 Dec | In Review |  |
+| 562 | Exact-duplicate check: fingerprint of model + fault code + root cause + fix; same... | M1 | B | 1 | Tue 15 Dec | In Review |  |
+| 563 | Semantic near-duplicate check: embed the case, search resolved cases of the same model +... | M1 | B | 2 | Tue 15 Dec | In Progress |  |
+| 564 | Duplicate outcome: do not ingest; link the work order to the existing entry and raise its... | M1 | B | 1 | Tue 15 Dec | In Review |  |
 | 223 | Tuning loop with agent owners; freeze prompts; final run | M5 | C | 2 | Wed 16 Dec | To Do | |
 | 641 | Private Blob storage by ticket, SHA-256 + perceptual hash, short-lived links | M5 | B | 2 | Wed 16 Dec | To Do | |
 | 642 | Reuse and anomaly detection: same photo on another ticket, capture far from the site... | M5 | B | 2 | Wed 16 Dec | To Do | |
@@ -223,8 +223,8 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 566 | Continuous-ingestion tests: same case twice ingests once, reworded case is not ingested... | M4 | C | 2 | Wed 16 Dec | To Do | |
 | 572 | Recommendation card on ticket detail: earlier fix, parts and how many times the same... | M4 | B | 1 | Wed 16 Dec | To Do | |
 | 547 | Incremental re-ingest: only changed documents (content hash), single-document mode used... | M1 | B | 1 | Wed 16 Dec | To Do | |
-| 630 | Fast path tier 1: exact match (model + fault code, asset history) + symptom match + top 2... | M1 | B | 2 | Wed 16 Dec | To Do | |
-| 631 | Fast path tier 2: one vector search over active (gate-passed) resolved cases only... | M1 | B | 2 | Wed 16 Dec | To Do | |
+| 630 | Fast path tier 1: exact match (model + fault code, asset history) + symptom match + top 2... | M1 | B | 2 | Wed 16 Dec | In Review |  |
+| 631 | Fast path tier 2: one vector search over active (gate-passed) resolved cases only... | M1 | B | 2 | Wed 16 Dec | In Review |  |
 | 676 | Acceptance criteria with the manager: measurable targets (diagnosis accuracy on the... | M1 | B | 1 | Wed 16 Dec | To Do | |
 | 224 | Evaluation report (metrics, failure analysis, cost per ticket) | M5 | C | 2 | Thu 17 Dec | To Do | |
 | 351 | P2 eval: assignment rule tests, login security tests, chatbot regression set | M5 | C | 2 | Thu 17 Dec | To Do | |
@@ -241,10 +241,10 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 605 | Frontend smoke test on the single server: open customer, engineer, lead and admin screens... | M4 | B | 1 | Thu 17 Dec | To Do | |
 | 647 | Customer proof and review screen: before and after photos, parts used, engineer name... | M4 | B | 2 | Thu 17 Dec | To Do | |
 | 682 | Offline tests: draft survives reload, queue syncs, duplicate send does not duplicate | M4 | C | 1 | Thu 17 Dec | To Do | |
-| 194b | Settle to ingestion path: publish a gate-passed KB entry: embed + insert into pgvector... | M1 | C | 1 | Thu 17 Dec | To Do | |
-| 624 | reflect_failure job (automated): LLM only formats the lesson from the engineer-supplied... | M1 | B | 2 | Thu 17 Dec | To Do | |
-| 625 | Entry scoring: success / failure counts, caution flag after 1 attributed failure... | M1 | B | 2 | Thu 17 Dec | To Do | |
-| 628 | Retrieval returns worked AND failed cases and exposes an "already tried" block to the... | M1 | B | 1 | Thu 17 Dec | To Do | |
+| 194b | Settle to ingestion path: publish a gate-passed KB entry: embed + insert into pgvector... | M1 | C | 1 | Thu 17 Dec | In Progress |  |
+| 624 | reflect_failure job (automated): LLM only formats the lesson from the engineer-supplied... | M1 | B | 2 | Thu 17 Dec | In Review |  |
+| 625 | Entry scoring: success / failure counts, caution flag after 1 attributed failure... | M1 | B | 2 | Thu 17 Dec | In Review |  |
+| 628 | Retrieval returns worked AND failed cases and exposes an "already tried" block to the... | M1 | B | 1 | Thu 17 Dec | In Review |  |
 | 677 | Acceptance report: one command computes every agreed target from the eval harness | M5 | C | 2 | Fri 18 Dec | To Do | |
 | 700 | Automatic gates for learning (no human): evidence gate, safety classifier... | M5 | B | 2 | Fri 18 Dec | To Do | |
 | 714 | Chaos tests: network flapping, app killed mid-upload, duplicate sends, clock skew... | M5 | C | 2 | Fri 18 Dec | To Do | |
@@ -260,8 +260,8 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 342 | Admin panel: users/roles, customer session trace (bot → agent → engineer) | M4 | B | 3 | Fri 18 Dec | To Do | |
 | 710 | Deterministic conflict rules: notes, photos, chats and failure reports are append-only... | M4 | B | 2 | Fri 18 Dec | To Do | |
 | 600 | Ingestion repo packaging: Python package + ingest_run entry point; CI test and publish... | M1 | B | 2 | Fri 18 Dec | To Do | |
-| 632 | Staleness: cases store source document versions; a changed document marks them stale... | M1 | B | 2 | Fri 18 Dec | To Do | |
-| 633 | Shadow mode: run full RAG in the background for fast-path hits, compare and log... | M1 | B | 2 | Fri 18 Dec | To Do | |
+| 632 | Staleness: cases store source document versions; a changed document marks them stale... | M1 | B | 2 | Fri 18 Dec | In Review |  |
+| 633 | Shadow mode: run full RAG in the background for fast-path hits, compare and log... | M1 | B | 2 | Fri 18 Dec | In Review |  |
 | 583 | End-to-end scenario tests across all three repos: chat to ticket, triage, engineer visit... | M5 | B | 2 | Sat 19 Dec | To Do | |
 | 671 | Nightly automation: eval run, stale-case revalidation, retention, audit digest, cost... | M5 | C | 3 | Sat 19 Dec | To Do | |
 | 678 | Dashboards for the new features: fast-path hits and shadow disagreement, duplicate rate... | M5 | C | 2 | Sat 19 Dec | To Do | |
@@ -284,7 +284,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 681 | Fast-path tests: wrong-fault-code case, stale case, failed case blocked, shadow... | M4 | C | 2 | Sun 20 Dec | To Do | |
 | 683 | Proof tests: blurry photo, reused photo, wrong QR, far-away location | M4 | C | 2 | Sun 20 Dec | To Do | |
 | 163 | Section viewer API (ACL-checked) behind citation chips | M1 | B | 1 | Sun 20 Dec | In Review |  |
-| 565 | Recurring-issue recommendation: Triage and Copilot use the matching resolved case (fix... | M1 | B | 2 | Sun 20 Dec | To Do | |
+| 565 | Recurring-issue recommendation: Triage and Copilot use the matching resolved case (fix... | M1 | B | 2 | Sun 20 Dec | In Progress |  |
 | 643 | Index gate-passed image cases (caption + text embedding, doc_type image_case) and... | M1 | B | 2 | Sun 20 Dec | To Do | |
 
 ## 7. Contracts and versions
