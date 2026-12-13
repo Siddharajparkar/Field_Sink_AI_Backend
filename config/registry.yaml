@@ -57,7 +57,13 @@ keys:
   learning.duplicate_similarity_threshold:
     {type: number, min: 0, max: 1, default: 0.92, owner: M1, note: "Plan task 563 says default 0.92, admin-tunable."}
   learning.fastpath_gate_threshold:
-    {type: number, min: 0, max: 1, default: null, owner: M1, todo: TODO-M1}
+    {type: number, min: 0, max: 1, default: 0.9, owner: M1, note: "Fast path tier 2: lowest cosine similarity of a resolved case. Cautious until real data (task 635)."}
+  learning.fastpath_symptom_overlap:
+    {type: number, min: 0, max: 1, default: 0.2, owner: M1, note: "Fast path tier 1: share of the case's symptom words the new ticket must use."}
+  learning.demote_after_failures:
+    {type: integer, min: 2, max: 100, default: 3, owner: M1, note: "Attributed failures needed before a case can be demoted."}
+  learning.demote_failure_rate:
+    {type: number, min: 0, max: 1, default: 0.5, owner: M1, note: "Share of failures needed before a case can be demoted."}
   learning.probation_days:
     {type: integer, min: 0, max: 365, default: null, owner: M1, todo: TODO-M1}
   retrieval.top_k:

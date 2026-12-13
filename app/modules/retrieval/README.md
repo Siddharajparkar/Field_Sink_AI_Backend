@@ -33,3 +33,7 @@ uv run pytest -q -k contract
 - Other modules call this module's Python functions (`service.py`), never its tables.
 - Agents never write SQL.
 - Foundation code (`app/core`, `app/providers`, `app/db`) never imports this module.
+
+## Cases and fast path (565, 628, 630 to 633)
+- `cases.py`: `case_advice` (worked, failed, already tried) and `recommend` (best earlier fix, with a citation once published).
+- `fastpath/service.py`: see `docs/FASTPATH.md`.
