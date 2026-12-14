@@ -49,12 +49,12 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | Task | Task title | Owner | Tier | SP | Planned day | Status | Done on |
 |---|---|---|---|---|---|---|---|
 | 101 | Provision Azure resource group (India regions): PostgreSQL Flexible Server 16 with... | M5 | A | 3 | Mon 7 Dec | To Do | |
-| 151 | Product catalogue: 5 models, ~50 fault codes, root-cause catalogue with fixes, parts BOM | M5 | A | 2 | Mon 7 Dec | To Do | |
-| 152 | Installed base: 30 sites, 120 assets, contracts + response times, 3 depots, stock | M5 | A | 2 | Mon 7 Dec | To Do | |
+| 151 | Product catalogue: 5 models, ~50 fault codes, root-cause catalogue with fixes, parts BOM | M5 | A | 2 | Mon 30 Nov | Done | |
+| 152 | Installed base: 30 sites, 120 assets, contracts + response times, 3 depots, stock | M5 | A | 2 | Mon 30 Nov | Done | |
 | 114 | RBAC dependency (customer, engineer, lead, admin) + cert lookup + admin user/cert APIs | M3 | A | 2 | Mon 7 Dec | To Do | |
 | 117 | Notifications table + SSE stream + “ticket done / approval needed / escalation” events | M3 | A | 2 | Mon 7 Dec | To Do | |
 | 157a | Seed safety set: 10 unsafe + 5 benign prompts | M3 | A | 1 | Mon 7 Dec | To Do | |
-| 171 | LangGraph state, Postgres checkpointer, agent_runs/agent_steps tracer, token cost meter | M3 | A | 2 | Mon 7 Dec | To Do | |
+| 171 | LangGraph state, Postgres checkpointer, agent_runs/agent_steps tracer, token cost meter | M3 | A | 2 | Mon 30 Nov | Done | |
 | 158b | 30 scripted customer personas with slot truth | M2 | C | 1 | Mon 7 Dec | To Do | |
 | 690 | Config service: typed schema with bounds, versioned values in the database, scopes... | M2 | A | 3 | Mon 7 Dec | To Do | |
 | 691 | Move business values into config: cost threshold, SLA and approval timers, priority... | M2 | A | 2 | Mon 7 Dec | To Do | |
@@ -65,8 +65,8 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 524 | Split the repo skeleton into three repos (frontend, backend, ingestion); CODEOWNERS... | M1 | A | 2 | Mon 7 Dec | To Do | |
 | 540 | Ingestion repo bootstrap: package layout, config, CLI (ingest run), lint + test CI, Fake... | M1 | A | 2 | Mon 7 Dec | In Review | |
 | 541 | Source loader: read corpus from Blob / local folder, manifest per document (doc_id... | M1 | A | 2 | Mon 7 Dec | In Review | |
-| 154 | 300 historical work orders generated from the root-cause catalogue | M5 | A | 2 | Tue 8 Dec | To Do | |
-| 156 | 60 labelled tickets with ground truth (+ ~10 error-screen photos, 8 above threshold) | M5 | A | 3 | Tue 8 Dec | To Do | |
+| 154 | 300 historical work orders generated from the root-cause catalogue | M5 | A | 2 | Tue 1 Dec | Done | |
+| 156 | 60 labelled tickets with ground truth (+ ~10 error-screen photos, 8 above threshold) | M5 | A | 3 | Tue 1 Dec | Done | |
 | 530 | Deployment design: environments, identity, Key Vault via managed identity, single-server... | M5 | A | 2 | Tue 8 Dec | To Do | |
 | 116 | Postgres job queue (jobs table, FOR UPDATE SKIP LOCKED, retries, dead-letter) + worker... | M3 | A | 2 | Tue 8 Dec | To Do | |
 | 185 | Engineer Copilot API: SSE endpoint, ticket scope check, session persistence | M3 | A | 1 | Tue 8 Dec | To Do | |
@@ -82,7 +82,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 542 | Parser: PDF to sections with section_ref (headings + page), keeps tables and warning boxes | M1 | A | 3 | Tue 8 Dec | In Review | |
 | 720 | pgvector migration: extension, kb.chunks (text, vector, tsvector, ACL columns), HNSW +... | M1 | A | 2 | Tue 8 Dec | In Review |  |
 | 721 | RLS design note: DB roles (app, agent, worker, ingest, migrator), per-transaction... | M1 | A | 1 | Tue 8 Dec | In Review |  |
-| 153 | Engineers (~15) with skills/certifications + demo users for all roles | M5 | A | 1 | Wed 9 Dec | To Do | |
+| 153 | Engineers (~15) with skills/certifications + demo users for all roles | M5 | A | 1 | Wed 2 Dec | Done | |
 | 303 | svc.customer_contacts seed + customer-scoped read APIs (own assets / tickets only) | M5 | A | 2 | Wed 9 Dec | To Do | |
 | 311 | Customer Intake graph: route_intent, identify_asset, dynamic slot filling with interrupts | M5 | A | 3 | Wed 9 Dec | To Do | |
 | 602 | Environment and secrets matrix per repo (Key Vault references, .env.example, who can read... | M5 | A | 1 | Wed 9 Dec | To Do | |
