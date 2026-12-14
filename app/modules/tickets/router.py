@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.core.contract import guard
-from app.core.deps import get_config_service, get_otp_service
+from app.core.deps import get_otp_service
 from app.core.fixtures import NOW, cursor_param, limit_param, load, paginate
 from app.core.otp import OtpResult
 
