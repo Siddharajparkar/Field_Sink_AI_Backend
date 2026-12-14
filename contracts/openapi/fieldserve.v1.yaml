@@ -439,7 +439,10 @@ paths:
       tags: [admin]
       operationId: listUsers
       x-roles: [admin]
-      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {name: role, in: query, schema: {type: string}}
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/UserPage"}}}}
     post:
@@ -450,6 +453,7 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/UserWrite"}}}}
       responses:
         "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/Me"}}}}
+        "422": {$ref: "#/components/responses/Problem"}
   /admin/users/{id}:
     put:
       tags: [admin]
@@ -459,12 +463,19 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/UserWrite"}}}}
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Me"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
   /admin/certifications:
     get:
       tags: [admin]
       operationId: listCertifications
+      summary: Certification lookup. Filter by engineer; valid_only drops expired ones.
       x-roles: [admin]
-      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {name: engineer_id, in: query, schema: {type: string}}
+        - {name: valid_only, in: query, schema: {type: boolean, default: false}}
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/CertificationPage"}}}}
     post:
@@ -484,6 +495,7 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Certification"}}}}
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Certification"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
   /admin/contacts:
     get:
       tags: [admin]
@@ -588,15 +600,39 @@ paths:
     get:
       tags: [notifications]
       operationId: listNotifications
+      summary: The caller's own notifications, newest first
       x-roles: [customer, engineer, lead, admin]
-      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {name: unread, in: query, schema: {type: boolean, default: false}}
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/NotificationPage"}}}}
+    post:
+      tags: [notifications]
+      operationId: createNotification
+      summary: Send an in-app notification to one user
+      x-roles: [lead, admin]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/NotificationCreate"}}}}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/Notification"}}}}
+  /notifications/{id}/read:
+    post:
+      tags: [notifications]
+      operationId: markNotificationRead
+      x-roles: [customer, engineer, lead, admin]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Notification"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
   /notifications/stream:
     get:
       tags: [notifications]
       operationId: streamNotifications
+      summary: Unread notifications, then new ones live for `wait` seconds, then done. Reconnect to keep listening.
       x-roles: [customer, engineer, lead, admin]
+      parameters: [{name: wait, in: query, schema: {type: integer, minimum: 0, maximum: 60, default: 0}}]
       responses:
         "200": {$ref: "#/components/responses/Sse"}
 
@@ -1209,10 +1245,20 @@ components:
       required: [notification_id, kind, text, created_at]
       properties:
         notification_id: {type: string}
-        kind: {type: string}
+        user_id: {type: string}
+        kind: {type: string, enum: [ticket_done, approval_needed, escalation]}
         text: {type: string}
+        payload: {type: object}
         read: {type: boolean}
         created_at: {type: string, format: date-time}
+    NotificationCreate:
+      type: object
+      required: [user_id, kind, text]
+      properties:
+        user_id: {type: string}
+        kind: {type: string, enum: [ticket_done, approval_needed, escalation]}
+        text: {type: string}
+        payload: {type: object}
     NotificationPage:
       allOf:
         - {$ref: "#/components/schemas/Page"}

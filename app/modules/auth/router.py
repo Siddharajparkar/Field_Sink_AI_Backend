@@ -8,6 +8,7 @@ from app.core.otp import OtpResult
 from app.core.security import REFRESH_COOKIE, Claims, clear_refresh_cookie, read_token
 from app.core.settings import Settings, get_settings
 from app.modules.auth import service
+from app.modules.auth.admin_router import router as admin_router
 
 LOGOUT_ROLES = contract_roles("logout")
 ME_ROLES = contract_roles("getMe")
@@ -88,3 +89,6 @@ def dev_login(body: DevLoginRequest, response: Response, settings: Settings = De
         raise HTTPException(422, f"Unknown role: {body.role}")
     user = service.user_by_role(body.role) or {"user_id": f"u-{body.role}", "role": body.role, "name": f"Dev {body.role}"}
     return service.token_response(user, settings, response)
+
+
+router.include_router(admin_router)
