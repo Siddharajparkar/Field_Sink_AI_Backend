@@ -144,14 +144,6 @@ def _signoff_identifier(wo_id: str) -> str:
     return contact["phone"]
 
 
-@router.post("/jobs/{id}/request-signoff", operation_id="requestSignoff", status_code=202,
-             dependencies=guard("requestSignoff"))
-def request_signoff(id: str):
-    # A fresh random code per work order, sent through the OTP delivery port.
-    get_otp_service().issue(_signoff_identifier(id), "signoff", wo_id=id)
-    return {"accepted": True, "expires_in": get_config_service().require("otp.expiry_seconds")}
-
-
 class Signoff(BaseModel):
     code: str
     rating: int | None = None
