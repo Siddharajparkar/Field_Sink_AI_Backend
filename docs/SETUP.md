@@ -251,7 +251,7 @@ Stop the server with Ctrl+C.
 |---|---|
 | `app/main.py`, `app/core/` | The app and its plumbing: settings, logs, errors, tokens, passwords, config service, serving the frontend. **Foundation: only M1 edits** |
 | `app/providers/` | The 7 ports (LLM, Embedder, VectorStore, Guard, BlobStore, Notifier, ServiceSystem). Each has a Fake for dev and a real adapter where built |
-| `app/db/` | Database helpers and the migrations (`0001` to `0005`), including row-level security (`rls.py`) |
+| `app/db/` | Database helpers and the migrations (`0001` to `0006`), including row-level security (`rls.py`) |
 | `app/modules/<name>/` | One folder per feature, each with its own README. This is where each person works |
 | `contracts/`, `spec/`, `config/`, `fixtures/` | The written agreements (API, tables, tools, states, config values) and the shared test data |
 | `scripts/db_init.py` | Creates the schemas and five database logins on the **shared** database (M1, once) |

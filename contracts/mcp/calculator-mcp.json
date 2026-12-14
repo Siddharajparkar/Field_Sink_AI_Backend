@@ -1,7 +1,7 @@
 {
   "contract_id": "C3",
   "server": "calculator-mcp",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "owner": "M2",
   "note": "Deterministic arithmetic for estimates (decision D-020). No side effects. Allow-listed for Triage only.",
   "tools": [
