@@ -92,7 +92,7 @@ def test_cors_is_off_in_production_unless_configured():
 
     try:
         ports = register_real_adapters()
-        base = {"app_profile": "production", "adapters": ports, "otp_hash_secret": "s", "jwt_secret": "j"}
+        base = {"app_profile": "production", "adapters": ports, "jwt_secret": "j"}
         off = TestClient(create_app(settings=Settings(**base)))
         on = TestClient(create_app(settings=Settings(**base, cors_origins=["https://app.example.com"])))
     finally:
@@ -101,3 +101,24 @@ def test_cors_is_off_in_production_unless_configured():
     assert "access-control-allow-origin" not in off.options("/api/v1/me", headers=probe).headers
     allowed = on.options("/api/v1/me", headers={**probe, "Origin": "https://app.example.com"})
     assert allowed.headers["access-control-allow-origin"] == "https://app.example.com"
+
+
+def test_the_backend_serves_the_built_frontend_as_one_server(tmp_path):
+    from app.core.settings import Settings
+
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<html>APP</html>", encoding="utf-8")
+    (tmp_path / "assets" / "app.js").write_text("console.log(1)", encoding="utf-8")
+    client = TestClient(create_app(settings=Settings(app_profile="dev", frontend_dist=str(tmp_path))))
+    assert "APP" in client.get("/").text
+    assert client.get("/assets/app.js").text == "console.log(1)"
+    assert "APP" in client.get("/lead/board").text  # the app's own route still works after a reload
+    assert client.get("/health").json() == {"status": "ok"}  # the API wins over the app
+    missing = client.get("/api/v1/nope")
+    assert missing.status_code == 404 and missing.headers["content-type"].startswith("application/problem+json")
+
+
+def test_no_frontend_folder_means_no_catch_all_route():
+    from app.core.settings import Settings
+
+    assert TestClient(create_app(settings=Settings(app_profile="dev"))).get("/lead/board").status_code == 404

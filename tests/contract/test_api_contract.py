@@ -24,12 +24,14 @@ ROLES = ["customer", "engineer", "lead", "admin"]
 PATH_VALUES = {
     "/tickets/{id}": "t-1", "/tickets/{id}/timeline": "t-1", "/tickets/{id}/feedback": "t-1",
     "/engineer/jobs/{id}/visit-pack": "wo-1", "/engineer/jobs/{id}/start": "wo-1",
-    "/jobs/{id}/notes": "wo-1", "/jobs/{id}/draft-log": "wo-1", "/jobs/{id}/confirm-log": "wo-1",
-    "/jobs/{id}/request-signoff": "wo-1", "/jobs/{id}/signoff": "wo-1", "/jobs/{id}/fix-failed": "wo-1",
-    "/admin/config/{key}": "otp.max_attempts", "/kb/sections/{chunk_id}": "man-x100:4.2:0",
+    "/jobs/{id}/notes": "wo-1", "/kb/documents/{id}/reingest": "man-x100", "/jobs/{id}/draft-log": "wo-1", "/jobs/{id}/confirm-log": "wo-1",
+    "/jobs/{id}/request-review": "wo-1", "/jobs/{id}/review": "wo-1", "/jobs/{id}/fix-failed": "wo-1",
+    "/admin/config/{key}": "review.deadline_hours", "/kb/sections/{chunk_id}": "man-x100:4.2:0",
 }
 BODIES = {
-    "putConfigValue": {"value": 3},
+    "putConfigValue": {"value": 24},
+    "reviewJob": {"stars": 5, "fixed": True},
+    "login": {"email": "not-registered@example.invalid"},
     "devLogin": {"role": "customer"},
     "syncBatch": {"items": [{"op_id": "o1", "type": "note", "payload": {}}]},
 }
@@ -46,6 +48,15 @@ def token(client, role):
     r = client.post(f"{API_PREFIX}/auth/dev-login", json={"role": role})
     assert r.status_code == 200, r.text
     return r.json()["access_token"]
+
+
+def token_for_operation(client, op_id, role):
+    if op_id == "reviewJob" and role == "customer":
+        r = client.post(f"{API_PREFIX}/auth/login",
+                        json={"email": "placeholder2@example.invalid", "phone": "PLACEHOLDER-PHONE-2"})
+        assert r.status_code == 200, r.text
+        return r.json()["access_token"]
+    return token(client, role)
 
 
 def resolve(node):
@@ -96,7 +107,7 @@ def request_for(client, op_id, role=None, with_token=True):
     spec_op = SPEC["paths"][info["path"]][info["method"].lower()]
     headers = {}
     if with_token and spec_op.get("security") is None and info["roles"]:
-        headers["Authorization"] = f"Bearer {token(client, role or info['roles'][0])}"
+        headers["Authorization"] = f"Bearer {token_for_operation(client, op_id, role or info['roles'][0])}"
     kwargs = {"headers": headers}
     body = spec_op.get("requestBody")
     if body:
@@ -186,10 +197,10 @@ def test_dev_login_is_not_mounted_in_production():
 
     try:
         ports = register_real_adapters()
-        app = create_app(settings=Settings(app_profile="production", adapters=ports, otp_hash_secret="s", jwt_secret="j"))
+        app = create_app(settings=Settings(app_profile="production", adapters=ports, jwt_secret="j"))
     finally:
         unregister_real_adapters()
     paths = set(app.openapi()["paths"])
     assert f"{API_PREFIX}/auth/dev-login" not in paths
-    assert f"{API_PREFIX}/auth/otp/request" in paths and register is None
+    assert f"{API_PREFIX}/auth/login" in paths and register is None
     assert TestClient(app).post(f"{API_PREFIX}/auth/dev-login", json={"role": "admin"}).status_code == 404

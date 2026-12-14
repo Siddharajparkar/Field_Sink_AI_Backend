@@ -53,7 +53,7 @@ fieldserve-backend/
 │   ├── plan/                      # the .md files from the kit
 │   └── adr/                       # short decision notes
 ├── scripts/                       # Python only, no shell
-│   ├── db_init.py                 # [F] schemas svc/app/kb + roles app_rw, ingest_rw
+│   ├── db_init.py                 # [F] schemas svc/app/kb + the five roles app, agent, worker, ingest, migrator
 │   └── seed/                      # [D] loads fixtures and catalogue (M5)
 ├── eval/                          # [D] synthetic evaluation sets and runners (M5)
 ├── deploy/                        # [later] Dockerfile for the Azure build only
@@ -69,7 +69,6 @@ fieldserve-backend/
 │   │   ├── module_loader.py       #     finds app/modules/*/router.py
 │   │   ├── startup_guard.py       #     production refuses Fake/mock adapters
 │   │   ├── config_service/        #     reads config/registry.yaml, versioned, hot reload
-│   │   ├── otp/                   #     random code per work order, hash only
 │   │   ├── audit/                 #     audit log writer
 │   │   └── idempotency/           #     Idempotency-Key handling
 │   ├── db/                        # [F] sessions, base models, framework
@@ -83,7 +82,6 @@ fieldserve-backend/
 │   │   ├── guard/
 │   │   ├── blobstore/
 │   │   ├── notifier/
-│   │   ├── otp_delivery/
 │   │   └── service_system/
 │   ├── jobs/                      # runner [F]; handlers [D] (M3)
 │   │   ├── runner.py              # [F] worker entry, Postgres job queue
@@ -215,7 +213,7 @@ fieldserve-ingestion/
 └── deploy/                        # [later] Container Apps Job definition, Dockerfile (task 600)
 ```
 
-**Rules:** Postgres gets rows only (`kb.documents`, chunk metadata). Vectors go to Azure AI Search. No pgvector. A re-run changes nothing.
+**Rules:** knowledge chunks live in Postgres `kb.chunks` (text, `vector(1536)` and a generated full-text column; decision D-019, contract C2 version 2.0.0). Ingestion writes with the `ingest_rw` role. A re-run changes nothing.
 
 ---
 

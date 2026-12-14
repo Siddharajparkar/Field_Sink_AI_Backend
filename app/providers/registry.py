@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from app.core.settings import Settings, get_settings
 
-PORTS = ("llm", "embedder", "vectorstore", "guard", "blobstore", "notifier", "otp_delivery", "service_system")
+PORTS = ("llm", "embedder", "vectorstore", "guard", "blobstore", "notifier", "service_system")
 DEFAULT_ADAPTER = "fake"
 
 
