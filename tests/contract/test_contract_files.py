@@ -114,7 +114,7 @@ FIXTURE_SCHEMAS = {
 }
 FIXTURE_COUNTS = {
     "product_models": 2, "fault_codes": 10, "customers": 3, "assets": 6, "contacts": 3,
-    "engineers": 3, "tickets": 3, "work_orders": 1, "kb_chunks": 3, "resolved_cases": 2, "users": 4,
+    "engineers": 3, "tickets": 3, "work_orders": 1, "kb_chunks": 3, "resolved_cases": 2, "users": 5,
 }
 
 

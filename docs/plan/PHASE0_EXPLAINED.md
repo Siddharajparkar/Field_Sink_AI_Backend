@@ -4,8 +4,8 @@
 **How to use this file:** read it top to bottom once. Every part has the same shape: **What it is**, **Why we built it**, **How you use it**, **What it does NOT do**.
 Part 5 is a list of the questions people usually ask, each with a straight answer. Part 6 is a 30-minute running order for the presentation.
 
-Numbers used below (all checked on 30 Nov): 3 repos, 3 data stores, 3 database schemas, **58 tables**, **59 API operations** (55 paths),
-**8 ports**, **13 backend modules**, **36 config keys** (16 have a value, 20 are still `TODO-M1`), **12 fixture files**, **255 tests**, **5 change drills**.
+Numbers used below (checked on 10 Dec, after the rebase on decisions D-019 to D-023): 3 repos, 3 data stores, 3 database schemas, **57 tables** (4 migrations), **59 API operations** (54 paths),
+**7 ports**, **13 backend modules**, **36 config keys**, **12 fixture files**, **274 tests**, **5 change drills**. The 29 Nov build had 58 tables and 8 ports; see Part 7 for what changed.
 
 ---
 
@@ -20,7 +20,7 @@ and start their own tasks by replacing a *stub* (a simple working placeholder) w
 
 The base has three parts:
 1. **Agreements in files** (the *contracts*): what the API looks like, what the data looks like, what the tools look like. Everyone builds against the file, not against someone's code.
-2. **A running skeleton** (the *foundation*): the app, the database tables, the login, the config, the one-time codes, the safety checks, the test setup. It runs on fakes, so it needs no Azure.
+2. **A running skeleton** (the *foundation*): the app, the database tables, the login, the config, the in-app notices, the safety checks, the test setup. It runs on fakes, so it needs no Azure.
 3. **Rules that are enforced by tests**, not by good intentions (who may edit what, what may never reach production).
 
 ---
@@ -40,14 +40,14 @@ The base has three parts:
    |   app/modules/<13 modules>                                        <- DOMAIN (owners) |
    +-------+------------------------+----------------------------+------------------------+
            |                        |                            |
-   PostgreSQL (rows only)    Azure AI Search (vectors)     Azure Blob (files)
+   PostgreSQL: rows + kb.chunks (pgvector)          Azure Blob (files)
    schemas: svc, app, kb     index: fieldserve-kb          photos, source documents
 ```
 
 **Why three repos?** Different people, different tools (Node versus Python), different release times. The frontend can ship without the backend and the ingestion job can run at night without the API.
 **Why one backend repo for everything on the server side (a "modular monolith")?** With five people and one week, many small services would mean many deployments, many networks and many failures. One app with clear folders gives separation without the cost. A folder can become a service later.
 **Why three data stores that never mix?** Each is good at one thing. Postgres is the source of truth for status and access. The search index is fast at similarity. Blob stores big files cheaply. They link only by ids (`chunk_id`, `doc_id`, `case_id`, `blob_path`). After every search the backend re-checks the hit in Postgres, so a deleted or forbidden document can never reach an answer.
-**Why no vectors in Postgres?** Decision D-009. Keeping vectors in one place (the index) avoids two copies that drift apart. A test fails if anyone adds a vector column or the `pgvector` extension.
+**Why are vectors in Postgres now?** Decision D-019 (changed on 6 Dec; it replaces D-009, which kept vectors only in Azure AI Search). One database means one backup, one access check and no second copy that can drift. Knowledge chunks live in `kb.chunks`: text, a `vector(1536)` column with an HNSW index, and a generated full-text column with a GIN index, so a search can combine meaning and keywords. A test checks that `kb.chunks.embedding` is the only vector column.
 
 ---
 
@@ -74,7 +74,7 @@ Each piece: what, why, how to use it, what it does not do.
 
 ### 3.3 The app, settings, logs and errors
 **What.**
-- `app/main.py` builds the FastAPI app, checks the startup guard, adds CORS, mounts every module router **by folder name**. You never add a route here.
+- `app/main.py` builds the FastAPI app, checks the startup guard, adds CORS for the dev server, mounts every module router **by folder name**, and (if `FRONTEND_DIST` is set) serves the built frontend so the whole app is one server.  You never add a route here.
 - `app/core/settings.py`: three profiles, **dev**, **test**, **production** (`APP_PROFILE`). Values come from environment variables. Nested values use two underscores (`ADAPTERS__LLM=azure`).
 - `app/core/logging.py`: one JSON object per log line (easy to search later).
 - `app/core/errors.py`: every error is **RFC 7807** (`application/problem+json`): `type`, `title`, `status`, `detail`, `instance`.
@@ -93,7 +93,7 @@ Each piece: what, why, how to use it, what it does not do.
 | ID | File | What it fixes | Owner |
 |---|---|---|---|
 | C1 | `contracts/openapi/fieldserve.v1.yaml` | every endpoint (59), its request, response, errors, roles, paging, idempotency, SSE events | M1 then M2; M4 approves changes |
-| C2 | `contracts/index_schema.json` | search index `fieldserve-kb`, chunk id `doc:section:chunk`, fields, the six `doc_type` values | M1 (source of truth is the ingestion repo) |
+| C2 | `contracts/kb_chunks.md` | the `kb.chunks` table: chunk id `doc:section:chunk`, text, `vector(1536)`, full-text column, ACL fields, the six `doc_type` values | M1 (the ingestion repo keeps a pinned copy) |
 | C3 | `contracts/mcp/sms-mcp.json`, `knowledge-mcp.json` | tool names and input/output schemas | M2 (sms), M1 (knowledge) |
 | C4 | `spec/states.yaml` | the 12 ticket states and allowed moves | M3 (a **DRAFT**) |
 | C5 | `config/registry.yaml` | every business value: type, bounds, default, owner | M2 |
@@ -116,47 +116,48 @@ Each piece: what, why, how to use it, what it does not do.
 **Why.** The same data drives the frontend's mock mode, the backend's answers and the tests. Everyone sees the same ticket `t-1` and the same work order `wo-1`.
 **Rules.** M5 owns and grows them (the test counts are minimums). Every record must match the C1 schema. **Phone numbers and emails are placeholders** (`PLACEHOLDER-PHONE-1`, `...@example.invalid`): real contacts are personal data and never go into git.
 
-### 3.6 The database: three schemas, 58 tables, two roles
+### 3.6 The database: three schemas, 57 tables, five roles, row-level security
 **What.**
-- Schemas: **`svc`** (the mock service system: tickets, work orders, assets, engineers, parts, stock), **`app`** (the application: users, chat, agents, approvals, uploads, jobs, audit, config, learning), **`kb`** (knowledge metadata only: documents and chunks, **no text, no vectors**).
-- **One migration** (`0001_initial.py`) creates all 58 tables, empty. Alembic, one linear chain. Foreign keys only **inside** a schema; links across schemas are plain ids.
-- `scripts/db_init.py` (Python, you run it once with the admin login) creates the schemas and two roles: **`app_rw`** (backend: read/write `svc` and `app`, read-only `kb`) and **`ingest_rw`** (ingestion: write `kb` only).
+- Schemas: **`svc`** (the mock service system: tickets, work orders, assets, engineers, parts, stock), **`app`** (the application: users, chat, agents, approvals, uploads, jobs, audit, config, learning), **`kb`** (knowledge: documents and chunks with text, a vector and a full-text column).
+- **One migration** (`0001_initial.py`) creates the 58 first tables, empty. Alembic, one linear chain of four: `0002` adds pgvector to `kb.chunks`, `0003` removes the one-time-code table and gives `app.signoffs` the customer review (stars, text, fixed yes or no), `0004` turns on row-level security with FORCE. 57 tables in all. Foreign keys only **inside** a schema; links across schemas are plain ids.
+- `scripts/db_init.py` (Python, you run it once with the admin login) creates the schemas, enables the `vector` extension and creates five database logins: **`app`** (the API: read and write `svc` and `app`, read `kb`), **`agent`** (the graphs, least privilege: read `svc` and `kb`, write only the agent trace tables), **`worker`** (like `app`), **`ingest`** (ingestion: `kb` only) and **`migrator`** (owns the tables, runs Alembic). One password per login from an environment variable, never stored. The design is in `docs/RLS.md`.
 - Fixed status values: `resolved_cases.status` and `lessons.status` accept only `candidate`, `probation`, `active`, `demoted`, `quarantined`. A candidate is never returned by search.
 
 **Why every table now.** "Nobody waits for a table." Gauri can build auth, Fatema can build jobs, Deepali can seed data on Monday morning without waiting for a migration review. Columns you need beyond the first set go in a **new migration at the end of the chain** (never edit an old one).
 **Why no foreign key across schemas?** The three schemas belong to different owners and may move to different databases. Ids plus a check in code keep them independent.
-**Why two roles?** One shared database for five people is risky. The roles make accidents harder: ingestion cannot touch `app`, the backend cannot write `kb`, and nobody uses the admin login for daily work.
+**Why five roles and row-level security?** One shared database for five people is risky. The logins make accidents harder: ingestion cannot touch `app`, the API cannot write `kb`, an agent cannot write the system of record, and nobody uses the admin login for daily work. Row-level security (FORCE) is the second guard: if code forgets a filter, the database hides the rows the caller may not see, and with no caller set it shows nothing.
 **Why ids are text?** The API contract says ids are strings and the fixtures use readable ids (`t-1`, `wo-1`).
 **Shared-database rules (Part 3.4).** Apply a migration only from an up-to-date `main`, then post `MIGRATED <revision>`. Never drop or delete what you did not create. Test rows start with `[T-<initials>]`. Seeds are idempotent (run twice, nothing changes).
 **Proof.** `tests/integration/test_database.py`: upgrade then downgrade then upgrade again works; every table in Part 3.2 exists; every table has a primary key; no cross-schema foreign key; no vector column or extension; the two roles have exactly the grants above.
 **Does NOT do.** It has **not been run on the shared database**: that database does not exist yet. It was tested on a throwaway PostgreSQL 16. Two tables the plan needs later are missing and need a new migration: `stock_reservations` (task 396) and `svc.site_contacts` (task 304).
 
 ### 3.7 Ports and adapters (why nothing is tied to Azure)
-**What.** A **port** is an interface for something outside our code. We built 8: **LLM, Embedder, VectorStore, Guard (content safety), BlobStore, Notifier, OTP delivery, ServiceSystem (the mock service system)**. Each folder under `app/providers/<port>/` has:
+**What.** A **port** is an interface for something outside our code. We have 7: **LLM, Embedder, VectorStore, Guard (content safety), BlobStore, Notifier, ServiceSystem (the mock service system)**. Each folder under `app/providers/<port>/` has:
 - `interface.py`: the contract (M1 owns).
 - `fake.py`: an in-memory version for dev and tests.
 - `azure.py`: the real one. Built for **Blob, OpenAI chat and embeddings** (tested with stub clients only, **not against real Azure**). The others are stubs that raise "not built".
 
-**Why.** "Every part can be built and tested without Azure." The LLM fake returns a fixed text; the vector store fake does cosine search in memory; the OTP delivery fake keeps the code. A graph, a service or a test works with no internet and no cost.
+**Why.** "Every part can be built and tested without Azure." The LLM fake returns a fixed text; the vector store fake does cosine search in memory; the notifier fake remembers what was sent. A graph, a service or a test works with no internet and no cost.
 **How you pick an adapter.** `ADAPTERS__<PORT>=<name>`, default `fake`. **Add an adapter = one file `app/providers/<port>/<name>.py` with `IS_FAKE` and `create()`, plus that one setting.** No registry edit.
 **Why `IS_FAKE`?** The startup guard needs to know which adapters are fake (next section).
 
 ### 3.8 The startup guard (mocks can never reach production)
-**What.** `app/core/startup_guard.py`, called when the app builds. In **production** it refuses to start if: any port uses a Fake or mock adapter, `OTP_HASH_SECRET` is missing, or `JWT_SECRET` is missing. Also in production: dev-login is not mounted and the MCP stub servers are not mounted.
-**Why.** The worst failure is a demo or a customer environment quietly running with a fake login, a fixed code or a mock service system. A guard that refuses to start turns a silent mistake into a loud one at deploy time. Tests prove it, including the case "everything real except one fake".
+**What.** `app/core/startup_guard.py`, called when the app builds. In **production** it refuses to start if: any port uses a Fake or mock adapter, `JWT_SECRET` is missing. Also in production: dev-login is not mounted and the MCP stub servers are not mounted.
+**Why.** The worst failure is a demo or a customer environment quietly running with a fake login or a mock service system. A guard that refuses to start turns a silent mistake into a loud one at deploy time. Tests prove it, including the case "everything real except one fake".
 
 ### 3.9 The config service ("no business number in code")
-**What.** `app/core/config_service`. Every business value (cost threshold, timers, retry, retention, budgets, thresholds, OTP, token lifetimes, languages, flags) is a key in `config/registry.yaml` with type, bounds, default and owner. Values are stored **versioned** (`app.config_values`, `app.config_history`), **audited** (who, before, after, how to undo), validated against the type and bounds, and **reload within 60 seconds** without a restart. `GET` and `PUT /api/v1/admin/config/{key}` work (admin only).
+**What.** `app/core/config_service`. Every business value (cost threshold, timers, retry, retention, budgets, thresholds, the review deadline, token lifetimes, languages, flags) is a key in `config/registry.yaml` with type, bounds, default and owner. Values are stored **versioned** (`app.config_values`, `app.config_history`), **audited** (who, before, after, how to undo), validated against the type and bounds, and **reload within 60 seconds** without a restart. `GET` and `PUT /api/v1/admin/config/{key}` work (admin only).
 **Why.** The manager will change the threshold or a timer. If it is in code, that is a deploy and a risk. As config it is one admin screen change that is audited and reversible. `bool` is not accepted as a number; unknown keys are refused.
 **What is still empty.** 20 of 36 keys have no value (`TODO-M1`) because **the plan gives no number** and we do not invent business numbers. Code that needs one calls `require()` and gets a clear error until M1 sets it. Known values: OTP length 6, expiry 600 s, 5 attempts, token 15 min / 7 days, lockout 5, retention 12 months, duplicate threshold 0.92, chunk 400 tokens and 15 % overlap, embed batch 16, reload 60 s.
 **Does NOT do.** Scopes (global / product / model) are not built (task 690, M2). Without `DATABASE_URL` the values live in memory.
 
-### 3.10 The one-time code (OTP) service and phone login
-**What.** `app/core/otp`. A code is drawn from Python's secure random source (`secrets`), **6 digits**, expires in 10 minutes, 5 tries, a new code replaces the old one, and can be tied to a **work order** (sign-off). **Only a keyed hash is stored** (HMAC with `OTP_HASH_SECRET`), never the code. The code travels through the **OTP-delivery port**.
-**Login by phone number or email** works end to end: `POST /api/v1/auth/otp/request` then `POST /api/v1/auth/otp/verify`. The reply to *request* is identical whether or not the identifier exists (no account probing). The same service sends the **customer sign-off code** (`/jobs/{id}/request-signoff` then `/signoff`).
-**Why no fixed code, even in tests.** A fixed code is a back door that someone forgets to remove. Tests read the code from the fake delivery adapter instead. A test scans the OTP source and fails if a fixed digit string appears.
-**Why through a port, and why phone login now?** Azure Communication Services probably cannot send text messages to Indian numbers, and we have no Azure yet. The port lets us log in with a phone number *today* (the fake prints the code in the backend window) and add an email adapter on the Azure test domain, or a text-message provider, later as **one file**, with no change to the login code (decision D-020).
-**Why store a hash?** If the table leaks, the codes are not usable.
+### 3.10 Login without codes, and the customer review
+**What.** There is no one-time-code service any more (decision D-023, built as D-043). Two flows replace it:
+- **Login:** `POST /api/v1/auth/login`. A **customer** sends the registered **phone number and email together**. **Staff** (engineer, lead, admin) send **email and password** (scrypt hashes from the standard library, no new package). No code. The optional `role` is the login entry the person used (one entry per role, no role cards); it must match the account, or the answer is `401`. Every refusal gives the same `401` and takes the same time, so nobody can find out which contacts exist.
+- **Customer review:** when the engineer finishes, `POST /jobs/{id}/request-review` sends the customer an **in-app notification** and starts a deadline (48 hours, config key `review.deadline_hours`). The customer answers with `POST /jobs/{id}/review`: **stars, a written review and "Is the problem fixed?"**. Fixed = yes closes the work order. Fixed = no reopens it (back to `in_progress`). No review before the deadline closes it, flagged "no review" (job type `review_deadline`). Only the owning customer can review.
+**Why this change.** The manager's direction removed external delivery (no SMS, email or Azure Communication Services) to keep cost and moving parts down. Notifications are rows in `app.notifications` that the app shows (the `inapp` notifier adapter).
+**What we gave up, honestly.** A code proves the person holds the phone. A customer login with phone and email only proves the person knows two registered details: anyone who knows both can sign in as that customer (the plan's open question Q1: an admin-set password may be added before the demo). Two things limit the damage: row-level security means a customer can only read their own rows, and staff accounts need a password.
+**What was deleted:** `app/core/otp`, the OTP-delivery port, `/auth/otp/*`, the code-based sign-off, the OTP config keys and the table `app.otp_challenges`.
 
 ### 3.11 Login, tokens, roles and permissions
 **What.**
@@ -166,17 +167,17 @@ Each piece: what, why, how to use it, what it does not do.
 - **Dev login** (`POST /auth/dev-login`, `{"role": "..."}`) gives a token for any role. **Only in dev and test**; the production profile does not mount it (a test proves this).
 
 **Why httpOnly cookie and memory token?** A token in local storage can be stolen by any script on the page. This way the long-lived secret is never readable by page code.
-**Why dev login?** So every person can test every role screen in seconds, without a user table or a real phone.
-**Does NOT do.** Users come from `fixtures/users.json`. **Password login is not built** (answers `401`), because there is no password store yet; the one-time code works. Argon2 passwords and lockout are task 113 (M2).
+**Why dev login?** So every person can test every role screen in seconds, without a user table or a real phone number.
+**Does NOT do.** Users come from `fixtures/users.json` (the customers and the engineer carry `customer_id` and `engineer_id`, which the row-level security uses). Staff passwords are scrypt hashes. In production the fixture users cannot log in at all until the users table lookup is built (task 113), so no dev password can ever work there. The dev staff password is `fieldserve-dev`.
 
 ### 3.12 All 59 endpoints answer from fixtures
-**What.** Every operation in C1 exists, in its owner's module (`app/modules/<name>/router.py`), returns the right shape and status, and enforces the contract's roles. Most return fixture data. **Real, not stubbed:** health, all auth routes (OTP login, refresh, logout, `/me`, dev-login), the config endpoints, and customer sign-off by code.
+**What.** Every operation in C1 exists, in its owner's module (`app/modules/<name>/router.py`), returns the right shape and status, and enforces the contract's roles. Most return fixture data. **Real, not stubbed:** health, all auth routes (login by registered contact, refresh, logout, `/me`, dev-login), the config endpoints, customer sign-off (stars, review, yes or no), and the request-sign-off notice.
 **Why answer from fixtures.** The frontend needs a working API on Monday. Every endpoint exists, so M4 builds against it, and each owner replaces a fixture answer with real logic *without changing the shape*, and the contract test keeps proving it.
 **Details worth knowing.**
 - Errors are RFC 7807. Lists take `limit` and `cursor` and return `{items, next_cursor}`. Ids are strings, times are ISO 8601 UTC.
 - Every write accepts an `Idempotency-Key` header, but **nothing enforces it yet** (task 123).
 - Streams (chat, Copilot, notifications) are short finite **server-sent events** with the events `token`, `message`, `citation`, `status`, `notification`, `ping`, `error`, `done`.
-- **CORS** is set so the app at `http://localhost:5173` can call `http://127.0.0.1:8000` with cookies. Production allows nothing unless `CORS_ORIGINS` is set.
+- **CORS** is set so the app at `http://localhost:5173` can call `http://127.0.0.1:8000` with cookies. In production the backend serves the app itself, so no CORS is needed; it allows nothing unless `CORS_ORIGINS` is set.
 
 ### 3.13 Agents: graph shells, the checkpointer, and the MCP stubs
 **What.**
@@ -194,13 +195,13 @@ Each piece: what, why, how to use it, what it does not do.
 ### 3.15 Tests, CI and review rules
 **What.**
 - **255 tests** in five layers: `unit`, `integration` (a real PostgreSQL started by the test itself), `contract`, `graphs`, `drills`.
-- `pgserver` (a dev-only package) starts a throwaway PostgreSQL 16 from the user folder: no install, no Docker, no Azure, no admin rights (decisions D-017, D-022).
+- `pgserver` (a dev-only package) starts a throwaway PostgreSQL 16 from the user folder: no install, no Docker, no Azure, no admin rights (decisions D-017, D-028).
 - `.github/workflows/ci.yml`: install pinned packages, `ruff`, `pytest`, contract-version check. One tool call per `run` line, no scripts.
 - `.github/CODEOWNERS` (each folder to its owner, foundation to M1) and a pull-request template with the **Definition of Done**.
 - Tests also enforce: no `.sh`, `.bat`, `.ps1` or Makefile in the repo; foundation paths are owned by M1; CI lines are single commands.
 
 **Why.** The rules are only real if something fails when they are broken. "CI green on a clean clone" means the next person can trust `main`.
-**Why Python 3.11, not 3.12 (decision D-019)?** 3.11 is what was installed on M1's laptop and nothing we use needs 3.12.
+**Why Python 3.11, not 3.12 (decisions D-025, D-047)?** 3.11 is what was installed on M1's laptop and nothing we use needs 3.12.
 **Why no shell scripts (D-006)?** Anything repeatable is a Python or Node program, so it works the same on Windows, Mac and Linux and can be tested.
 
 ### 3.16 The documents
@@ -221,9 +222,9 @@ Each piece: what, why, how to use it, what it does not do.
 | Real business logic behind most endpoints | Phase 0 is the frame; logic is Monday to Sunday | module owners |
 | The shared Azure Postgres and every Azure resource | Not created yet; the Azure test domain will be used | M1 now, M5 Day 1 |
 | Migration on the shared database | Database does not exist; tested on a scratch one | M1 |
-| Azure adapters for VectorStore, Guard, Notifier, OTP delivery | No resources; need SDKs | M1, M5, M2 |
+| Azure adapters for Guard (Prompt Shields, Content Safety) and the Foundry LLM and embeddings | No resources; need SDKs | M1, M5 |
 | Real text or email delivery of codes | No provider chosen | M2 (task 361), M5 (task 003) |
-| Password login, lockout, refresh rotation | No password store yet | M2 (task 113) |
+| Users from `app.users`, lockout, login rate limit, refresh rotation | The user table lookup is task 113 | M2 |
 | `Idempotency-Key` enforcement | Header accepted only | M2 (task 123) |
 | Business values (20 keys) | The plan gives no number; we do not invent | M1 |
 | Final 12 ticket states, final sms-mcp tool names | The plan never lists them; drafts written | M1 with M2, M3, M4 |
@@ -246,7 +247,7 @@ A. A stub is a working placeholder with the **right shape**. The frontend can ca
 A. Azure does not exist yet, costs money per call, needs internet and is shared. Fakes are free, instant and deterministic, so tests do not fail for random reasons. The real adapter is swapped in with one setting.
 
 **Q. Is anything here "just for the demo" and thrown away?**
-A. The stubs and fixtures answers are throw-away by design. The foundation (config, OTP, guard, adapters, tests, CI) is meant to stay.
+A. The stubs and fixtures answers are throw-away by design. The foundation (config, guard, adapters, row-level security, tests, CI) is meant to stay.
 
 ### About rules
 **Q. Why can't I edit `app/core` or `app/providers`?**
@@ -274,8 +275,8 @@ A. No. Without `DATABASE_URL` the config, codes and audit log are kept in memory
 **Q. Why is the first `pytest` slow?**
 A. It starts a PostgreSQL 16 once from your user folder. After that it is about 45 seconds.
 
-**Q. I log in with a phone number but no text arrives.**
-A. In dev no text is sent. Look at the window running the backend: the line `FAKE OTP for <identifier>` shows the code. Real delivery arrives with the Azure adapters.
+**Q. I log in with a phone number, why is there no code?**
+A. By decision D-023 there are no codes, texts or emails. Login is by a registered phone number or email; use one of the placeholder contacts in `README.md` section 4. If you get `401`, the contact is not registered for that login entry.
 
 **Q. Why is the dev phone number `PLACEHOLDER-PHONE-1`?**
 A. Real numbers must not be in git (see above). Placeholders behave exactly like numbers inside the system.
@@ -287,7 +288,7 @@ A. Open the app at exactly `http://localhost:5173` or `http://127.0.0.1:5173`. F
 A. `401`: no or expired token. `403`: your role is not in that endpoint's `x-roles`. The contract file is the list.
 
 ### About the data
-**Q. Why are all 58 tables there already, many empty?**
+**Q. Why are all 57 tables there already, many empty?**
 A. So nobody waits for a table. Add columns by a new migration at the end of the chain.
 
 **Q. Why not one table per module owned in code, or an ORM model for each table?**
@@ -303,23 +304,23 @@ A. The text and vector live only in the search index (one copy). Postgres keeps 
 A. By design: a candidate is not retrievable until the automatic gates pass. The status check in the database allows only the five fixed values.
 
 ### About security and quality
-**Q. Why does the code hash instead of storing the one-time code?**
-A. If the table leaks, the codes are not usable. The comparison is constant-time.
+**Q. Anyone who knows a registered phone number can log in as that person. Is that safe?**
+A. It is weaker than a code and M1 accepted it (D-043). What limits it: the row-level security in the database means a customer account can read only its own tickets, chats and photos; staff entries are separate and only accept staff contacts; and a rate limit can be added. If the risk becomes unacceptable, a code step can be added back as a new adapter-based flow.
 
-**Q. Why a keyed hash (`OTP_HASH_SECRET`)?**
-A. A plain hash of a 6-digit code can be reversed by trying all million codes. Mixing in a secret that is not in the database makes that impossible without the secret.
+**Q. Why row-level security as well as role checks in the code?**
+A. The code checks are written by five people in many places; one forgotten check leaks data. Row-level security is enforced by the database itself on the customer-owned tables, so a forgotten check shows nothing instead of everything. It fails closed: no caller set, no rows.
 
 **Q. Can production start with the dev settings?**
 A. No. The guard refuses without secrets and with any fake. Dev-login and MCP stubs are not mounted there.
 
 **Q. How do we know the rules are not just words?**
-A. Tests: foundation never imports domain; foundation is owned by M1; no scripts; no vector column; no cross-schema foreign key; no fixed code; roles follow the contract; every contract route exists.
+A. Tests: foundation never imports domain; foundation is owned by M1; no scripts; `kb.chunks.embedding` is the only vector column; no cross-schema foreign key; row-level security fails closed; roles follow the contract; every contract route exists.
 
 ### Role-specific questions
 **M2 Gauri**
-- *Where is auth?* `app/modules/auth` (routes, user lookup) and `app/core/security.py` (tokens, foundation). Replace the fixture user lookup with `app.users`; argon2 needs M1's package approval.
+- *Where is auth?* `app/modules/auth` (routes, `authenticate`) and `app/core/security.py` and `app/core/passwords.py` (tokens and scrypt, foundation). Replace the fixture user lookup with `app.users`.
 - *Who owns the config service?* The **code** is foundation (M1). You own the **values** (`config/registry.yaml`) and the admin endpoints (`app/modules/core`).
-- *Sign-off OTP?* Built. `/jobs/{id}/request-signoff` and `/signoff` use it. You add the real contact lookup, the delivery adapter and the Settle trigger.
+- *Customer review (331, 332)?* Built as a stub with the real rules: `/jobs/{id}/request-review` sends an in-app notice and returns the deadline; `/review` takes `stars`, `text`, `fixed`. You add the database writes, and the `review_deadline` job that closes it after 48 hours.
 - *sms-mcp tool names?* A draft. Confirm or change them in a contract pull request on Day 1.
 
 **M3 Fatema**
@@ -331,8 +332,8 @@ A. Tests: foundation never imports domain; foundation is owned by M1; no scripts
 **M4 Priyanshu**
 - *What do I take from the backend?* The contract files (copy command in `README.md` section 5). You never edit them.
 - *What is the API base?* `/api/v1` on the backend host.
-- *How do I log in during development?* Dev-login buttons (`POST /auth/dev-login`), or phone or email plus a code (`/auth/otp/request`, `/auth/otp/verify`). The code appears in the backend window.
-- *Mock-mode OTP code?* Lives only in your mock layer. The real backend never has a fixed code.
+- *How do I log in during development?* Dev-login buttons (`POST /auth/dev-login`), or a registered phone or email (`POST /auth/login`, with the `role` of the entry). No code.
+- *Login screens?* One entry per role, no role cards: customer asks for phone and email, staff ask for email and password. The review screen asks for stars, a written review and the yes/no. Notifications come from `GET /notifications` and the stream.
 - *Languages list?* Still `TODO-M1`; read it from `GET /config/runtime`, never hard-code.
 
 **M5 Deepali**
@@ -341,7 +342,7 @@ A. Tests: foundation never imports domain; foundation is owned by M1; no scripts
 - *Where is the Intake graph?* `app/modules/agents/graphs/intake/graph.py`, a shell with the standard `build()`.
 - *Workflow files?* `.github/` is foundation. New workflow files are allowed but need M1's approval.
 
-**M1 (to yourself)** Before the tag: frontend base, ingestion base, first commit and push, branch protection with "Require review from Code Owners", tag `phase0-v1`, hand-off message, run `db_init.py` then `alembic upgrade head` then `setup_checkpointer.py` on the shared database, answer the open decisions (D-025 PyJWT, D-026 states and tool names, D-035 approvals split).
+**M1 (to yourself)** Before the tag: frontend base, ingestion base, first commit and push, branch protection with "Require review from Code Owners", tag `phase0-v1`, hand-off message, run `db_init.py` then `alembic upgrade head` then `setup_checkpointer.py` on the shared database, answer the open decisions (D-031 PyJWT, D-032 states and tool names, D-041 approvals split).
 
 ---
 
@@ -352,9 +353,29 @@ A. Tests: foundation never imports domain; foundation is owned by M1; no scripts
 | 0 to 3 | Part 1 and the picture in Part 2 | "One day of base so nobody waits and nothing is invented." |
 | 3 to 8 | Open `README.md` sections 1 to 4. Run `uv sync --frozen`, `uv run pytest -q`, start the API, open `/docs` | "From a fresh laptop to a running API in six steps, no cloud." |
 | 8 to 13 | `contracts/openapi/fieldserve.v1.yaml` and `tests/contract/test_api_contract.py`; show the test failing when a route is missing | "The file is the truth. The test fails if code and file disagree." |
-| 13 to 18 | Log in as engineer with dev-login; then phone login: request, read `FAKE OTP` in the server window, verify | "Roles come from the contract. The code is never fixed and only its hash is stored." |
+| 13 to 18 | Log in as engineer with dev-login; then `POST /auth/login` with a registered phone, then the same phone on the lead entry (401) | "Roles come from the contract. There are no codes: login is by a registered contact and each role has its own entry." |
 | 18 to 22 | Foundation versus domain: `docs/FOUNDATION.md`, `.github/CODEOWNERS`; show a drill (`tests/drills`) | "You never edit foundation. You add by registering. Drills prove it." |
 | 22 to 26 | Startup guard test; ports, `fake.py` and `azure.py`; config service and registry | "Production refuses mocks. Every business number is a config key." |
 | 26 to 30 | Part 4 (what is not built), then each person opens their guide and reads their own "Phase 0 built" notes and first-run check | "Start tomorrow 09:30. Post READY or BLOCKED." |
 
 **One sentence to close:** "Phase 0 gives you a working, tested frame and fixed agreements; your job from Monday is to replace stubs with real logic inside your own folder, keep the contract and the tests green, and tell the channel when something you built is ready."
+
+
+---
+
+## Part 7. What changed on 10 Dec (the rebase on decisions D-019 to D-023)
+
+On 6 to 8 Dec the plan changed. Everything above describes the system **after** that change. Here is what moved and why, so nobody is confused by older notes.
+
+| Before (29 Nov build) | Now | Decision |
+|---|---|---|
+| Vectors only in Azure AI Search, no pgvector | Vectors in Postgres `kb.chunks` (pgvector, full-text), contract C2 version 2.0.0 | D-019, D-042 |
+| One-time codes by text or email, an OTP service and an OTP-delivery port (8 ports) | No codes. Login by registered contact (customer phone and email, staff email and password). In-app notices. 7 ports | D-023 |
+| Sign-off by code (`request-signoff`, `signoff`) | Customer review: `request-review` and `review` (stars, text, fixed yes or no). Yes closes, no reopens, 48 hours of silence closes (flagged) | D-023 |
+| Role checks in code only | Plus row-level security on customer-owned tables | D-019, D-044 |
+| Frontend on its own server, CORS | Backend serves the built frontend in production. CORS only for the dev server | D-021, D-045 |
+| Ingestion only as a batch repo | Admin and lead upload page, `POST /kb/documents`, `ingest_document` job. The repo stays as the pipeline | D-022, D-046 |
+| No estimate tool | A calculator tool in the toolbox, `estimate.max_retries` 2 | D-020, D-048 |
+| Deadline 6 Dec | Deadline 20 Dec, integration days Sat 12 and Wed 16 Dec | D-001, D-016 |
+
+**Still to do after this rebase:** the Foundry adapters for the LLM and embeddings, the Prompt Shields and Content Safety Guard adapter, the lead-only location column rule, the login rate limit, the target host for the single server, and the new per-day task schedule (D-050). The decision log is `team/DECISIONS.md` (D-001 to D-050).

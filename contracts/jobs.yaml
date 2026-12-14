@@ -1,5 +1,5 @@
 contract_id: C9
-version: 2.0.0
+version: 2.1.0
 owner: M3
 status: DRAFT-M1   # Plan names the ticket.created webhook and these handlers; payloads are proposed.
 jobs:
@@ -39,11 +39,21 @@ jobs:
       required: [wo_id]
       properties: {wo_id: {type: string}}
   ingest_run:
-    description: Ingest a registered knowledge document into kb.chunks.
+    description: Ingest an uploaded knowledge document. The worker registers it in kb.documents and writes its kb.chunks.
     payload:
       type: object
       required: [doc_id]
-      properties: {doc_id: {type: string}}
+      properties:
+        doc_id: {type: string}
+        doc_type: {type: string}
+        title: {type: string}
+        product_id: {type: string}
+        acl_role: {type: string, enum: [public, engineer, lead]}
+        version: {type: string}
+        blob_path: {type: string}      # where the uploaded file is in Blob
+        file_name: {type: string}
+        content_hash: {type: string}   # sha256 of the file
+        uploaded_by: {type: string}
 webhooks:
   ticket.created:
     description: Sent by the service system when a ticket is created.
