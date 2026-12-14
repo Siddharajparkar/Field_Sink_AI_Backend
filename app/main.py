@@ -1,5 +1,6 @@
 """App entry point. Builds the app and mounts modules by convention. Do not add routes here."""
 from contextlib import AsyncExitStack, asynccontextmanager
+from pathlib import Path
 
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,6 +10,7 @@ from app.core.logging import setup_logging
 from app.core.module_loader import API_PREFIX, mount_modules
 from app.core.settings import Settings, get_settings
 from app.core.startup_guard import check_startup
+from app.core.static import SinglePageApp
 
 DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]  # the Vite dev server
 
@@ -28,6 +30,7 @@ def create_app(module_packages: tuple[str, ...] = ("app.modules",), settings: Se
     check_startup(settings)  # production refuses Fake and mock adapters
     app = FastAPI(title="FieldServe AI", version="0.1.0", lifespan=lifespan)
     app.state.module_lifespans = []
+    app.state.settings = settings
     install_error_handlers(app)
     origins = settings.cors_origins
     if origins is None:
@@ -45,6 +48,8 @@ def create_app(module_packages: tuple[str, ...] = ("app.modules",), settings: Se
     app.include_router(health)  # /health for probes
     app.include_router(health, prefix=API_PREFIX, include_in_schema=False)  # /api/v1/health as in the contract
     mount_modules(app, module_packages, settings)
+    if settings.frontend_dist:  # last, so every API route and MCP mount wins over the app's own paths
+        app.mount("/", SinglePageApp(Path(settings.frontend_dist)), name="frontend")
     return app
 
 

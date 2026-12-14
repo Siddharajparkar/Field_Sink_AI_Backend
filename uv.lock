@@ -474,6 +474,7 @@ dependencies = [
     { name = "alembic" },
     { name = "azure-storage-blob" },
     { name = "fastapi" },
+    { name = "httpx" },
     { name = "jsonschema" },
     { name = "langgraph" },
     { name = "langgraph-checkpoint-postgres" },
@@ -490,8 +491,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx" },
-    { name = "pgserver" },
+    { name = "pgserver", marker = "python_full_version < '3.13'" },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -501,6 +501,7 @@ requires-dist = [
     { name = "alembic", specifier = "==1.20.1" },
     { name = "azure-storage-blob", specifier = "==12.31.1" },
     { name = "fastapi", specifier = "==0.165.0" },
+    { name = "httpx", specifier = "==0.29.0" },
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "langgraph", specifier = "==1.2.24" },
     { name = "langgraph-checkpoint-postgres", specifier = "==3.2.1" },
@@ -517,8 +518,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "httpx", specifier = "==0.29.0" },
-    { name = "pgserver", specifier = "==0.1.4" },
+    { name = "pgserver", marker = "python_full_version < '3.13'", specifier = "==0.1.4" },
     { name = "pytest", specifier = "==9.2.0" },
     { name = "ruff", specifier = "==0.17.6" },
 ]

@@ -1,8 +1,8 @@
 # FieldServe AI
 
 A field-service and work-order agent: a customer reports a fault in chat, a ticket and work order are created, an engineer
-gets a cited answer from the knowledge base, finishes the job, and the customer signs off with a one-time code.
-Deadline: **Sun 6 Dec 2026**.
+gets a cited answer from the knowledge base, finishes the job, and the customer submits an in-app review.
+Deadline: **Sun 20 Dec 2026**.
 
 This file gets **every person from zero to a running system on their own computer**. Read the sections for your role,
 do the steps in order, and check the "you should see" line after each step. Then open your own guide (section 10).
@@ -66,7 +66,7 @@ Do this on your own computer. Check each tool with the command shown.
 | Node 22 LTS | M4, M1 | https://nodejs.org (choose 22 LTS) | `node --version` shows v22 |
 | An editor (VS Code suggested) | everyone | https://code.visualstudio.com | |
 
-No Docker, no database and no Azure account are needed to develop. The tests start their own throwaway database.
+No Docker, no database and no Azure account are needed to develop. On Python 3.11/3.12, tests start their own throwaway PostgreSQL 16 with pgvector. On Python 3.13/3.14, database tests require a disposable `TEST_DATABASE_URL`; without it, those tests are skipped.
 
 Commands in this file are for **Windows PowerShell**. On Mac or Linux the same commands work in a terminal, except where a
 PowerShell-only command is marked (for example `Invoke-RestMethod`, which has a `curl` line next to it).
@@ -101,7 +101,7 @@ You should see a list of installed packages and no red error. (`--frozen` means:
 ```
 uv run pytest -q
 ```
-You should see `255 passed` (about one minute; the first run starts a throwaway database). If anything fails on a fresh pull, post `BLOCKED` in the channel.
+On Python 3.11/3.12, the first run starts the throwaway database and runs database integration tests. On Python 3.13/3.14, those tests are skipped unless `TEST_DATABASE_URL` points to a disposable PostgreSQL 16 database with pgvector. Test counts change as tests are added; check the pytest summary. If anything fails on a fresh pull, post `BLOCKED` in the channel.
 
 **Step 3. Start the API.**
 ```
@@ -121,16 +121,15 @@ Invoke-RestMethod -Uri http://127.0.0.1:8000/api/v1/engineer/jobs -Headers @{Aut
 You should see a list with one work order. (Mac, Linux or Git Bash: `curl -X POST http://127.0.0.1:8000/api/v1/auth/dev-login -H "Content-Type: application/json" -d '{"role":"engineer"}'`.)
 Dev login exists only in dev and test. The production profile does not even mount it.
 
-**Step 6. Log in with a phone number and a one-time code** (this is the real login path):
+**Step 6. Log in with the current customer or staff flow.** Customers use their registered phone and email together:
 ```
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/auth/otp/request -ContentType application/json -Body '{"identifier":"PLACEHOLDER-PHONE-1","purpose":"login"}'
+$customer = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/auth/login -ContentType application/json -Body '{"email":"placeholder1@example.invalid","phone":"PLACEHOLDER-PHONE-1"}'
 ```
-Now look at the **first window** (the one running the API). It prints a line like `FAKE OTP for PLACEHOLDER-PHONE-1 (login): <6 digits>`. That is the code. In dev no text is sent; the Fake delivery adapter prints it. Then:
+Staff use their registered email and password (the development fixture password for the lead is `fieldserve-dev`):
 ```
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/auth/otp/verify -ContentType application/json -Body '{"identifier":"PLACEHOLDER-PHONE-1","code":"<the 6 digits>","purpose":"login"}'
+$lead = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/v1/auth/login -ContentType application/json -Body '{"email":"lead1@example.invalid","password":"fieldserve-dev"}'
 ```
-You should see an `access_token` and `role: customer`. The refresh token is **not** in the answer: it is an httpOnly cookie.
-An email works the same way (`placeholder1@example.invalid`).
+Both return an `access_token`; the refresh token is sent only in an httpOnly cookie. These fixture accounts are for dev/test and cannot log in in production.
 
 The dev users (all placeholders, from `fixtures/users.json`):
 
@@ -141,13 +140,13 @@ The dev users (all placeholders, from `fixtures/users.json`):
 | lead | `PLACEHOLDER-PHONE-L1` | `lead1@example.invalid` |
 | admin | `PLACEHOLDER-PHONE-A1` | `admin1@example.invalid` |
 
-Real phone numbers and emails are **never committed**. Real codes by text or email arrive later through the Azure adapters (decision D-020).
+Real phone numbers and emails are **never committed**. Login uses no one-time code, SMS or email delivery (decision D-023).
 
 **What the backend does today (Phase 0):** all 59 operations in the API contract answer from the fixtures, with the roles the contract lists.
-The config endpoints, phone and email login, and customer sign-off by code are real. The graphs, MCP servers and the worker are working shells.
+The config endpoints, customer phone-and-email login, staff password login, and customer review endpoints are implemented. The graphs, MCP servers and the worker are working shells.
 Your module's `README.md` (in `app/modules/<name>/`) says what is real and what is still a stub.
 
-**Do you need a database?** Not for development. Without `DATABASE_URL` the config, one-time codes and audit log are kept in memory.
+**Do you need a database?** Not for development. Without `DATABASE_URL` the config and audit log are kept in memory.
 The shared database is set up once by M1 (`docs/plan/dev.md`, section 1). **Never run a migration against the shared database unless M1 has said so.**
 
 **The other commands you will use:**
@@ -185,7 +184,7 @@ npm ci
 npm run dev
 ```
 Create a `.env` file from `.env.example` with `VITE_MOCK_MODE=true`. You should see the app at http://localhost:5173 with the four role shells.
-In mock mode the one-time-code form accepts a fixture code. That code exists **only** in the frontend mock layer; the real backend never has a fixed code.
+In mock mode, the frontend uses its mock data and does not call backend authentication. When connected to the backend, use the customer or staff login flow in section 4.
 
 **Step 3. Connect to the real backend.** Start the backend (section 4, step 3). In the frontend `.env` set:
 ```
@@ -227,7 +226,7 @@ Open **two** windows (three for M1 if ingestion is running).
 
 | Window | Folder | Command | You see |
 |---|---|---|---|
-| 1 Backend | `fieldserve-backend` | `uv run uvicorn app.main:app --reload` | http://127.0.0.1:8000/health is ok; the one-time codes print here |
+| 1 Backend | `fieldserve-backend` | `uv run uvicorn app.main:app --reload` | http://127.0.0.1:8000/health is ok |
 | 2 Frontend | `fieldserve-frontend` | `npm run dev` | the app at http://localhost:5173 |
 
 Check the whole path once: open the app, log in as customer (dev login or phone and code), and confirm the engineer's job list shows work order `wo-1` after logging in as engineer.
@@ -307,7 +306,7 @@ Each backend module also has a `README.md` in its folder: what it does, its rout
 | First `pytest` run is slow or hangs | It downloads and starts a throwaway PostgreSQL 16 once. Wait a minute. Antivirus can block it: allow your user folder |
 | `curl` does not work in PowerShell | In PowerShell `curl` is another command. Use `Invoke-RestMethod` as shown |
 | Port 8000 is busy | `uv run uvicorn app.main:app --reload --port 8001` and use that port everywhere |
-| I did not get a one-time code | Look at the window running the backend: the line starts with `FAKE OTP`. Use a phone or email from the table in section 4 |
+| Login returns 401 | Customers need their registered phone and email; staff need their registered email and password. Fixture accounts work only in dev/test |
 | Browser says CORS or "blocked" | Open the app at exactly `http://localhost:5173` (or `http://127.0.0.1:5173`). For another address start the backend with `CORS_ORIGINS=["http://your-address"]` |
 | `401` on a call | No or old token. Log in again. Tokens last 15 minutes; use `POST /api/v1/auth/refresh` |
 | `403` on a call | Your role is not allowed for that endpoint. The contract file lists the roles in `x-roles` |
@@ -324,6 +323,6 @@ Each backend module also has a `README.md` in its folder: what it does, its rout
 - **Shared database:** a new migration goes at the end of the chain; apply it only from an up-to-date `main`, then post `MIGRATED <revision>`. Never delete what you did not create. Test rows start with `[T-<your initials>]`.
 - **A new package** (`pyproject.toml`, `package.json`) needs M1's approval and a row in `team/DECISIONS.md`.
 - **No shell scripts** (`.sh`, `.bat`, `.ps1`, Makefile). Python or Node programs only. In workflow files: one tool call per `run` line.
-- **No vectors in Postgres.** **No fixed one-time code anywhere.** No hard-coded business numbers or messages: use `config/registry.yaml`. Mocks only in dev: the production profile refuses them.
+- **Vectors and full-text search use PostgreSQL with pgvector. No OTP, SMS or email-delivery login; staff use email and password.** No hard-coded business numbers or messages: use `config/registry.yaml`. Mocks only in dev: the production profile refuses them.
 - **Never commit** secrets, `.env`, keys, or real customer, phone or email data. Ask M1 privately for any real value.
 - Never force-push `main`. Every pull request needs one approval from someone who is not the author.
