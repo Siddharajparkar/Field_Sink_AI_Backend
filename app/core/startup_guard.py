@@ -19,8 +19,6 @@ def check_startup(settings: Settings) -> None:
             continue
         if fake or name in {"fake", "mock"}:
             problems.append(f"{port}: adapter '{name}' is a Fake or mock")
-    if not settings.otp_hash_secret:
-        problems.append("OTP_HASH_SECRET is not set")
     if not settings.jwt_secret:
         problems.append("JWT_SECRET is not set")
     if problems:

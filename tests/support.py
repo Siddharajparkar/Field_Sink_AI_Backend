@@ -5,14 +5,21 @@ import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from sqlalchemy.engine import make_url
+
 from app.core.audit import MemoryAuditWriter
 from app.core.config_service import ConfigService, MemoryConfigStore, load_registry
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def database_url_for_role(database_url: str, role: str, password: str = "x") -> str:
+    """Keep the database connection options while switching to a test role."""
+    return make_url(database_url).set(username=role, password=password).render_as_string(hide_password=False)
+
+
 class Clock:
-    """A clock the test moves by hand. Works as seconds (config) or datetime (OTP)."""
+    """A clock the test moves by hand. Works as seconds (config) or datetime."""
 
     def __init__(self):
         self.seconds = 0.0

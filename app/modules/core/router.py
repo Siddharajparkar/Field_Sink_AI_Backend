@@ -1,4 +1,4 @@
-"""Core module: runtime config for the app, config admin, admin users, certifications, contacts."""
+"""Core module: runtime config for the app, config admin, contacts."""
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -23,7 +23,7 @@ class ConfigUpdate(BaseModel):
 def get_runtime_config():
     config = get_config_service()
     flags = {k.removeprefix("flags."): bool(config.get(k)) for k in config.specs if k.startswith("flags.")}
-    limit_keys = ("images.max_upload_mb", "otp.length", "otp.expiry_seconds")
+    limit_keys = ("images.max_upload_mb", "review.deadline_hours")
     return {"flags": flags, "languages": config.get("languages.supported") or [],
             "limits": {k: config.get(k) for k in limit_keys if config.get(k) is not None}}
 
@@ -48,45 +48,7 @@ def put_config_value(key: str, body: ConfigUpdate, claims: Claims = Depends(PUT_
     return {"key": key, "value": stored.value, "version": stored.version, "updated_at": NOW}
 
 
-# ---- admin: users, certifications, contacts (answer from fixtures in Phase 0) ----
-@router.get("/admin/users", operation_id="listUsers", dependencies=guard("listUsers"))
-def list_users(limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param)):
-    return paginate(load("users"), limit, cursor)
-
-
-@router.post("/admin/users", operation_id="createUser", status_code=201, dependencies=guard("createUser"))
-def create_user(body: dict):
-    return {"user_id": "u-new", "role": body.get("role", "customer"), "name": body.get("name", "New user"),
-            "email": body.get("email"), "phone": body.get("phone"), "permissions": []}
-
-
-@router.put("/admin/users/{id}", operation_id="updateUser", dependencies=guard("updateUser"))
-def update_user(id: str, body: dict):
-    return {"user_id": id, "role": body.get("role", "customer"), "name": body.get("name", "User"),
-            "email": body.get("email"), "phone": body.get("phone"), "permissions": []}
-
-
-def _certifications() -> list[dict]:
-    return [{"cert_id": f"cert-{e['engineer_id']}-{m}", "engineer_id": e["engineer_id"], "model_id": m,
-             "expires_on": "2027-12-31"} for e in load("engineers") for m in e["skills"]]
-
-
-@router.get("/admin/certifications", operation_id="listCertifications", dependencies=guard("listCertifications"))
-def list_certifications(limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param)):
-    return paginate(_certifications(), limit, cursor)
-
-
-@router.post("/admin/certifications", operation_id="createCertification", status_code=201,
-             dependencies=guard("createCertification"))
-def create_certification(body: dict):
-    return {"cert_id": "cert-new", **body}
-
-
-@router.put("/admin/certifications/{id}", operation_id="updateCertification", dependencies=guard("updateCertification"))
-def update_certification(id: str, body: dict):
-    return {"cert_id": id, **body}
-
-
+# ---- admin: contacts (answer from fixtures in Phase 0). Users and certifications live in auth. ----
 @router.get("/admin/contacts", operation_id="listContacts", dependencies=guard("listContacts"))
 def list_contacts(limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param)):
     return paginate(load("contacts"), limit, cursor)

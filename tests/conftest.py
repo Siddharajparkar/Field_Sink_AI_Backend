@@ -17,7 +17,15 @@ def admin_url(tmp_path_factory):
     if env_url:
         yield env_url
         return
-    import pgserver
+    try:
+        import pgserver
+    except ModuleNotFoundError as exc:
+        if exc.name != "pgserver":
+            raise
+        pytest.skip(
+            "pgserver provides bundled PostgreSQL only for Python 3.11/3.12; "
+            "set TEST_DATABASE_URL to run database tests on this Python"
+        )
 
     server = pgserver.get_server(tmp_path_factory.mktemp("pg"), cleanup_mode="stop")
     yield server.get_uri()

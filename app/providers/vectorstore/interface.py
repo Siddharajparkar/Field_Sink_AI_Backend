@@ -1,4 +1,4 @@
-"""VectorStore port: the search index (Azure AI Search in production)."""
+"""VectorStore port: vector and keyword search over knowledge chunks (PostgreSQL pgvector, decision D-019)."""
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -21,5 +21,8 @@ class VectorStorePort(Protocol):
     def upsert(self, docs: list[VectorDoc]) -> None: ...
 
     def search(self, vector: list[float], top_k: int = 5, filters: dict | None = None) -> list[VectorHit]: ...
+
+    def search_keyword(self, query: str, top_k: int = 5, filters: dict | None = None) -> list[VectorHit]:
+        """Keyword (full-text) search. The retrieval module fuses this with search() for hybrid results."""
 
     def delete(self, ids: list[str]) -> None: ...
