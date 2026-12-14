@@ -1,6 +1,6 @@
 [
-  {"user_id": "u-customer", "role": "customer", "name": "Dev Customer", "email": "placeholder1@example.invalid", "phone": "PLACEHOLDER-PHONE-1", "x-placeholder": true},
-  {"user_id": "u-engineer", "role": "engineer", "name": "Dev Engineer", "email": "engineer1@example.invalid", "phone": "PLACEHOLDER-PHONE-E1", "x-placeholder": true},
+  {"user_id": "u-customer", "role": "customer", "name": "Dev Customer", "contact_id": "ct-1", "email": "placeholder1@example.invalid", "phone": "PLACEHOLDER-PHONE-1", "x-placeholder": true},
+  {"user_id": "u-engineer", "role": "engineer", "name": "Dev Engineer", "engineer_id": "e-1", "email": "engineer1@example.invalid", "phone": "PLACEHOLDER-PHONE-E1", "x-placeholder": true},
   {"user_id": "u-lead", "role": "lead", "name": "Dev Lead", "email": "lead1@example.invalid", "phone": "PLACEHOLDER-PHONE-L1", "x-placeholder": true},
   {"user_id": "u-admin", "role": "admin", "name": "Dev Admin", "email": "admin1@example.invalid", "phone": "PLACEHOLDER-PHONE-A1", "x-placeholder": true}
 ]
