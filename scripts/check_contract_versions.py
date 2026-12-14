@@ -9,6 +9,7 @@ If COPY_DIR does not exist yet, the check is skipped. Exit code 1 means a mismat
 Python only, no shell (rule D-006).
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -18,9 +19,10 @@ import yaml
 LOCATIONS = {
     "VERSION": ["contracts/VERSION"],
     "C1 openapi": ["contracts/openapi/fieldserve.v1.yaml"],
-    "C2 index schema": ["contracts/index_schema.json"],
+    "C2 kb chunks": ["contracts/kb_chunks.md"],
     "C3 sms-mcp": ["contracts/mcp/sms-mcp.json"],
     "C3 knowledge-mcp": ["contracts/mcp/knowledge-mcp.json"],
+    "C3 calculator-mcp": ["contracts/mcp/calculator-mcp.json"],
     "C4 states": ["spec/states.yaml", "contracts/states.yaml"],
     "C5 registry": ["config/registry.yaml", "contracts/registry.yaml"],
     "C9 jobs": ["contracts/jobs.yaml"],
@@ -31,6 +33,8 @@ def read_version(path: Path) -> str:
     if path.name == "VERSION":
         return path.read_text(encoding="utf-8").strip()
     text = path.read_text(encoding="utf-8")
+    if path.suffix == ".md":  # a line "**Version:** 2.0.0"
+        return re.search(r"\*\*Version:\*\*\s*(\S+)", text).group(1)
     if path.suffix == ".json":
         return str(json.loads(text)["version"])
     data = yaml.safe_load(text)

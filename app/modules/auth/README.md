@@ -3,13 +3,13 @@
 **Owner:** M2
 
 ## What it does
-Login by phone number or email with a one-time code, refresh cookie, logout, `/me`, and dev-login (dev and test only). Roles come from data (`fixtures/roles.json` now, `app.roles` later).
+Login (customer: registered phone and email together; staff: email and password), refresh cookie, logout, `/me`, and dev-login (dev and test only). Roles come from data (`fixtures/roles.json` now, `app.roles` later).
 
 ## Routes
-`/auth/login`, `/auth/refresh`, `/auth/logout`, `/me`, `/auth/otp/request`, `/auth/otp/verify`, `/auth/dev-login`
+`/auth/login`, `/auth/refresh`, `/auth/logout`, `/me`, `/auth/dev-login`
 
 ## Status
-Phase 0: users come from `fixtures/users.json`. Password login answers 401 (no password store yet). The OTP flow is real and uses the OTP service and the OTP-delivery port.
+Phase 0: users come from `fixtures/users.json` (outside production only). Login has no code (decision D-023): a **customer** sends the registered phone **and** email; **staff** send email and password (scrypt, `app/core/passwords.py`; the dev password is `fieldserve-dev`). The optional `role` is the login entry used and must match the account. Every refusal gives the same 401.
 
 ## How to run
 ```

@@ -23,6 +23,8 @@ class Claims:
     sub: str
     role: str
     name: str
+    customer_id: str | None = None
+    engineer_id: str | None = None
 
 
 def signing_secret(settings: Settings) -> str:
@@ -33,6 +35,10 @@ def signing_secret(settings: Settings) -> str:
 def make_token(settings: Settings, claims: Claims, kind: str, lifetime: timedelta) -> str:
     payload = {"sub": claims.sub, "role": claims.role, "name": claims.name, "typ": kind,
                "exp": datetime.now(UTC) + lifetime}
+    if claims.customer_id is not None:
+        payload["customer_id"] = claims.customer_id
+    if claims.engineer_id is not None:
+        payload["engineer_id"] = claims.engineer_id
     return jwt.encode(payload, signing_secret(settings), algorithm="HS256")
 
 
@@ -43,7 +49,8 @@ def read_token(settings: Settings, token: str, kind: str) -> Claims:
         raise HTTPException(401, "Invalid or expired token") from exc
     if data.get("typ") != kind:
         raise HTTPException(401, "Wrong token type")
-    return Claims(sub=data["sub"], role=data["role"], name=data["name"])
+    return Claims(sub=data["sub"], role=data["role"], name=data["name"],
+                  customer_id=data.get("customer_id"), engineer_id=data.get("engineer_id"))
 
 
 def set_refresh_cookie(response: Response, settings: Settings, token: str, max_age_seconds: int) -> None:

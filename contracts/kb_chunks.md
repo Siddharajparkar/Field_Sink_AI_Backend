@@ -1,6 +1,7 @@
 # C2: `kb.chunks` table contract
 
 **Version:** 2.0.0
+
 **Owner:** M1 (retrieval and ingestion). Approves a change: M1 + any backend consumer.
 **Source of truth:** this file and the migrations `0002_kb_pgvector` (table) and `0004_row_level_security` (access). The ingestion repo keeps a pinned read-only copy.
 

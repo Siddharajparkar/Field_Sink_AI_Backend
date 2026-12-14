@@ -1,8 +1,14 @@
 """Retrieval module routes: knowledge base admin. Phase 0: answers come from the fixture chunks."""
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.core.contract import guard
+from app.core.contract import contract_roles, guard
+from app.core.deps import get_engine
 from app.core.fixtures import NOW, cursor_param, limit_param, load, paginate
+from app.core.security import Claims
+from app.db.rls import RlsContext
+from app.modules.retrieval import service
+
+GET_SECTION = contract_roles("getKbSection")
 
 router = APIRouter(tags=["kb"])
 
@@ -17,12 +23,23 @@ def list_kb_documents(doc_type: str | None = None, limit: int = Depends(limit_pa
     return paginate([d for d in docs.values() if doc_type is None or d["doc_type"] == doc_type], limit, cursor)
 
 
-@router.get("/kb/sections/{chunk_id}", operation_id="getKbSection", dependencies=guard("getKbSection"))
-def get_kb_section(chunk_id: str):
-    found = next((c for c in load("kb_chunks") if c["chunk_id"] == chunk_id), None)
-    if found is None:
-        raise HTTPException(404, f"Section not found: {chunk_id}")
-    return found
+@router.get("/kb/sections/{chunk_id}", operation_id="getKbSection")
+def get_kb_section(chunk_id: str, claims: Claims = Depends(GET_SECTION)):
+    """The page behind a citation chip (task 163). A section the caller may not read, an inactive document and a
+    missing id all answer the same 404, so the answer never shows that a restricted section exists."""
+    not_found = HTTPException(404, f"Section not found: {chunk_id}")
+    engine = get_engine()
+    if engine is None:  # dev mode without a database: the fixture chunks, with the same access rule
+        found = next((c for c in load("kb_chunks") if c["chunk_id"] == chunk_id), None)
+        if found is None or not service.role_may_read(claims.role, found.get("acl_role")):
+            raise not_found
+        return found
+    chunk = service.get_section(engine, RlsContext.from_claims(claims), chunk_id)
+    if chunk is None:
+        raise not_found
+    return {"chunk_id": chunk.chunk_id, "doc_id": chunk.doc_id, "section_ref": chunk.section_ref or "",
+            "doc_type": chunk.doc_type or "", "product_id": chunk.product_id or "", "acl_role": chunk.acl_role or "public",
+            "version": chunk.version or "", "title": chunk.title or "", "text": chunk.text}
 
 
 @router.get("/kb/retrieval-logs", operation_id="listRetrievalLogs", dependencies=guard("listRetrievalLogs"))

@@ -1,4 +1,4 @@
-"""toolbox MCP STUB: small general tools. The plan has no contract file for it yet."""
+"""toolbox MCP STUB: small general tools. The plan has no contract file for it yet (optional, cut first)."""
 from datetime import UTC, datetime
 
 from mcp.server.mcpserver import MCPServer

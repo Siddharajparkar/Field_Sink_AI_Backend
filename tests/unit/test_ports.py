@@ -9,7 +9,6 @@ from app.providers.guard.fake import FakeGuard
 from app.providers.llm.fake import FakeLLM
 from app.providers.notifier.fake import FakeNotifier
 from app.providers.notifier.interface import NotificationMessage
-from app.providers.otp_delivery.fake import FakeOtpDelivery
 from app.providers.service_system.fake import FakeServiceSystem
 from app.providers.vectorstore.fake import FakeVectorStore
 from app.providers.vectorstore.interface import VectorDoc
@@ -67,14 +66,6 @@ def test_notifier_records():
     assert n.sent[0].user_id == "u1"
 
 
-def test_otp_delivery_returns_latest_code_per_identifier():
-    d = FakeOtpDelivery()
-    d.send("+0", "111111", "login")
-    d.send("+1", "222222", "login")
-    d.send("+0", "333333", "login")
-    assert d.last_code("+0") == "333333" and d.last_code("+1") == "222222" and d.last_code("x") is None
-
-
 def test_service_system_reads_fixtures_and_creates_ticket():
     s = FakeServiceSystem()
     assert s.get_ticket("t-1")["status"] == "new"
@@ -108,9 +99,17 @@ def test_selection_by_config_value_and_unknown_adapter():
         registry.get_adapter("notifier", Settings(adapters={"notifier": "does_not_exist"}))
 
 
-def test_fake_otp_delivery_prints_the_code_in_the_log_for_developers(caplog):
-    import logging
+def test_there_is_no_otp_port_any_more():
+    assert "otp_delivery" not in registry.PORTS and len(registry.PORTS) == 7
 
-    with caplog.at_level(logging.INFO):
-        FakeOtpDelivery().send("+0", "424242", "login")
-    assert "424242" in caplog.text and "FAKE OTP" in caplog.text
+
+def test_embedder_vectors_have_the_size_of_the_database_column():
+    assert len(FakeEmbedder().embed(["x"])[0]) == 1536
+
+
+def test_vectorstore_keyword_search_and_filters():
+    store = FakeVectorStore()
+    store.upsert([VectorDoc("d:1:0", [1.0], {"text": "pump failure repair", "acl_role": "engineer"}),
+                  VectorDoc("d:2:0", [1.0], {"text": "condenser coil", "acl_role": "lead"})])
+    assert [h.id for h in store.search_keyword("pump failure")] == ["d:1:0"]
+    assert store.search_keyword("pump", filters={"acl_role": "lead"}) == []

@@ -3,6 +3,7 @@ import re
 
 import yaml
 
+from scripts.detect_contract_scope import is_contract_only
 from tests.support import ROOT
 
 M1 = "@Siddharajparkar"
@@ -34,3 +35,9 @@ def test_ci_workflow_has_single_line_run_steps():
             run = step.get("run")
             if run is not None:
                 assert "\n" not in run.strip() and "&&" not in run and ";" not in run, run
+
+
+def test_contract_only_scope_rejects_empty_or_application_changes():
+    assert is_contract_only(["contracts/openapi/fieldserve.v1.yaml", "spec/states.yaml"])
+    assert not is_contract_only([])
+    assert not is_contract_only(["contracts/openapi/fieldserve.v1.yaml", "app/main.py"])

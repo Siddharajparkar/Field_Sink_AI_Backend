@@ -19,14 +19,14 @@ dependencies = [
     "pyjwt==2.15.1",
     "azure-storage-blob==12.31.1",
     "openai==3.60.0",
+    "httpx==0.29.0",  # runtime: the Azure Content Safety guard adapter (it was a dev-only package before)
 ]
 
 [dependency-groups]
 dev = [
     "pytest==9.2.0",
     "ruff==0.17.6",
-    "httpx==0.29.0",
-    "pgserver==0.1.4",
+    "pgserver==0.1.4; python_version < '3.13'",
 ]
 
 [tool.pytest.ini_options]
