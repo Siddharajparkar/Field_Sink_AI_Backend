@@ -74,7 +74,7 @@ def _phase0_schema(url: str) -> None:
     from tests.support import run_alembic
 
     with psycopg.connect(url, autocommit=True) as conn:
-        for stmt in db_init.statements({"app_rw": "test_only_x", "ingest_rw": "test_only_y"}):
+        for stmt in db_init.statements({role: "test_only_x" for role in db_init.ROLES}):
             conn.execute(stmt)
     result = run_alembic(url, "upgrade", "head")
     assert result.returncode == 0, result.stderr
