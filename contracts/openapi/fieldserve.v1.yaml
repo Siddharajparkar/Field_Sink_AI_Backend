@@ -510,6 +510,31 @@ paths:
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Contact"}}}}
 
+  /admin/jobs:
+    get:
+      tags: [admin]
+      operationId: listJobs
+      summary: Background jobs, newest first. Filter by status to find dead-lettered jobs.
+      x-roles: [admin]
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [queued, running, done, failed, dead]}}
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/JobPage"}}}}
+        "503": {$ref: "#/components/responses/Problem"}
+  /admin/jobs/{id}:
+    get:
+      tags: [admin]
+      operationId: getJob
+      summary: Status of one background job
+      x-roles: [admin]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Job"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+        "503": {$ref: "#/components/responses/Problem"}
+
   # ---------------- KB admin ----------------
   /kb/documents:
     get:
@@ -693,6 +718,22 @@ components:
       allOf:
         - {$ref: "#/components/schemas/Page"}
         - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Me"}}}}
+    Job:
+      type: object
+      required: [job_id, type, status, attempts]
+      properties:
+        job_id: {type: string}
+        type: {type: string}
+        status: {type: string, enum: [queued, running, done, failed, dead]}
+        attempts: {type: integer}
+        last_error: {type: string, nullable: true}
+        run_after: {type: string, format: date-time}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    JobPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Job"}}}}
 
     # ----- config -----
     RuntimeConfig:
