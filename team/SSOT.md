@@ -98,7 +98,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 729 | Notification bell + in-app alert banner for all roles (review request, approval needed... | M4 | A | 2 | Wed 9 Dec | To Do | |
 | 165 | Ingestion repo: VectorStore interface + pgvector store (kb.chunks) + FakeVectorStore... | M1 | A | 2 | Wed 9 Dec | In Review | |
 | 543 | Chunker (~400 tokens, 15 % overlap) with metadata (doc, section, product, ACL) | M1 | A | 2 | Wed 9 Dec | In Review | |
-| 544 | Embedder step: batches of 16 via the Embedder interface, retry with backoff, Fake... | M1 | A | 2 | Wed 9 Dec | To Do | |
+| 544 | Embedder step: batches of 16 via the Embedder interface, retry with backoff, Fake... | M1 | A | 2 | Wed 9 Dec | In Review | |
 | 304 | svc.site_contacts + contact choice for the review request in Intake | M5 | A | 1 | Thu 10 Dec | To Do | |
 | 314 | classify_severity (rules first, model explains) + confirm_summary + create_ticket via... | M5 | A | 2 | Thu 10 Dec | To Do | |
 | 401 | Upload API & service: POST /uploads, magic-byte sniff, HEIC → JPEG, re-encode, strip... | M5 | C | 2 | Thu 10 Dec | To Do | |
