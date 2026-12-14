@@ -79,7 +79,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 205 | Mobile-first design system: 360 px → desktop layouts, 44 px touch targets, bottom nav... | M4 | A | 2 | Tue 8 Dec | To Do | |
 | 212 | Approvals queue: draft work orders over the cost threshold (money only), cost breakdown... | M4 | A | 2 | Tue 8 Dec | To Do | |
 | 730 | Separate entry and app shell per role (customer, engineer, lead, admin). No role cards... | M4 | A | 1 | Tue 8 Dec | To Do | |
-| 542 | Parser: PDF to sections with section_ref (headings + page), keeps tables and warning boxes | M1 | A | 3 | Tue 8 Dec | To Do | |
+| 542 | Parser: PDF to sections with section_ref (headings + page), keeps tables and warning boxes | M1 | A | 3 | Tue 8 Dec | In Review | |
 | 720 | pgvector migration: extension, kb.chunks (text, vector, tsvector, ACL columns), HNSW +... | M1 | A | 2 | Tue 8 Dec | In Review |  |
 | 721 | RLS design note: DB roles (app, agent, worker, ingest, migrator), per-transaction... | M1 | A | 1 | Tue 8 Dec | In Review |  |
 | 153 | Engineers (~15) with skills/certifications + demo users for all roles | M5 | A | 1 | Wed 9 Dec | To Do | |
