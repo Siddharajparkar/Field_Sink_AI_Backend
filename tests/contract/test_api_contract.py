@@ -34,6 +34,22 @@ BODIES = {
     "syncBatch": {"items": [{"op_id": "o1", "type": "note", "payload": {}}]},
 }
 
+def _tiny_png() -> bytes:
+    import io
+
+    from PIL import Image
+
+    out = io.BytesIO()
+    Image.new("RGB", (4, 4), (200, 30, 30)).save(out, format="PNG")
+    return out.getvalue()
+
+
+# multipart operations: role -> (form fields, files). Each role gets a ticket it may use in the fixtures.
+UPLOAD_TICKET_BY_ROLE = {"customer": "t-1", "engineer": "t-2"}
+MULTIPART = {
+    "createUpload": lambda role: ({"ticket_id": UPLOAD_TICKET_BY_ROLE.get(role, "t-1")},
+                                  {"file": ("photo.png", _tiny_png(), "image/png")}),
+}
 
 @pytest.fixture
 def client():
@@ -99,7 +115,9 @@ def request_for(client, op_id, role=None, with_token=True):
         headers["Authorization"] = f"Bearer {token(client, role or info['roles'][0])}"
     kwargs = {"headers": headers}
     body = spec_op.get("requestBody")
-    if body:
+    if body and "multipart/form-data" in body["content"]:
+        kwargs["data"], kwargs["files"] = MULTIPART[op_id](role or (info["roles"] or [None])[0])
+    elif body:
         schema = body["content"]["application/json"]["schema"]
         kwargs["json"] = BODIES.get(op_id, example(schema))
     return client.request(info["method"], url, **kwargs), spec_op
