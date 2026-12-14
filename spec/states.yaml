@@ -1,5 +1,5 @@
 contract_id: C4
-version: 2.0.0
+version: 2.1.0
 status: DRAFT-M1   # The plan says "12 states" but does not list them. M1 reviews and edits this list.
 initial: new
 terminal: [closed, cancelled]
