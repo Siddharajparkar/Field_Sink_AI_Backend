@@ -1,27 +1,20 @@
 # mcp
 
-**Owner:** M2 (client, sms server), M1 (knowledge server)
+**Owners:** M2 (client, `servers/sms`), M1 (`servers/knowledge`, `servers/calculator`, `servers/toolbox`).
 
 ## What it does
-Mounts the MCP servers inside this app at `/mcp/<name>/mcp`. Add a server: a folder under `servers/` plus one line in `registry.py`.
+MCP (Model Context Protocol) servers are the only way an agent reads or changes data. `registry.py` lists the servers
+(a new server is a folder under `servers/` plus one line there). `acting_as.py` carries who a tool call acts for.
 
-## Routes
-`/mcp/sms/mcp`, `/mcp/knowledge/mcp`, `/mcp/toolbox/mcp` (not mounted in production: they are stubs)
-
-## Status
-Phase 0: three stub servers read the fixtures. Tool names and inputs match `contracts/mcp/*.json`.
-
-## How to run
-```
-uv run uvicorn app.main:app --reload   (then open http://127.0.0.1:8000/docs)
-```
-
-## How to test
-```
-uv run pytest -q -k mcp
-```
+## Servers
+| Server | Contract | State |
+|---|---|---|
+| `sms` | `contracts/mcp/sms-mcp.json` | stub (M2 replaces it, tasks 392 and 141) |
+| `knowledge` | `contracts/mcp/knowledge-mcp.json` | real, with a database (task 393); see its README |
+| `calculator` | `contracts/mcp/calculator-mcp.json` | real (exact arithmetic, no side effects) |
+| `toolbox` | none | read-only helper (`get_server_time`) |
 
 ## Rules
-- Other modules call this module's Python functions (`service.py`), never its tables.
-- Agents never write SQL.
-- Foundation code (`app/core`, `app/providers`, `app/db`) never imports this module.
+- Foundation code never imports this module.
+- Servers are mounted at `/mcp/<name>/mcp` in dev and test only, never in production profile.
+- Test: `uv run pytest -q tests/unit/test_mcp_stubs.py tests/integration/test_knowledge_mcp.py`

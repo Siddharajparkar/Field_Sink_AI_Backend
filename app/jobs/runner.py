@@ -4,7 +4,8 @@ Run the worker:   python -m app.jobs.runner            (loops)
                   python -m app.jobs.runner --once     (handle what is due, then stop)
 Needs DATABASE_URL. A job is claimed with FOR UPDATE SKIP LOCKED, so two workers never take the same job.
 Retry and backoff come from config (retry.max_attempts, retry.backoff_base_seconds). If they are not set,
-a failed job is marked failed at once.
+a failed job is marked failed at once. When they are set, a job that still fails after max_attempts is
+dead-lettered (status 'dead') and is never picked up again.
 """
 import json
 import logging
@@ -63,20 +64,26 @@ def run_once(engine: Engine, config=None) -> bool:
             return True
         retry_at = _retry_time(config, job.attempts) if handler is not None else None
         if retry_at is None:
-            conn.execute(text("UPDATE app.jobs SET status = 'failed', last_error = :e, updated_at = now() "
-                              "WHERE job_id = :id"), {"id": job.job_id, "e": error})
+            status = "dead" if handler is not None and _retries_configured(config) else "failed"
+            conn.execute(text("UPDATE app.jobs SET status = :s, last_error = :e, updated_at = now() "
+                              "WHERE job_id = :id"), {"id": job.job_id, "e": error, "s": status})
         else:
             conn.execute(text("UPDATE app.jobs SET status = 'queued', last_error = :e, run_after = :at, "
                               "updated_at = now() WHERE job_id = :id"), {"id": job.job_id, "e": error, "at": retry_at})
     return True
 
 
+def _retries_configured(config) -> bool:
+    return (config is not None and config.get("retry.max_attempts") is not None
+            and config.get("retry.backoff_base_seconds") is not None)
+
+
 def _retry_time(config, attempts: int) -> datetime | None:
-    if config is None:
+    if not _retries_configured(config):
         return None
     max_attempts = config.get("retry.max_attempts")
     base = config.get("retry.backoff_base_seconds")
-    if max_attempts is None or base is None or attempts >= max_attempts:
+    if attempts >= max_attempts:
         return None
     delay = base * (2 ** (attempts - 1))
     cap = config.get("retry.backoff_max_seconds")
