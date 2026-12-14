@@ -20,6 +20,9 @@ dependencies = [
     "azure-storage-blob==12.31.1",
     "openai==3.60.0",
     "httpx==0.29.0",  # runtime: the Azure Content Safety guard adapter (it was a dev-only package before)
+    "pillow==13.0.0",
+    "python-multipart==0.0.34",
+    "azure-identity==1.27.1",
 ]
 
 [dependency-groups]

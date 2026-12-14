@@ -3,7 +3,7 @@ info:
   title: FieldServe AI API
   version: 1.0.0
   x-contract-id: C1
-  x-contract-version: 2.0.0
+  x-contract-version: 2.1.0
   description: |
     Contract C1. Build against this file, not against another person's code.
     Rules: every error is RFC 7807 (application/problem+json); every write accepts
@@ -362,17 +362,29 @@ paths:
       responses:
         "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/FixFailed"}}}}
 
-  # ---------------- Uploads ----------------
+# ---------------- Uploads ----------------
   /uploads:
     post:
       tags: [uploads]
       operationId: createUpload
-      summary: Start a resumable upload; returns the upload record
+      summary: Upload one image (JPEG or PNG) for a ticket; it is checked, re-encoded as a clean JPEG and stored privately
+      description: |
+        multipart/form-data. The file type is read from its content, never from the name or Content-Type.
+        The stored file is always a new JPEG without EXIF, GPS or other metadata. Limits come from C5
+        (images.max_upload_mb, images.max_pixels). Errors: 413 too large, 415 not a JPEG or PNG,
+        422 empty, corrupt or too many pixels, 403 no access to the ticket, 404 ticket not found,
+        503 storage unavailable.
       x-roles: [customer, engineer]
       parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
-      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/UploadCreate"}}}}
+      requestBody: {required: true, content: {multipart/form-data: {schema: {$ref: "#/components/schemas/UploadCreate"}}}}
       responses:
         "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/Upload"}}}}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "413": {$ref: "#/components/responses/Problem"}
+        "415": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+        "503": {$ref: "#/components/responses/Problem"}
   /uploads/{id}:
     get:
       tags: [uploads]
@@ -381,15 +393,20 @@ paths:
       parameters: [{$ref: "#/components/parameters/PathId"}]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Upload"}}}}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
   /uploads/{id}/link:
     get:
       tags: [uploads]
       operationId: getUploadLink
-      summary: Short-lived link to the file
+      summary: Short-lived, read-only HTTPS link to the stored JPEG (expiry from C5 images.link_ttl_seconds). Never stored or logged.
       x-roles: [customer, engineer, lead]
       parameters: [{$ref: "#/components/parameters/PathId"}]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/UploadLink"}}}}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "502": {$ref: "#/components/responses/Problem"}
 
   # ---------------- Lead ----------------
   /lead/board:
@@ -1150,13 +1167,11 @@ components:
     # ----- uploads -----
     UploadCreate:
       type: object
-      required: [kind, content_type, size_bytes]
+      required: [file, ticket_id]
       properties:
-        kind: {type: string, enum: [customer, before, after]}
-        ticket_id: {type: string}
-        content_type: {type: string}
-        size_bytes: {type: integer}
-        sha256: {type: string}
+        file: {type: string, format: binary, description: "The image. JPEG or PNG, checked by content."}
+        ticket_id: {type: string, description: "Ticket the image is evidence for. Letters, digits, '-' and '_' only."}
+        kind: {type: string, enum: [customer, before, after], description: "Default: customer for a customer, before for an engineer. Customers may only send customer."}
         consent: {type: boolean}
     Upload:
       type: object
@@ -1164,15 +1179,28 @@ components:
       properties:
         upload_id: {type: string}
         kind: {type: string}
-        status: {type: string}
+        status: {type: string, description: "stored once the clean JPEG is saved"}
         ticket_id: {type: string, nullable: true}
         caption: {type: string, nullable: true}
+        original_filename: {type: string, nullable: true, description: "As sent by the client, cleaned. Display only; never used as a path."}
+        content_type: {type: string, description: "Type of the STORED file: always image/jpeg"}
+        original_content_type: {type: string, description: "Type found from the uploaded bytes: image/jpeg or image/png"}
+        size_bytes: {type: integer, description: "Size of the stored JPEG"}
+        original_size_bytes: {type: integer}
+        sha256: {type: string, description: "SHA-256 of the stored JPEG (hex)"}
+        original_sha256: {type: string, description: "SHA-256 of the uploaded bytes (hex)"}
+        width: {type: integer}
+        height: {type: integer}
+        created_by: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
     UploadLink:
       type: object
       required: [url, expires_at]
       properties:
+        upload_id: {type: string}
         url: {type: string}
         expires_at: {type: string, format: date-time}
+        expires_in: {type: integer, description: "Seconds until the link stops working"}
 
     # ----- lead -----
     LeadBoard:
