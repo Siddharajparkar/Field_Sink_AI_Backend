@@ -151,7 +151,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 713 | Storage resilience: request persistent storage, quota guard, compression, crash-safe... | M4 | B | 2 | Sat 12 Dec | To Do | |
 | 166 | Provider adapters (LLM, Embedder, VectorStore, Guard, Mailer, Blob) for Foundry + 10 s... | M1 | A | 3 | Sat 12 Dec | In Review |  |
 | 546 | Initial bulk ingestion of the full corpus plus the 300 historical work orders as resolved... | M1 | A | 2 | Sat 12 Dec | To Do | |
-| 549 | ACL and product tagging on every chunk (acl_role, product_id) + canary tokens in... | M1 | A | 1 | Sat 12 Dec | To Do | |
+| 549 | ACL and product tagging on every chunk (acl_role, product_id) + canary tokens in... | M1 | A | 1 | Sat 12 Dec | In Review | |
 | 105 | [Phase 2] Infrastructure-as-code for the resources and a deployment guide for the app... | M5 | C | 3 | Sun 13 Dec | To Do | |
 | 158 | Data generation note (method, seeds, validation checks) | M5 | C | 1 | Sun 13 Dec | To Do | |
 | 222b | Runners: simulated customer, record-answer exact match, chat → ticket timer | M5 | C | 2 | Sun 13 Dec | To Do | |
