@@ -1,17 +1,11 @@
 import pytest
 
 from app.modules.mock_sms.work_order_controls import (
-
     InMemoryWriteLedger,
-
     MissingIdempotencyKey,
-
     WorkOrderConflict,
-
     WorkOrderPreconditionFailed,
-
     enforce_cost_threshold,
-
 )
 
 
@@ -23,14 +17,12 @@ def test_cost_below_threshold_is_allowed():
 def test_cost_at_threshold_requires_approval():
 
     with pytest.raises(WorkOrderConflict):
-
         enforce_cost_threshold(50000, 50000, None)
 
 
 def test_cost_above_threshold_requires_approval():
 
     with pytest.raises(WorkOrderConflict):
-
         enforce_cost_threshold(50001, 50000, None)
 
 
@@ -42,7 +34,6 @@ def test_approval_reference_allows_high_cost():
 def test_missing_threshold_fails_closed():
 
     with pytest.raises(RuntimeError):
-
         enforce_cost_threshold(100, None, None)
 
 
@@ -74,19 +65,13 @@ def test_idempotency_rejects_different_payload():
     ledger.execute("key-1", {"cost": 100}, lambda: {"ok": True})
 
     with pytest.raises(WorkOrderConflict):
-
         ledger.execute("key-1", {"cost": 200}, lambda: {"ok": True})
 
 
 def test_idempotency_requires_key():
 
     with pytest.raises(MissingIdempotencyKey):
-
-        InMemoryWriteLedger().execute(
-
-            "", {"cost": 100}, lambda: {"ok": True}
-
-        )
+        InMemoryWriteLedger().execute("", {"cost": 100}, lambda: {"ok": True})
 
 
 def test_version_increments():
@@ -95,11 +80,7 @@ def test_version_increments():
 
     current = {"wo_id": "WO-001", "version": 1}
 
-    updated = ledger.update_versioned(
-
-        "WO-001", 1, {"status": "IN_PROGRESS"}, current
-
-    )
+    updated = ledger.update_versioned("WO-001", 1, {"status": "IN_PROGRESS"}, current)
 
     assert updated["version"] == 2
 
@@ -112,17 +93,7 @@ def test_stale_version_is_rejected():
 
     current = {"wo_id": "WO-001", "version": 1}
 
-    updated = ledger.update_versioned(
-
-        "WO-001", 1, {"status": "IN_PROGRESS"}, current
-
-    )
+    updated = ledger.update_versioned("WO-001", 1, {"status": "IN_PROGRESS"}, current)
 
     with pytest.raises(WorkOrderPreconditionFailed):
-
-        ledger.update_versioned(
-
-            "WO-001", 1, {"status": "CLOSED"}, updated
-
-        )
- 
+        ledger.update_versioned("WO-001", 1, {"status": "CLOSED"}, updated)
