@@ -11,6 +11,7 @@ The made-up values here are demo values, not decisions: the real cost limit and 
 """
 import os
 import secrets
+import socket
 import subprocess
 import sys
 import time
@@ -56,6 +57,35 @@ def serve(env: dict[str, str], engine) -> None:
             p.wait(timeout=10)
 
 
+def recover_database(bin_dir: Path, folder: Path) -> None:
+    """Bring a database that was cut off (window closed, process killed) back to a clean state.
+
+    pgserver waits only 10 seconds and keeps the log inside the database folder; on Windows the recovery then
+    stumbles over that open log file and needs much longer. Recover here first, with the log outside.
+    """
+    if not (folder / "PG_VERSION").exists():
+        return
+
+    def run(tool: str, *args: str, **kwargs):
+        return subprocess.run([str(bin_dir / tool), "-D", str(folder), *args], check=False, **kwargs)
+
+    quiet = {"stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    if run("pg_ctl", "status", **quiet).returncode == 0:
+        return  # already running: it is reused
+    state = run("pg_controldata", capture_output=True, text=True).stdout
+    if any(line.startswith("Database cluster state:") and line.rstrip().endswith("shut down") for line in state.splitlines()):
+        return
+    print("The last run did not stop cleanly; repairing the database (up to two minutes)...", flush=True)
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    log = folder.parent / f"{folder.name}-recovery.log"
+    # no pipes: the server process would keep them open and this call would never return
+    if run("pg_ctl", "-w", "-t", "120", "-o", f"-h 127.0.0.1 -p {port}", "-l", str(log), "start", **quiet).returncode != 0:
+        raise SystemExit(f"The database could not be repaired, see {log}. To start afresh, delete {folder}.")
+    run("pg_ctl", "-w", "-m", "fast", "stop", **quiet)
+
+
 def main() -> int:
     try:
         import pgserver
@@ -67,6 +97,7 @@ def main() -> int:
     # outside the project: a cloud-sync folder (OneDrive) can damage a running database
     folder = Path(os.environ.get("FIELDSERVE_DB_DIR") or Path.home() / ".fieldserve" / "full_db")
     folder.parent.mkdir(parents=True, exist_ok=True)
+    recover_database(Path(pgserver.__file__).parent / "pginstall" / "bin", folder)
     server = pgserver.get_server(folder, cleanup_mode="stop")
     url = server.get_uri()
     from scripts import db_init
