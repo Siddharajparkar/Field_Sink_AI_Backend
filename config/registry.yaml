@@ -14,6 +14,8 @@ keys:
     {type: object, default: null, owner: M3, todo: TODO-M1}
   priority.policy:
     {type: object, default: null, owner: M3, todo: TODO-M1, note: "Rules that turn fault severity and contract into a priority."}
+  intake.priority_rules:
+    {type: object, default: {severity_levels: {critical: P1, high: P2, major: P2, medium: P3, minor: P3, low: P4, info: P4}, unknown_severity_level: P2, level_names: {P1: critical, P2: high, P3: medium, P4: low}, sla_raise_max_hours: 4}, owner: M5, note: "Task 314. Fault severity to a level. A contract response time at or under sla_raise_max_hours, or a full outage, raises it one level. A safety concern is always P1. level_names is what svc.tickets.priority stores."}
   offer.expiry_minutes:
     {type: integer, min: 1, max: null, default: null, owner: M3, todo: TODO-M1, note: "How long an engineer has to accept an offer."}
 
