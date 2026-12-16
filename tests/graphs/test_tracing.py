@@ -43,7 +43,7 @@ def no_prices():
     return make_config()[0]  # the real registry: price keys not there yet, so cost stays empty
 
 
-@pytest.mark.parametrize("name", sorted(registry.GRAPHS))
+@pytest.mark.parametrize("name", sorted(set(registry.GRAPHS) - {"intake"}))  # intake: not every node calls a model
 def test_each_graph_writes_one_run_and_one_step_per_node(name):
     tracer = MemoryAgentTracer()
     graph = registry.get_graph(name, llm=FakeLLM(), checkpointer=memory_checkpointer())
@@ -159,6 +159,7 @@ def test_an_interrupt_leaves_the_run_waiting_and_resume_opens_a_new_run():
 # ---- the same rows in the real tables (throwaway Postgres from tests/conftest.py) ----
 @pytest.fixture
 def engine(admin_url):
+    from tests.integration.test_database import init_roles
     from tests.support import run_alembic
 
     name = f"test_trace_{uuid.uuid4().hex[:8]}"
@@ -167,6 +168,7 @@ def engine(admin_url):
     url = urlunsplit(urlsplit(admin_url)._replace(path=f"/{name}"))  # keeps ?host=... (Linux socket) intact
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute("CREATE SCHEMA IF NOT EXISTS app")
+    init_roles(url)  # migration 0004 names the database logins
     assert run_alembic(url, "upgrade", "head").returncode == 0
     eng = make_engine(url)
     yield eng
