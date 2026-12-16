@@ -67,9 +67,16 @@ class NotificationService:
                                 {"ticket_id": ticket_id, "reason": reason})
 
 
+class _SelectedNotifier:
+    """The notifier chosen in the settings, looked up on every send (the service itself lives as long as the app)."""
+
+    def send(self, message: NotificationMessage) -> None:
+        registry.get_adapter("notifier").send(message)
+
+
 @lru_cache
 def get_service() -> NotificationService:
-    return NotificationService(registry.get_adapter("notifier"))
+    return NotificationService(_SelectedNotifier())
 
 
 def sse(seq: int, event: str, data: dict) -> str:

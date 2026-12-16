@@ -19,6 +19,8 @@ from typing import Protocol
 from sqlalchemy import Engine, text
 
 from app.core.fixtures import load
+from app.db.rls import RlsContext, rls_transaction
+from app.modules.customer.repository import fixture_tickets
 
 SEE_ALL_ROLES = frozenset({"lead", "admin"})
 
@@ -44,7 +46,7 @@ class FixtureTicketDirectory:
     """Reads fixtures/*.json (C7). Used when there is no database."""
 
     def ticket_customer(self, ticket_id):
-        return next((t["customer_id"] for t in load("tickets") if t["ticket_id"] == ticket_id), None)
+        return next((t["customer_id"] for t in fixture_tickets() if t["ticket_id"] == ticket_id), None)
 
     def _user(self, user_id):
         return next((u for u in load("users") if u["user_id"] == user_id), {})
@@ -61,13 +63,17 @@ class FixtureTicketDirectory:
 
 
 class PgTicketDirectory:
-    """Read-only lookups in svc.tickets, svc.work_orders, svc.customer_contacts and app.users."""
+    """Read-only lookups in svc.tickets, svc.work_orders, svc.customer_contacts and app.users.
+
+    They run as the system: with no caller set, row-level security hides every ticket from the app login. What a
+    person may do with the answer is decided by can_access_ticket below, so always call that before using a ticket.
+    """
 
     def __init__(self, engine: Engine):
         self.engine = engine
 
     def _one(self, sql: str, **params):
-        with self.engine.connect() as conn:
+        with rls_transaction(self.engine, RlsContext.system()) as conn:
             return conn.execute(text(sql), params).scalar()
 
     def ticket_customer(self, ticket_id):

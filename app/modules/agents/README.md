@@ -9,7 +9,7 @@ Customer chat and Copilot routes, the graph registry and the LangGraph checkpoin
 `/chat/*`, `/copilot/*`
 
 ## Status
-Phase 0: graph shells (intake, triage, copilot, finish_settle) run with the Fake LLM. Chat and Copilot answers are fixed.
+The intake graph is real: the chat routes run it through `app/modules/customer/chat_service.py`. Phase 0: graph shells (triage, copilot, finish_settle) run with the Fake LLM and Copilot answers are fixed.
 
 ## How to run
 ```
