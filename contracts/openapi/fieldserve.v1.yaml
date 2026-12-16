@@ -951,6 +951,7 @@ components:
         status: {type: string, description: "One of the states in spec/states.yaml (C4)"}
         priority: {type: string, description: "Values come from config (priority policy)"}
         summary: {type: string}
+        description: {type: string, description: "What the customer told the Intake agent, one line per question"}
         created_at: {type: string, format: date-time}
     TicketPage:
       allOf:

@@ -32,8 +32,14 @@ def world(api):  # noqa: F811
 def raise_ticket(client, words):
     head = auth(login(client, **CUSTOMER))
     thread = client.post(f"{API}/chat/threads", headers=head, json={}).json()["thread_id"]
-    for message in (words, "yes"):
+    def say(message):
         client.post(f"{API}/chat/threads/{thread}/messages", headers=head, json={"text": message})
+        return client.get(f"{API}/chat/threads/{thread}", headers=head).json()["messages"][-1]["text"]
+
+    reply = say(words)
+    while "Please confirm" not in reply:  # the follow-up questions
+        reply = say("skip")
+    say("yes")
     return client.get(f"{API}/chat/threads/{thread}", headers=head).json()["ticket_id"]
 
 

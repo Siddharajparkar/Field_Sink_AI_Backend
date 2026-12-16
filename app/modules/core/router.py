@@ -6,9 +6,10 @@ from pydantic import BaseModel
 
 from app.core.config_service import InvalidValueError, UnknownKeyError
 from app.core.contract import contract_roles, guard
-from app.core.deps import get_config_service
+from app.core.deps import get_config_service, get_engine
 from app.core.fixtures import NOW, cursor_param, limit_param, load, paginate
 from app.core.security import Claims
+from app.modules.core import contacts
 
 PUT_CONFIG_ROLES = contract_roles("putConfigValue")
 router = APIRouter(tags=["config", "admin"])
@@ -48,17 +49,31 @@ def put_config_value(key: str, body: ConfigUpdate, claims: Claims = Depends(PUT_
     return {"key": key, "value": stored.value, "version": stored.version, "updated_at": NOW}
 
 
-# ---- admin: contacts (answer from fixtures in Phase 0). Users and certifications live in auth. ----
+# ---- admin: contacts. Users and certifications live in auth. ----
+def _contact(call):
+    try:
+        return call()
+    except contacts.Invalid as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except contacts.NotFound as exc:
+        raise HTTPException(404, str(exc)) from exc
+
 @router.get("/admin/contacts", operation_id="listContacts", dependencies=guard("listContacts"))
 def list_contacts(limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param)):
+    if engine := get_engine():
+        return paginate(contacts.all_contacts(engine), limit, cursor)
     return paginate(load("contacts"), limit, cursor)
 
 
 @router.post("/admin/contacts", operation_id="createContact", status_code=201, dependencies=guard("createContact"))
 def create_contact(body: dict):
+    if engine := get_engine():
+        return _contact(lambda: contacts.create(engine, body))
     return {"contact_id": "ct-new", **body}
 
 
 @router.put("/admin/contacts/{id}", operation_id="updateContact", dependencies=guard("updateContact"))
 def update_contact(id: str, body: dict):
+    if engine := get_engine():
+        return _contact(lambda: contacts.update(engine, id, body))
     return {"contact_id": id, **body}

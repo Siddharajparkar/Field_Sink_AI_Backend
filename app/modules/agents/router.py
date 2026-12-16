@@ -1,6 +1,7 @@
 """Agents module routes: customer chat and engineer Copilot.
 
-With DATABASE_URL the chat runs the Intake graph (chat.py). Without it, and for Copilot for now, the answers are fixed.
+With DATABASE_URL the chat runs the Intake graph (chat.py) and the Copilot its own (copilot.py). Without it the
+answers are fixed samples.
 """
 import json
 from collections.abc import Iterator
@@ -8,11 +9,11 @@ from collections.abc import Iterator
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 
-from app.core.contract import contract_roles, guard
+from app.core.contract import contract_roles
 from app.core.deps import get_engine
 from app.core.fixtures import NOW, load
 from app.core.security import Claims
-from app.modules.agents import chat
+from app.modules.agents import chat, copilot
 
 router = APIRouter(tags=["chat", "copilot"])
 
@@ -86,13 +87,27 @@ def stream_chat_thread(id: str, claims: Claims = Depends(CHAT["streamChatThread"
 
 
 # ---------------- copilot ----------------
-@router.post("/copilot/sessions", operation_id="createCopilotSession", status_code=201,
-             dependencies=guard("createCopilotSession"))
-def create_copilot_session(body: dict | None = None):
-    return {"session_id": "cs-1", "wo_id": (body or {}).get("wo_id"), "created_at": NOW}
+COPILOT = {op: contract_roles(op) for op in ("createCopilotSession", "postCopilotMessage", "streamCopilotSession")}
 
 
-def _copilot_message(session_id: str) -> dict:
+def _owned(call):
+    try:
+        return call()
+    except copilot.NotFound as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(403, str(exc)) from exc
+
+
+@router.post("/copilot/sessions", operation_id="createCopilotSession", status_code=201)
+def create_copilot_session(body: dict | None = None, claims: Claims = Depends(COPILOT["createCopilotSession"])):
+    wo_id = (body or {}).get("wo_id")
+    if engine := get_engine():
+        return _owned(lambda: copilot.create_session(engine, claims, wo_id))
+    return {"session_id": "cs-1", "wo_id": wo_id, "created_at": NOW}
+
+
+def _sample_message(session_id: str) -> dict:
     chunk = load("kb_chunks")[0]
     citation = {"chunk_id": chunk["chunk_id"], "doc_id": chunk["doc_id"], "section_ref": chunk["section_ref"],
                 "doc_type": chunk["doc_type"], "title": chunk["title"], "quote": chunk["text"]}
@@ -101,15 +116,23 @@ def _copilot_message(session_id: str) -> dict:
             "safety_verbatim": False}
 
 
-@router.post("/copilot/sessions/{id}/messages", operation_id="postCopilotMessage", status_code=202,
-             dependencies=guard("postCopilotMessage"))
-def post_copilot_message(id: str, body: dict):
-    return {**_copilot_message(id), "role": "user", "text": body.get("text", ""), "citations": []}
+@router.post("/copilot/sessions/{id}/messages", operation_id="postCopilotMessage", status_code=202)
+def post_copilot_message(id: str, body: dict, claims: Claims = Depends(COPILOT["postCopilotMessage"])):
+    words = str(body.get("text", "")).strip()
+    if engine := get_engine():
+        if not words or len(words) > 2000:
+            raise HTTPException(422, "Write between 1 and 2000 characters")
+        return _owned(lambda: copilot.post_message(engine, claims, id, words))
+    return {**_sample_message(id), "role": "user", "text": words, "citations": []}
 
 
-@router.get("/copilot/sessions/{id}/stream", operation_id="streamCopilotSession",
-            dependencies=guard("streamCopilotSession"))
-def stream_copilot_session(id: str):
-    message = _copilot_message(id)
-    return sse([("token", {"text": message["text"]}), ("citation", message["citations"][0]),
-                ("message", message), ("done", {})])
+@router.get("/copilot/sessions/{id}/stream", operation_id="streamCopilotSession")
+def stream_copilot_session(id: str, claims: Claims = Depends(COPILOT["streamCopilotSession"])):
+    if engine := get_engine():
+        message = _owned(lambda: copilot.last_answer(engine, claims, id))
+        if message is None:
+            return sse([("done", {})])
+    else:
+        message = _sample_message(id)
+    cites = [("citation", c) for c in message["citations"]]
+    return sse([("token", {"text": message["text"]}), *cites, ("message", message), ("done", {})])

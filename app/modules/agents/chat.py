@@ -18,7 +18,10 @@ from app.modules.tickets import service as tk
 from app.modules.tool_gateway.service import execute_write
 from app.providers import registry as providers
 
-HISTORY = 30  # messages given to the graph
+HISTORY = 40  # messages given to the graph
+PHOTO_REQUEST = ("Please add photos now if you can: the fault, the error screen and the serial number plate. "
+                 "Use the camera button below. It is fine to skip this.")
+UNSAFE_REPLY = "I cannot show that answer. Please call your service desk."
 BLOCKED_REPLY = "I cannot help with that message. Please describe the equipment problem."
 
 
@@ -84,6 +87,8 @@ def post_message(engine: Engine, claims: Claims, thread_id: str, body: str) -> d
             _add(conn, thread_id, "assistant", BLOCKED_REPLY)
             return mine
         reply, ticket_id = _answer(engine, claims, thread, _messages(conn, thread_id)[-HISTORY:])
+        if not providers.get_adapter("guard").check(reply, direction="output").allowed:
+            reply = UNSAFE_REPLY
         _add(conn, thread_id, "assistant", reply)
         if ticket_id and ticket_id != thread.ticket_id:
             conn.execute(text("UPDATE app.chat_threads SET ticket_id = :k WHERE thread_id = :t"),
@@ -107,8 +112,9 @@ def _answer(engine: Engine, claims: Claims, thread, history: list[dict]) -> tupl
     ticket = execute_write(
         "create_ticket", payload, actor=RlsContext.system(),
         idempotency_key=f"intake:{thread.thread_id}:{action['asset_id']}",
-        operation=lambda: tk.create_ticket(engine, **payload, priority=action["priority"]))
+        operation=lambda: tk.create_ticket(engine, **payload, priority=action["priority"],
+                                           description=action.get("description")))
     enqueue(engine, "triage_ticket", {"ticket_id": ticket["ticket_id"]})
     note = f"{state['output']}\n\n" if state["output"] else ""  # the safety note, when there is one
     return (f"{note}Done. Your ticket is {ticket['ticket_id']} (priority {ticket['priority']}). "
-            "We will tell you when an engineer accepts it."), ticket["ticket_id"]
+            f"We will tell you when an engineer accepts it.\n\n{PHOTO_REQUEST}"), ticket["ticket_id"]

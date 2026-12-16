@@ -43,7 +43,7 @@ def no_prices():
     return make_config()[0]  # the real registry: price keys not there yet, so cost stays empty
 
 
-@pytest.mark.parametrize("name", sorted(set(registry.GRAPHS) - {"intake", "triage"}))  # intake: not every node calls a model
+@pytest.mark.parametrize("name", sorted(set(registry.GRAPHS) - {"intake", "triage", "copilot"}))  # intake: not every node calls a model
 def test_each_graph_writes_one_run_and_one_step_per_node(name):
     tracer = MemoryAgentTracer()
     graph = registry.get_graph(name, llm=FakeLLM(), checkpointer=memory_checkpointer())

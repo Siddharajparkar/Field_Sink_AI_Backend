@@ -8,9 +8,11 @@ from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
 from app.core.contract import contract_roles
+from app.core.deps import get_engine
 from app.core.security import Claims
 from app.modules.images.access import Viewer
 from app.modules.images.service import ImagesService, UploadError, get_images_service, read_capped
+from app.modules.tickets import service as tickets
 
 router = APIRouter(tags=["uploads"])
 
@@ -96,6 +98,8 @@ async def create_upload(request: Request, claims: Claims = CAN_CREATE,
             raise _http(exc) from exc
     finally:
         await form.close()
+    if engine := get_engine():  # so that everyone on the ticket sees the photo in its history
+        tickets.add_event(engine, ticket_id, "photo.added", {"upload_id": record.upload_id, "kind": record.kind})
     return record.view()
 
 

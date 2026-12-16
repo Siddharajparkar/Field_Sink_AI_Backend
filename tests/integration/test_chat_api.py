@@ -36,7 +36,9 @@ def count(admin, table):
 
 def test_a_chat_ends_in_one_ticket_queued_for_triage(chat):
     client, admin, head, thread, say = chat
-    assert "Please confirm" in say("Chiller is not cooling")["messages"][-1]["text"]
+    reply, turns = say("Chiller is not cooling")["messages"][-1]["text"], 1
+    while "Please confirm" not in reply:  # the follow-up questions
+        reply, turns = say("skip")["messages"][-1]["text"], turns + 1
     assert count(admin, "svc.tickets") == 0  # nothing before the customer confirms
     done = say("yes")
     assert done["ticket_id"] and done["ticket_id"] in done["messages"][-1]["text"]
@@ -44,7 +46,7 @@ def test_a_chat_ends_in_one_ticket_queued_for_triage(chat):
     assert count(admin, "svc.tickets") == 1 and count(admin, "app.jobs") == 1
     with admin.connect() as c:
         assert tuple(c.execute(text("SELECT status, priority FROM svc.tickets")).one()) == ("new", "high")
-        assert c.execute(text("SELECT count(*) FROM app.agent_runs WHERE graph = 'intake'")).scalar_one() == 3
+        assert c.execute(text("SELECT count(*) FROM app.agent_runs WHERE graph = 'intake'")).scalar_one() == turns + 2
         assert c.execute(text("SELECT count(*) FROM app.audit_log WHERE action = 'tool_gateway.create_ticket'")).scalar_one() == 1
     stream = client.get(f"{API}/chat/threads/{thread}/stream", headers=head).text
     assert "event: token" in stream and "event: done" in stream

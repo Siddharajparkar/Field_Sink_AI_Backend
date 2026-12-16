@@ -5,7 +5,7 @@ from app.modules.agents import registry
 from app.modules.agents.checkpointer import memory_checkpointer
 from app.providers.llm.fake import FakeLLM
 
-SHELLS = sorted(set(registry.GRAPHS) - {"intake", "triage"})  # real graphs have their own tests (test_intake.py)
+SHELLS = sorted(set(registry.GRAPHS) - {"intake", "triage", "copilot"})  # real graphs have their own tests
 
 
 @pytest.mark.parametrize("name", SHELLS)
@@ -31,5 +31,5 @@ def test_unknown_graph():
 
 
 def test_default_llm_comes_from_the_port_registry():
-    graph = registry.get_graph("copilot")
+    graph = registry.get_graph("finish_settle")
     assert graph.invoke({"input": "hi"})["output"].startswith("FAKE-LLM")
