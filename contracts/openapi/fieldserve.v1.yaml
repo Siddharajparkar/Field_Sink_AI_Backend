@@ -42,6 +42,23 @@ paths:
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Health"}}}}
 
+  /webhooks/ticket-created:
+    post:
+      tags: [tickets]
+      operationId: receiveTicketCreated
+      summary: Signed webhook from the service system (C9). Queues the triage job.
+      security: []
+      x-roles: []
+      parameters:
+        - {name: X-FieldServe-Signature, in: header, required: true, schema: {type: string}}
+        - {name: X-FieldServe-Timestamp, in: header, required: true, schema: {type: string}}
+        - {$ref: "#/components/parameters/IdempotencyKey"}
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [event, ticket_id, created_at], properties: {event: {type: string, enum: [ticket.created]}, ticket_id: {type: string}, created_at: {type: string, format: date-time}}}}}}
+      responses:
+        "202": {description: accepted, content: {application/json: {schema: {type: object, properties: {job_id: {type: string}}}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "503": {$ref: "#/components/responses/Problem"}
+
   # ---------------- Auth ----------------
   /auth/login:
     post:
@@ -969,6 +986,8 @@ components:
         est_cost: {type: number}
         est_hours: {type: number}
         scheduled_at: {type: string, format: date-time, nullable: true}
+        offer_id: {type: string, description: "Set when the job is offered to this engineer and not yet answered. Use it to accept or reject."}
+        offer_expires_at: {type: string, format: date-time}
     WorkOrderPage:
       allOf:
         - {$ref: "#/components/schemas/Page"}
@@ -1274,7 +1293,7 @@ components:
       properties:
         notification_id: {type: string}
         user_id: {type: string}
-        kind: {type: string, enum: [ticket_done, approval_needed, escalation]}
+        kind: {type: string, enum: [ticket_done, approval_needed, escalation, ticket_created, ticket_resolved, job_assigned, job_done, review.requested]}
         text: {type: string}
         payload: {type: object}
         read: {type: boolean}
@@ -1284,7 +1303,7 @@ components:
       required: [user_id, kind, text]
       properties:
         user_id: {type: string}
-        kind: {type: string, enum: [ticket_done, approval_needed, escalation]}
+        kind: {type: string, enum: [ticket_done, approval_needed, escalation, ticket_created, ticket_resolved, job_assigned, job_done, review.requested]}
         text: {type: string}
         payload: {type: object}
     NotificationPage:

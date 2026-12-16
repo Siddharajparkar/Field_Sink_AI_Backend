@@ -9,7 +9,11 @@ Tickets, approvals, the engineer's jobs and offers, the Finish steps (notes, log
 `/tickets*`, `/customer/tickets`, `/approvals*`, `/engineer/*`, `/jobs/{id}/*`, `/lead/board`, `/lead/exceptions`
 
 ## Status
-Phase 0: answers come from fixtures. The customer review is built with the real rules: `request-review` sends an in-app notice and a 48-hour deadline, `review` takes stars, text and fixed yes or no (yes closes, no reopens).
+With `DATABASE_URL` the routes run the real lifecycle in `service.py` (state engine in `states.py`, rules from `spec/states.yaml`): create, triage, cost routing and approvals, engineer choice, offers (accept, reject, expire, escalate after three), start, notes, draft and confirm log, request review (queues the `review_deadline` job), customer review (yes closes, no reopens), fix-failed, timeline and board. Without a database the routes answer from the fixtures (development and contract tests).
+
+`webhook.py` checks the `ticket.created` signature and queues `triage_ticket`; it is not mounted on a URL yet (the path is not in the contract).
+
+Needs config values set by the admin: `approval.cost_threshold`, `approval.timer_minutes_by_priority`, `offer.expiry_minutes` (no defaults; D-102).
 
 ## How to run
 ```
