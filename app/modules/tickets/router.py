@@ -335,6 +335,8 @@ def get_lead_board(claims: Claims = Depends(ANY_ROLE["getLeadBoard"])):
 
 @router.get("/lead/exceptions", operation_id="listLeadExceptions", dependencies=guard("listLeadExceptions"))
 def list_lead_exceptions(limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param)):
+    if engine := get_engine():
+        return _page(tk.list_exceptions(engine, limit, _offset(cursor)), limit, cursor)
     return paginate([{"exception_id": "ex-1", "ticket_id": "t-1", "reason": "No engineer accepted the offer", "at": NOW}],
                     limit, cursor)
 
