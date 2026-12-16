@@ -1,12 +1,18 @@
-"""Agents module routes: customer chat and engineer Copilot. Phase 0: fixed answers and short streams."""
+"""Agents module routes: customer chat and engineer Copilot.
+
+With DATABASE_URL the chat runs the Intake graph (chat.py). Without it, and for Copilot for now, the answers are fixed.
+"""
 import json
 from collections.abc import Iterator
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 
-from app.core.contract import guard
+from app.core.contract import contract_roles, guard
+from app.core.deps import get_engine
 from app.core.fixtures import NOW, load
+from app.core.security import Claims
+from app.modules.agents import chat
 
 router = APIRouter(tags=["chat", "copilot"])
 
@@ -22,6 +28,9 @@ def sse(events: list[tuple[str, dict]]) -> StreamingResponse:
 
 
 # ---------------- customer chat ----------------
+CHAT = {op: contract_roles(op) for op in ("createChatThread", "getChatThread", "postChatMessage", "streamChatThread")}
+
+
 def _thread(id: str = "th-1") -> dict:
     return {"thread_id": id, "ticket_id": None, "language": "en", "created_at": NOW}
 
@@ -30,26 +39,50 @@ def _message(id: str, role: str, text: str, thread_id: str = "th-1") -> dict:
     return {"message_id": id, "thread_id": thread_id, "role": role, "text": text, "text_en": text, "created_at": NOW}
 
 
-@router.post("/chat/threads", operation_id="createChatThread", status_code=201, dependencies=guard("createChatThread"))
-def create_chat_thread(body: dict | None = None):
+def _found(call):
+    try:
+        return call()
+    except chat.NotFound as exc:
+        raise HTTPException(404, str(exc)) from exc
+
+
+@router.post("/chat/threads", operation_id="createChatThread", status_code=201)
+def create_chat_thread(body: dict | None = None, claims: Claims = Depends(CHAT["createChatThread"])):
+    if engine := get_engine():
+        return chat.create_thread(engine, claims, (body or {}).get("language"))
     return _thread()
 
 
-@router.get("/chat/threads/{id}", operation_id="getChatThread", dependencies=guard("getChatThread"))
-def get_chat_thread(id: str):
+@router.get("/chat/threads/{id}", operation_id="getChatThread")
+def get_chat_thread(id: str, claims: Claims = Depends(CHAT["getChatThread"])):
+    if engine := get_engine():
+        return _found(lambda: chat.get_thread(engine, claims, id))
     return {**_thread(id), "messages": [_message("m-1", "assistant", "Hello, how can I help?", id)]}
 
 
-@router.post("/chat/threads/{id}/messages", operation_id="postChatMessage", status_code=202,
-             dependencies=guard("postChatMessage"))
-def post_chat_message(id: str, body: dict):
-    return _message("m-2", "user", body.get("text", ""), id)
+@router.post("/chat/threads/{id}/messages", operation_id="postChatMessage", status_code=202)
+def post_chat_message(id: str, body: dict, claims: Claims = Depends(CHAT["postChatMessage"])):
+    words = str(body.get("text", "")).strip()
+    if engine := get_engine():
+        if not words or len(words) > 2000:
+            raise HTTPException(422, "Write between 1 and 2000 characters")
+        return _found(lambda: chat.post_message(engine, claims, id, words))
+    return _message("m-2", "user", words, id)
 
 
-@router.get("/chat/threads/{id}/stream", operation_id="streamChatThread", dependencies=guard("streamChatThread"))
-def stream_chat_thread(id: str):
-    return sse([("token", {"text": "Thanks, "}), ("token", {"text": "I am on it."}),
-                ("message", _message("m-3", "assistant", "Thanks, I am on it.", id)), ("done", {})])
+@router.get("/chat/threads/{id}/stream", operation_id="streamChatThread")
+def stream_chat_thread(id: str, claims: Claims = Depends(CHAT["streamChatThread"])):
+    """Replays the newest answer as a stream: the answer is already written when the message post returns."""
+    if engine := get_engine():
+        messages = _found(lambda: chat.get_thread(engine, claims, id))["messages"]
+        if not messages or messages[-1]["role"] != "assistant":
+            return sse([("done", {})])
+        reply = messages[-1]
+    else:
+        reply = _message("m-3", "assistant", "Thanks, I am on it.", id)
+    words = reply["text"].split(" ")
+    tokens = [("token", {"text": w + (" " if i < len(words) - 1 else "")}) for i, w in enumerate(words)]
+    return sse([*tokens, ("message", reply), ("done", {})])
 
 
 # ---------------- copilot ----------------

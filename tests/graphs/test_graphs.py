@@ -5,8 +5,10 @@ from app.modules.agents import registry
 from app.modules.agents.checkpointer import memory_checkpointer
 from app.providers.llm.fake import FakeLLM
 
+SHELLS = sorted(set(registry.GRAPHS) - {"intake"})  # real graphs have their own tests (test_intake.py)
 
-@pytest.mark.parametrize("name", sorted(registry.GRAPHS))
+
+@pytest.mark.parametrize("name", SHELLS)
 def test_each_graph_runs_once_with_the_fake_llm(name):
     llm = FakeLLM()
     graph = registry.get_graph(name, llm=llm, checkpointer=memory_checkpointer())

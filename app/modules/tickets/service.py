@@ -5,7 +5,6 @@ Every move goes through the state engine (states.py, contract C4) and writes one
 Writes run as the system (RLS context role=system); the router checks who may ask.
 """
 import json
-import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -13,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import Connection, Engine, text
 
+from app.core.ids import sortable_id
 from app.db.rls import RlsContext, rls_transaction
 from app.modules.tickets import states
 
@@ -46,7 +46,7 @@ def _ticket(row) -> dict:
 def _event(conn: Connection, ticket_id: str, type_: str, payload: dict | None = None, at: datetime | None = None) -> None:
     conn.execute(text("INSERT INTO svc.ticket_events (event_id, ticket_id, type, payload, at) "
                       "VALUES (:e, :t, :ty, CAST(:p AS jsonb), :at)"),
-                 {"e": f"ev-{time.time_ns():020d}-{uuid.uuid4().hex[:4]}",  # sorts in written order
+                 {"e": sortable_id("ev"),  # sorts in written order
                   "t": ticket_id, "ty": type_, "p": json.dumps(payload or {}), "at": at or _now()})
 
 
@@ -107,6 +107,15 @@ def create_ticket(engine: Engine, customer_id: str, asset_id: str, summary: str,
                       "p": priority, "sum": summary})
         _event(conn, tid, "ticket.created", {"priority": priority})
         return _ticket(conn.execute(text("SELECT * FROM svc.tickets WHERE ticket_id = :t"), {"t": tid}).first())
+
+
+def customer_assets(engine: Engine, customer_id: str) -> list[dict]:
+    """The equipment installed at this customer's sites."""
+    with engine.connect() as conn:
+        return [dict(r._mapping) for r in conn.execute(text(
+            "SELECT a.asset_id, a.serial_no, a.qr_code, a.model_id, m.name AS model_name FROM svc.assets a "
+            "JOIN svc.sites s USING (site_id) LEFT JOIN svc.product_models m USING (model_id) "
+            "WHERE s.customer_id = :c ORDER BY a.serial_no"), {"c": customer_id})]
 
 
 def get_ticket(engine: Engine, ctx: RlsContext, ticket_id: str) -> dict:
