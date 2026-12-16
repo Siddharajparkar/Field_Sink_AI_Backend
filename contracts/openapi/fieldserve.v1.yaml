@@ -153,6 +153,7 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ChatMessageCreate"}}}}
       responses:
         "202": {description: accepted; the answer streams on the stream endpoint, content: {application/json: {schema: {$ref: "#/components/schemas/ChatMessage"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
   /chat/threads/{id}/stream:
     get:
       tags: [chat]
@@ -162,6 +163,53 @@ paths:
       parameters: [{$ref: "#/components/parameters/PathId"}]
       responses:
         "200": {$ref: "#/components/responses/Sse"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /chat/resume:
+    get:
+      tags: [chat]
+      operationId: resumeChat
+      summary: After login. The latest chat thread and the customer's open tickets.
+      x-roles: [customer]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ChatResume"}}}}
+
+  # ---------------- The customer's own account ----------------
+  /customer/assets:
+    get:
+      tags: [customer]
+      operationId: listCustomerAssets
+      x-roles: [customer]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/AssetPage"}}}}
+  /customer/assets/{id}:
+    get:
+      tags: [customer]
+      operationId: getCustomerAsset
+      summary: 404 also when the asset belongs to another customer.
+      x-roles: [customer]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Asset"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /customer/contacts:
+    get:
+      tags: [customer]
+      operationId: listCustomerContacts
+      x-roles: [customer]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ContactPage"}}}}
+  /customer/tickets/{id}:
+    get:
+      tags: [customer]
+      operationId: getCustomerTicket
+      summary: 404 also when the ticket belongs to another customer.
+      x-roles: [customer]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Ticket"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
   /customer/tickets:
     get:
       tags: [chat]
@@ -847,6 +895,15 @@ components:
         - type: object
           properties:
             messages: {type: array, items: {$ref: "#/components/schemas/ChatMessage"}}
+    ChatResume:
+      type: object
+      required: [waiting_for_answer, open_ticket_count, open_tickets, summary]
+      properties:
+        thread: {allOf: [{$ref: "#/components/schemas/ChatThreadDetail"}], description: "The thread used last. Missing when the customer has none."}
+        waiting_for_answer: {type: boolean, description: "True: the last assistant message is a question. Post the answer to the same thread."}
+        open_ticket_count: {type: integer}
+        open_tickets: {type: array, items: {$ref: "#/components/schemas/Ticket"}}
+        summary: {type: string, description: "The open tickets in one short text."}
 
     # ----- reference data (fixtures) -----
     ProductModel:
@@ -899,6 +956,11 @@ components:
         serial_no: {type: string}
         qr_code: {type: string}
         install_date: {type: string, format: date}
+        model_name: {type: string}
+    AssetPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Asset"}}}}
     Contact:
       type: object
       required: [contact_id, customer_id, name, email, phone, is_signoff]
@@ -1274,7 +1336,7 @@ components:
       properties:
         notification_id: {type: string}
         user_id: {type: string}
-        kind: {type: string, enum: [ticket_done, approval_needed, escalation]}
+        kind: {type: string, enum: [ticket_done, approval_needed, escalation, review.requested]}
         text: {type: string}
         payload: {type: object}
         read: {type: boolean}
@@ -1284,7 +1346,7 @@ components:
       required: [user_id, kind, text]
       properties:
         user_id: {type: string}
-        kind: {type: string, enum: [ticket_done, approval_needed, escalation]}
+        kind: {type: string, enum: [ticket_done, approval_needed, escalation, review.requested]}
         text: {type: string}
         payload: {type: object}
     NotificationPage:

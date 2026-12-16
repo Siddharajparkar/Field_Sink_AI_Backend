@@ -6,7 +6,7 @@ from app.modules.agents.checkpointer import memory_checkpointer
 from app.providers.llm.fake import FakeLLM
 
 
-@pytest.mark.parametrize("name", sorted(registry.GRAPHS))
+@pytest.mark.parametrize("name", sorted(set(registry.GRAPHS) - {"intake"}))  # intake: tests/intake
 def test_each_graph_runs_once_with_the_fake_llm(name):
     llm = FakeLLM()
     graph = registry.get_graph(name, llm=llm, checkpointer=memory_checkpointer())

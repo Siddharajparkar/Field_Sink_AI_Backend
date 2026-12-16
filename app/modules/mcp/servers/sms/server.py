@@ -6,6 +6,7 @@ from mcp.server.mcpserver import MCPServer
 
 from app.core.deps import get_config_service
 from app.core.fixtures import load
+from app.modules.mcp.acting_as import current
 from app.providers import registry
 
 
@@ -45,9 +46,13 @@ def build() -> MCPServer:
         return ticket
 
     @server.tool()
-    def create_ticket(customer_id: str, asset_id: str, summary: str, idempotency_key: str | None = None) -> dict:
-        """Create a ticket (the real server goes through the Tool Gateway)."""
-        return _service().create_ticket(customer_id, asset_id, summary)
+    def create_ticket(customer_id: str, asset_id: str, summary: str, priority: str | None = None,
+                      fault_id: str | None = None, idempotency_key: str | None = None) -> dict:
+        """Create a ticket (the real server goes through the Tool Gateway). The creator is the person it acts for."""
+        ticket = _service().create_ticket(customer_id, asset_id, summary)
+        extra = {"priority": priority, "fault_id": fault_id, "created_by_user_id": current().user_id}
+        ticket.update({k: v for k, v in extra.items() if v is not None})
+        return ticket
 
     @server.tool()
     def get_work_order(wo_id: str) -> dict:

@@ -9,6 +9,7 @@ import logging
 import re
 import unicodedata
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
@@ -194,6 +195,22 @@ class ImagesService:
         log.info("upload %s: read link issued to %s for %ss", upload_id, viewer.user_id, ttl)  # never the URL
         return {"upload_id": upload_id, "url": url, "expires_in": ttl,
                 "expires_at": expires_at.strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+    def photo_loader(self, viewer: Viewer) -> Callable[[str, str], bytes]:
+        """For the Copilot: build_fix_graph(..., load_photo=service.photo_loader(viewer)). The engineer may attach a
+        photo to a question or not; without one the Copilot never calls this. Only this viewer's photos of exactly
+        this ticket are read; anything else is a KeyError, which the Copilot reports as "not found"."""
+
+        def load(ticket_id: str, upload_id: str) -> bytes:
+            try:
+                record = self.get_upload(viewer, upload_id)
+            except UploadError as exc:
+                raise KeyError(upload_id) from exc
+            if record.ticket_id != ticket_id:
+                raise KeyError(upload_id)
+            return self.blobs.get(record.blob_path)
+
+        return load
 
 
 # ---------- wiring: Postgres when DATABASE_URL is set, memory and fixtures otherwise ----------
