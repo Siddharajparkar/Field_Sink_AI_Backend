@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from app.core.contract import guard
 from app.core.fixtures import cursor_param, limit_param, paginate
 from app.modules.auth import service
+from app.modules.auth.pg_store import Duplicate
 from app.modules.auth.rbac import require_permission
 
 ADMIN_USERS = "admin.users"
@@ -36,6 +37,13 @@ def _check_role(role: str) -> None:
         raise HTTPException(422, f"Unknown role: {role}")
 
 
+def _save(call, *args, **kwargs) -> dict:
+    try:
+        return call(*args, **kwargs)
+    except Duplicate as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
 @router.get("/admin/users", operation_id="listUsers", dependencies=admin("listUsers"))
 def list_users(role: str | None = Query(None), limit: int = Depends(limit_param),
                cursor: str | None = Depends(cursor_param)):
@@ -46,7 +54,7 @@ def list_users(role: str | None = Query(None), limit: int = Depends(limit_param)
 @router.post("/admin/users", operation_id="createUser", status_code=201, dependencies=admin("createUser"))
 def create_user(body: UserWrite):
     _check_role(body.role)
-    return service.me_view(service.save_user(body.model_dump()))
+    return service.me_view(_save(service.save_user, body.model_dump()))
 
 
 @router.put("/admin/users/{id}", operation_id="updateUser", dependencies=admin("updateUser"))
@@ -54,7 +62,7 @@ def update_user(id: str, body: UserWrite):
     if service.get_user(id) is None:
         raise HTTPException(404, f"Unknown user: {id}")
     _check_role(body.role)
-    return service.me_view(service.save_user(body.model_dump(exclude_unset=True), user_id=id))
+    return service.me_view(_save(service.save_user, body.model_dump(exclude_unset=True), user_id=id))
 
 
 @router.get("/admin/certifications", operation_id="listCertifications", dependencies=admin("listCertifications"))
@@ -70,7 +78,7 @@ def list_certifications(engineer_id: str | None = Query(None), valid_only: bool 
 @router.post("/admin/certifications", operation_id="createCertification", status_code=201,
              dependencies=admin("createCertification"))
 def create_certification(body: CertificationWrite):
-    return service.save_certification(body.model_dump(mode="json"))
+    return _save(service.save_certification, body.model_dump(mode="json"))
 
 
 @router.put("/admin/certifications/{id}", operation_id="updateCertification",
@@ -78,4 +86,4 @@ def create_certification(body: CertificationWrite):
 def update_certification(id: str, body: CertificationWrite):
     if service.get_certification(id) is None:
         raise HTTPException(404, f"Unknown certification: {id}")
-    return service.save_certification(body.model_dump(mode="json"), cert_id=id)
+    return _save(service.save_certification, body.model_dump(mode="json"), cert_id=id)

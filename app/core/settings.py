@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     # Names only here; real values live in the environment, never in the repo.
     database_url: str | None = None
+    # Connection pool of one API process. Keep (size + overflow) x processes below the server's connection limit.
+    db_pool_size: int = 5
+    db_max_overflow: int = 5
+    db_pool_timeout: int = 30
+    db_pool_recycle: int = 1800
     # The ingest database login, the only one that may write the knowledge tables (publishing a resolved case).
     database_url_ingest: str | None = None
     # Which adapter each port uses. Missing means "fake" (refused in production).

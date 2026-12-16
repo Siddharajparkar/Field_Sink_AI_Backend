@@ -32,9 +32,11 @@ def signing_secret(settings: Settings) -> str:
     return settings.jwt_secret or _process_secret
 
 
-def make_token(settings: Settings, claims: Claims, kind: str, lifetime: timedelta) -> str:
+def make_token(settings: Settings, claims: Claims, kind: str, lifetime: timedelta, token_id: str | None = None) -> str:
     payload = {"sub": claims.sub, "role": claims.role, "name": claims.name, "typ": kind,
                "exp": datetime.now(UTC) + lifetime}
+    if token_id is not None:
+        payload["jti"] = token_id
     if claims.customer_id is not None:
         payload["customer_id"] = claims.customer_id
     if claims.engineer_id is not None:
@@ -51,6 +53,14 @@ def read_token(settings: Settings, token: str, kind: str) -> Claims:
         raise HTTPException(401, "Wrong token type")
     return Claims(sub=data["sub"], role=data["role"], name=data["name"],
                   customer_id=data.get("customer_id"), engineer_id=data.get("engineer_id"))
+
+
+def token_id_of(settings: Settings, token: str) -> str | None:
+    """The id of a validly signed token, or None."""
+    try:
+        return jwt.decode(token, signing_secret(settings), algorithms=["HS256"]).get("jti")
+    except jwt.PyJWTError:
+        return None
 
 
 def set_refresh_cookie(response: Response, settings: Settings, token: str, max_age_seconds: int) -> None:
