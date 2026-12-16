@@ -554,7 +554,13 @@ def request_review(engine: Engine, wo_id: str, engineer_id: str, deadline_hours:
     with rls_transaction(engine, RlsContext.system()) as conn:
         wo = _wo_for_engineer(conn, wo_id, engineer_id)
         deadline = now + timedelta(hours=deadline_hours)
-        _move(conn, wo.ticket_id, "awaiting_review", "engineer", {"wo_id": wo_id, "deadline_at": _iso(deadline)}, now)
+        # What the customer is asked to review: who did the work, what was done and the parts used.
+        done = conn.execute(text("SELECT l.structured FROM app.visit_logs l JOIN app.visits v ON v.visit_id = l.visit_id "
+                                 "WHERE v.wo_id = :w AND l.structured IS NOT NULL LIMIT 1"), {"w": wo_id}).scalar() or {}
+        name = conn.execute(text("SELECT name FROM svc.engineers WHERE engineer_id = :e"), {"e": engineer_id}).scalar()
+        _move(conn, wo.ticket_id, "awaiting_review", "engineer",
+              {"wo_id": wo_id, "deadline_at": _iso(deadline), "engineer_name": name,
+               "summary": done.get("summary"), "parts_used": done.get("parts_used") or []}, now)
         conn.execute(text("UPDATE svc.work_orders SET status = 'awaiting_review' WHERE wo_id = :w"), {"w": wo_id})
         conn.execute(text("UPDATE app.visits SET finished_at = :n WHERE wo_id = :w AND finished_at IS NULL"), {"n": now, "w": wo_id})
         customer_id = conn.execute(text("SELECT customer_id FROM svc.tickets WHERE ticket_id = :t"), {"t": wo.ticket_id}).scalar_one()
@@ -608,6 +614,29 @@ def report_fix_failed(engine: Engine, wo_id: str, engineer_id: str, reason: str,
             raise Conflict("A reason is required")
         _event(conn, wo.ticket_id, "fix.failed", {"wo_id": wo_id, "reason": reason, "actual_fix": actual_fix}, now)
     return {"reason": reason, **({"actual_fix": actual_fix} if actual_fix else {})}
+
+
+# ---------------- what needs the lead ----------------
+def list_exceptions(engine: Engine, limit: int, offset: int) -> tuple[list[dict], bool]:
+    """Open tickets that went wrong: escalated, a fix that failed, or a customer who said it is not fixed."""
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        rows = conn.execute(text(
+            "SELECT e.event_id, e.ticket_id, e.type, e.payload, e.at FROM svc.ticket_events e "
+            "JOIN svc.tickets t ON t.ticket_id = e.ticket_id "
+            "WHERE t.status NOT IN ('closed', 'cancelled') AND (e.type = 'fix.failed' "
+            " OR (e.type = 'status.escalated' AND t.status = 'escalated') "
+            " OR (e.type = 'status.in_progress' AND e.payload->>'fixed' = 'false')) "
+            "ORDER BY e.at DESC, e.event_id DESC LIMIT :n OFFSET :o"), {"n": limit + 1, "o": offset}).all()
+
+    def reason(r) -> str:
+        if r.type == "fix.failed":
+            return f"Fix did not work: {r.payload.get('reason', '')}"
+        if r.type == "status.in_progress":
+            return f"Customer not satisfied: {r.payload.get('text') or 'no details given'}"
+        return str(r.payload.get("reason") or "Escalated")
+
+    return ([{"exception_id": r.event_id, "ticket_id": r.ticket_id, "reason": reason(r), "at": _iso(r.at)}
+             for r in rows[:limit]], len(rows) > limit)
 
 
 # ---------------- what was added to a ticket ----------------

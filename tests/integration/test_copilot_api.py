@@ -1,6 +1,8 @@
 """The Copilot, the ticket description and the safety check, through the API against a real database."""
 from sqlalchemy import text
 
+from app.core.deps import get_engine
+from app.modules.tickets.service import send_to_lead
 from tests.integration.test_auth_db import api  # noqa: F401  (world needs it)
 from tests.integration.test_end_to_end import (  # noqa: F401  (world is a fixture)
     API,
@@ -52,3 +54,15 @@ def test_feedback_is_kept_on_the_ticket(world):  # noqa: F811
     sent = client.post(f"{API}/tickets/{ticket}/feedback", headers=customer, json={"rating": 4, "comment": "good"})
     assert sent.status_code == 201
     assert one(admin, "SELECT count(*) FROM svc.ticket_events WHERE type = 'feedback'") == 1
+
+
+def test_the_leads_exceptions_come_from_real_tickets(world):  # noqa: F811
+    client, _admin = world
+    ticket = raise_ticket(client, "The chiller is not cooling")
+    lead = auth(login(client, email="lead@example.invalid", password=STAFF["password"]))
+    assert client.get(f"{API}/lead/exceptions", headers=lead).json()["items"] == []
+
+    work_the_queue()  # triage and offer
+    send_to_lead(get_engine(), ticket, "the engineer asked for help")
+    items = client.get(f"{API}/lead/exceptions", headers=lead).json()["items"]
+    assert [(i["ticket_id"], i["reason"]) for i in items] == [(ticket, "the engineer asked for help")]
