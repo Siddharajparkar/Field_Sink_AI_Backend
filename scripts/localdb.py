@@ -18,7 +18,7 @@ from sqlalchemy.engine import make_url
 ROOT = Path(__file__).resolve().parents[1]
 # Demo values for a laptop, not decisions; the lead changes them in the app. Set only on the first load.
 DEMO_CONFIG = {"approval.cost_threshold": 100000, "offer.expiry_minutes": 30, "auth.lockout_minutes": 15,
-               "estimate.labour_rate_per_hour": 2200,
+               "estimate.labour_rate_per_hour": 2200, "flags.learning_enabled": True,
                "approval.timer_minutes_by_priority": {"critical": 15, "high": 60, "medium": 240, "low": 480}}
 PHONE_PREFIX = "PLACEHOLDER-"  # the dataset marks its made-up numbers with this; removed so they can be typed
 
