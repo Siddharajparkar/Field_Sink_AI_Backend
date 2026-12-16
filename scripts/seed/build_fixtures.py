@@ -329,7 +329,7 @@ def phase0_columns(cfg: SeedConfig, by_step: dict[str, dict[str, list[Row]]]) ->
 def _dump(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(payload, ensure_ascii=False, indent=1, sort_keys=False) + "\n"
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def _meta(cfg: SeedConfig, src: Source, task: str, tables: dict[str, list[Row]]) -> dict[str, Any]:
