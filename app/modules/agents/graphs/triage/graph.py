@@ -18,6 +18,7 @@ from app.modules.agents.tracing import metered, traced
 PROMPT = Path(__file__).resolve().parents[5] / "prompts" / "triage" / "diagnose.md"
 MAX_HOURS = Decimal(100)
 CENT = Decimal("0.01")
+SEVERITY_AS_PRIORITY = {"major": "high", "minor": "low"}  # the dataset's words for fault severity
 
 
 class TriageState(BaseState, total=False):
@@ -117,7 +118,9 @@ def build(llm, checkpointer=None):
         reason = state.get("review_reason")
         if result and not reason:
             reason = check_estimate(result, fault, state["labour_rate"])
-        priority = highest(state.get("priority") or "medium", (fault or {}).get("severity"))
+        level = str((fault or {}).get("severity") or "").lower()
+        level = SEVERITY_AS_PRIORITY.get(level, level)
+        priority = highest(state.get("priority") or "medium", level)
         action = {"type": "needs_review", "reason": reason, "priority": priority,
                   "fault_id": (fault or {}).get("fault_id")}
         if result and not reason:

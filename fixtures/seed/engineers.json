@@ -7,13 +7,13 @@
   "source_sha256": "0597fd13df6ceffb36bb8435f82782117d801b6ef1d97efd08138ede21aca3a9",
   "generator_seed": 20261204,
   "counts": {
-   "app.roles": 4,
+   "app.roles": 3,
    "svc.certifications": 5,
    "svc.engineers": 17,
    "svc.engineer_skills": 84,
    "svc.engineer_certifications": 52,
    "svc.engineer_availability": 357,
-   "app.users": 61
+   "app.users": 60
   }
  },
  "app.roles": [
@@ -28,10 +28,6 @@
   {
    "role": "lead",
    "description": "Approves, escalates, audits"
-  },
-  {
-   "role": "admin",
-   "description": "Users, certifications, contacts, settings"
   }
  ],
  "svc.certifications": [
@@ -5713,18 +5709,6 @@
    "customer_id": "CUS-028",
    "active": true,
    "name": "Deepa Trivedi"
-  },
-  {
-   "user_id": "USR-ADMIN-01",
-   "email": "admin.fieldserve-demo@example.invalid",
-   "display_name": "Platform Admin",
-   "role": "admin",
-   "phone": null,
-   "engineer_id": null,
-   "contact_id": null,
-   "customer_id": null,
-   "active": true,
-   "name": "Platform Admin"
   }
  ]
 }

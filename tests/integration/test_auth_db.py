@@ -29,11 +29,11 @@ def api(scratch_db, monkeypatch):
             "INSERT INTO svc.customer_contacts (contact_id, customer_id, name, email) VALUES ('ct-1','c-1','A','new@example.invalid')",
             "INSERT INTO svc.depots VALUES ('d1','Pune',18.5,73.8)",
             "INSERT INTO svc.engineers (engineer_id, depot_id, name) VALUES ('e-1','d1','Engineer')",
-            "INSERT INTO app.roles VALUES ('customer','c'),('lead','l'),('engineer','e'),('admin','a')",
+            "INSERT INTO app.roles VALUES ('customer','c'),('lead','l'),('engineer','e')",
             ("INSERT INTO app.users (user_id, role, name, email, phone, contact_id) VALUES "
             "('u-c','customer','Cust','cust@example.invalid','9000000001','ct-1')"),
             ("INSERT INTO app.users (user_id, role, name, email) VALUES ('u-l','lead','Lead','lead@example.invalid'),"
-            "('u-a','admin','Admin','admin@example.invalid')"),
+            "('u-e','engineer','Eng','eng@example.invalid')"),
         ]:
             c.execute(text(sql))
         c.execute(text("UPDATE app.users SET password_hash = :h WHERE role <> 'customer'"),
@@ -121,9 +121,9 @@ def test_lockout_applies_once_the_admin_sets_the_time(api):
     assert login(client, **CUSTOMER).status_code == 200  # only that account
 
 
-def test_admin_manages_users_and_certifications_in_the_database(api):
+def test_the_lead_manages_users_and_certifications_in_the_database(api):
     client, admin = api
-    head = auth(login(client, email="admin@example.invalid", password=STAFF["password"]))
+    head = auth(login(client, **STAFF))
     made = client.post(f"{API}/admin/users", headers=head,
                        json={"name": "New", "role": "customer", "email": "New@example.invalid", "phone": "9000000002"})
     assert made.status_code == 201 and made.json()["customer_id"] == "c-1"
@@ -135,4 +135,4 @@ def test_admin_manages_users_and_certifications_in_the_database(api):
     assert client.post(f"{API}/admin/certifications", headers=head, json={**cert, "model_id": "nope"}).status_code == 409
     with admin.connect() as c:
         assert c.execute(text("SELECT count(*) FROM svc.engineer_skills")).scalar_one() == 1
-    assert client.get(f"{API}/admin/users", headers=auth(login(client, **STAFF))).status_code == 403
+    assert client.get(f"{API}/admin/users", headers=auth(login(client, **CUSTOMER))).status_code == 403

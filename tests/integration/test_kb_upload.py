@@ -84,7 +84,7 @@ def test_only_lead_and_admin_may_upload(api):
     client, url, _blob = api
     assert upload(client, "customer").status_code == 403
     assert upload(client, "engineer").status_code == 403
-    assert upload(client, "admin").status_code == 201
+    assert upload(client, "lead").status_code == 201
     assert len(jobs(url)) == 1
 
 
@@ -141,7 +141,7 @@ def test_ingestion_status_follows_the_job_and_pages(api):
     assert {r["doc_id"] for r in page["items"] + rest["items"]} == set(ids)
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute("UPDATE app.jobs SET status = 'done'")
-    done = client.get(f"{API}/kb/ingestion-runs", headers=bearer(client, "admin")).json()["items"]
+    done = client.get(f"{API}/kb/ingestion-runs", headers=bearer(client, "lead")).json()["items"]
     assert {r["status"] for r in done} == {"done"} and all(r["finished_at"] for r in done)
 
 

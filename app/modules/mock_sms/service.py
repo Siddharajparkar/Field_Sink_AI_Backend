@@ -192,7 +192,7 @@ def create_ticket(customer_id: str, asset_id: str, summary: str) -> dict[str, An
     ticket_id = f"TKT-{uuid4().hex[:12].upper()}"
     statement = text(
         "INSERT INTO svc.tickets (ticket_id, customer_id, asset_id, status, priority, summary, created_at) "
-        "VALUES (:ticket_id, :customer_id, :asset_id, 'NEW', 'NORMAL', :summary, now()) RETURNING *"
+        "VALUES (:ticket_id, :customer_id, :asset_id, 'new', 'medium', :summary, now()) RETURNING *"
     )
     with engine.begin() as conn:
         row = conn.execute(statement, {

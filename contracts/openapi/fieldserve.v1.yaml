@@ -66,7 +66,7 @@ paths:
       operationId: login
       summary: Customer uses registered phone and email; staff use email and password
       security: []
-      x-roles: [customer, engineer, lead, admin]
+      x-roles: [customer, engineer, lead]
       parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/LoginRequest"}}}}
       responses:
@@ -79,7 +79,7 @@ paths:
       parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
       summary: New access token from the httpOnly refresh cookie
       security: [{refreshCookie: []}]
-      x-roles: [customer, engineer, lead, admin]
+      x-roles: [customer, engineer, lead]
       responses:
         "200": {$ref: "#/components/responses/TokenResponse"}
         "401": {$ref: "#/components/responses/Problem"}
@@ -89,7 +89,7 @@ paths:
       operationId: logout
       parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
       summary: End the session and clear the refresh cookie
-      x-roles: [customer, engineer, lead, admin]
+      x-roles: [customer, engineer, lead]
       responses:
         "204": {description: logged out}
   /me:
@@ -97,7 +97,7 @@ paths:
       tags: [auth]
       operationId: getMe
       summary: Current user
-      x-roles: [customer, engineer, lead, admin]
+      x-roles: [customer, engineer, lead]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Me"}}}}
   /auth/dev-login:
@@ -107,7 +107,7 @@ paths:
       parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
       summary: DEV PROFILE ONLY. Token for any role. Not mounted in production.
       security: []
-      x-roles: [customer, engineer, lead, admin]
+      x-roles: [customer, engineer, lead]
       x-dev-only: true
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/DevLoginRequest"}}}}
       responses:
@@ -119,7 +119,7 @@ paths:
       tags: [config]
       operationId: getRuntimeConfig
       summary: Flags, languages and limits for the app
-      x-roles: [customer, engineer, lead, admin]
+      x-roles: [customer, engineer, lead]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/RuntimeConfig"}}}}
   /admin/config/{key}:
@@ -127,7 +127,7 @@ paths:
     get:
       tags: [config]
       operationId: getConfigValue
-      x-roles: [admin]
+      x-roles: [lead]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ConfigValue"}}}}
         "404": {$ref: "#/components/responses/Problem"}
@@ -135,7 +135,7 @@ paths:
       tags: [config]
       operationId: putConfigValue
       summary: Change a config value (audited, versioned, hot reload within 60 s)
-      x-roles: [admin]
+      x-roles: [lead]
       parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ConfigUpdate"}}}}
       responses:
@@ -193,7 +193,7 @@ paths:
     get:
       tags: [tickets]
       operationId: listTickets
-      x-roles: [engineer, lead, admin]
+      x-roles: [engineer, lead]
       parameters:
         - {$ref: "#/components/parameters/Limit"}
         - {$ref: "#/components/parameters/Cursor"}
@@ -206,7 +206,7 @@ paths:
     get:
       tags: [tickets]
       operationId: getTicket
-      x-roles: [customer, engineer, lead, admin]
+      x-roles: [customer, engineer, lead]
       parameters: [{$ref: "#/components/parameters/PathId"}]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Ticket"}}}}
@@ -215,7 +215,7 @@ paths:
     get:
       tags: [tickets]
       operationId: getTicketTimeline
-      x-roles: [customer, engineer, lead, admin]
+      x-roles: [customer, engineer, lead]
       parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/TicketEventPage"}}}}
@@ -445,7 +445,7 @@ paths:
     get:
       tags: [lead]
       operationId: listAudit
-      x-roles: [lead, admin]
+      x-roles: [lead]
       parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/AuditPage"}}}}
@@ -472,7 +472,7 @@ paths:
     get:
       tags: [admin]
       operationId: listUsers
-      x-roles: [admin]
+      x-roles: [lead]
       parameters:
         - {$ref: "#/components/parameters/Limit"}
         - {$ref: "#/components/parameters/Cursor"}
@@ -482,7 +482,7 @@ paths:
     post:
       tags: [admin]
       operationId: createUser
-      x-roles: [admin]
+      x-roles: [lead]
       parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/UserWrite"}}}}
       responses:
@@ -492,7 +492,7 @@ paths:
     put:
       tags: [admin]
       operationId: updateUser
-      x-roles: [admin]
+      x-roles: [lead]
       parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/UserWrite"}}}}
       responses:
@@ -504,7 +504,7 @@ paths:
       tags: [admin]
       operationId: listCertifications
       summary: Certification lookup. Filter by engineer; valid_only drops expired ones.
-      x-roles: [admin]
+      x-roles: [lead]
       parameters:
         - {$ref: "#/components/parameters/Limit"}
         - {$ref: "#/components/parameters/Cursor"}
@@ -515,7 +515,7 @@ paths:
     post:
       tags: [admin]
       operationId: createCertification
-      x-roles: [admin]
+      x-roles: [lead]
       parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Certification"}}}}
       responses:
@@ -524,7 +524,7 @@ paths:
     put:
       tags: [admin]
       operationId: updateCertification
-      x-roles: [admin]
+      x-roles: [lead]
       parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Certification"}}}}
       responses:
@@ -534,14 +534,14 @@ paths:
     get:
       tags: [admin]
       operationId: listContacts
-      x-roles: [admin]
+      x-roles: [lead]
       parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ContactPage"}}}}
     post:
       tags: [admin]
       operationId: createContact
-      x-roles: [admin]
+      x-roles: [lead]
       parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Contact"}}}}
       responses:
@@ -550,7 +550,7 @@ paths:
     put:
       tags: [admin]
       operationId: updateContact
-      x-roles: [admin]
+      x-roles: [lead]
       parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Contact"}}}}
       responses:
@@ -561,7 +561,7 @@ paths:
       tags: [admin]
       operationId: listJobs
       summary: Background jobs, newest first. Filter by status to find dead-lettered jobs.
-      x-roles: [admin]
+      x-roles: [lead]
       parameters:
         - {name: status, in: query, schema: {type: string, enum: [queued, running, done, failed, dead]}}
         - {$ref: "#/components/parameters/Limit"}
@@ -574,7 +574,7 @@ paths:
       tags: [admin]
       operationId: getJob
       summary: Status of one background job
-      x-roles: [admin]
+      x-roles: [lead]
       parameters: [{$ref: "#/components/parameters/PathId"}]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Job"}}}}
@@ -595,7 +595,7 @@ paths:
       tags: [kb]
       operationId: createKbUpload
       summary: Register a knowledge document and start ingestion
-      x-roles: [lead, admin]
+      x-roles: [lead]
       parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/KbUploadRequest"}}}}
       responses:
@@ -607,7 +607,7 @@ paths:
       tags: [kb]
       operationId: listIngestionRuns
       summary: List knowledge document ingestion status
-      x-roles: [lead, admin]
+      x-roles: [lead]
       parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/IngestionRunPage"}}}}
@@ -635,7 +635,7 @@ paths:
       tags: [notifications]
       operationId: listNotifications
       summary: The caller's own notifications, newest first
-      x-roles: [customer, engineer, lead, admin]
+      x-roles: [customer, engineer, lead]
       parameters:
         - {$ref: "#/components/parameters/Limit"}
         - {$ref: "#/components/parameters/Cursor"}
@@ -646,7 +646,7 @@ paths:
       tags: [notifications]
       operationId: createNotification
       summary: Send an in-app notification to one user
-      x-roles: [lead, admin]
+      x-roles: [lead]
       parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/NotificationCreate"}}}}
       responses:
@@ -655,7 +655,7 @@ paths:
     post:
       tags: [notifications]
       operationId: markNotificationRead
-      x-roles: [customer, engineer, lead, admin]
+      x-roles: [customer, engineer, lead]
       parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Notification"}}}}
@@ -665,7 +665,7 @@ paths:
       tags: [notifications]
       operationId: streamNotifications
       summary: Unread notifications, then new ones live for `wait` seconds, then done. Reconnect to keep listening.
-      x-roles: [customer, engineer, lead, admin]
+      x-roles: [customer, engineer, lead]
       parameters: [{name: wait, in: query, schema: {type: integer, minimum: 0, maximum: 60, default: 0}}]
       responses:
         "200": {$ref: "#/components/responses/Sse"}
@@ -756,7 +756,7 @@ components:
       type: object
       required: [role]
       properties:
-        role: {type: string, description: "Role name (roles are data). Default roles: customer, engineer, lead, admin."}
+        role: {type: string, description: "Role name (roles are data). Default roles: customer, engineer, lead."}
     TokenResponse:
       type: object
       required: [access_token, token_type, expires_in, role]

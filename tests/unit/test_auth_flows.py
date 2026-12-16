@@ -99,7 +99,7 @@ def test_the_fixture_users_cannot_log_in_on_a_production_system():
 
 
 def test_password_hashes_never_leave_the_server(client):
-    users = client.get(f"{API}/admin/users", headers=bearer(client, "admin")).json()["items"]
+    users = client.get(f"{API}/admin/users", headers=bearer(client, "lead")).json()["items"]
     assert users and all("password_hash" not in u for u in users)
 
 
@@ -169,7 +169,7 @@ def test_a_customer_sees_only_their_own_tickets(client):
 
 # ---------------- config ----------------
 def test_config_endpoints_validate_version_and_audit(client):
-    admin = bearer(client, "admin")
+    admin = bearer(client, "lead")
     key = "review.deadline_hours"
     assert client.get(f"{API}/admin/config/{key}", headers=admin).json()["value"] == 48
     r = client.put(f"{API}/admin/config/{key}", headers=admin, json={"value": 24, "reason": "test"})
@@ -177,9 +177,9 @@ def test_config_endpoints_validate_version_and_audit(client):
     assert client.get(f"{API}/admin/config/{key}", headers=admin).json()["value"] == 24
     assert client.put(f"{API}/admin/config/{key}", headers=admin, json={"value": "x"}).status_code == 422
     assert client.get(f"{API}/admin/config/no.such.key", headers=admin).status_code == 404
-    assert client.put(f"{API}/admin/config/{key}", headers=bearer(client, "lead"), json={"value": 12}).status_code == 403
+    assert client.put(f"{API}/admin/config/{key}", headers=bearer(client, "engineer"), json={"value": 12}).status_code == 403
     entry = deps.get_audit_writer().entries[-1]
-    assert entry.action == "config.set" and entry.actor == "u-admin"
+    assert entry.action == "config.set" and entry.actor == "u-lead"
 
 
 def test_runtime_config_has_flags_languages_limits(client):
