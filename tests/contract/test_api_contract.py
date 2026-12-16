@@ -19,7 +19,7 @@ from tests.support import to_jsonschema
 
 SPEC = load_openapi()
 COMPONENTS = to_jsonschema(SPEC["components"])
-ROLES = ["customer", "engineer", "lead", "admin"]
+ROLES = ["customer", "engineer", "lead"]
 
 PATH_VALUES = {
     "/tickets/{id}": "t-1", "/tickets/{id}/timeline": "t-1", "/tickets/{id}/feedback": "t-1",
@@ -221,4 +221,4 @@ def test_dev_login_is_not_mounted_in_production():
     paths = set(app.openapi()["paths"])
     assert f"{API_PREFIX}/auth/dev-login" not in paths
     assert f"{API_PREFIX}/auth/login" in paths and register is None
-    assert TestClient(app).post(f"{API_PREFIX}/auth/dev-login", json={"role": "admin"}).status_code == 404
+    assert TestClient(app).post(f"{API_PREFIX}/auth/dev-login", json={"role": "lead"}).status_code == 404

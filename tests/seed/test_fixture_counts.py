@@ -166,7 +166,7 @@ def test_154_work_orders_have_fault_cause_parts_hours(cfg, fixtures):
 def test_156_tickets_are_unlabelled_inputs(fixtures):
     need(fixtures, "svc.tickets")
     for t in fixtures["svc.tickets"]:
-        assert t["status"] == "NEW" and t["fault_id"] is None and t["priority"] is None, t["ticket_id"]
+        assert t["status"] == "new" and t["fault_id"] is None and t["priority"] is None, t["ticket_id"]
         assert "split" not in t and "is_historical" not in t
     for u in fixtures["app.uploads"]:
         assert not {"caption", "shows_code", "extracted_code"} & set(u), "photo labels belong in fixtures/eval"

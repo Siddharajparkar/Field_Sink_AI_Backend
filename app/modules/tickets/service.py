@@ -183,7 +183,10 @@ def triage_context(engine: Engine, ticket_id: str) -> dict:
                                   "SELECT p.part_no, p.name, p.unit_cost, 1 AS qty FROM svc.fault_parts fp "  # no quantity column
                                   ""
                                   "JOIN svc.parts p USING (part_id) WHERE fp.fault_id = :f ORDER BY p.part_no"), key)]
-        return {"ticket": _ticket(ticket), "has_work_order": bool(has_wo), "faults": faults}
+        rate = conn.execute(text("SELECT m.labour_rate_inr_per_hour FROM svc.assets a JOIN svc.product_models m "
+                                 "USING (model_id) WHERE a.asset_id = :a"), {"a": ticket.asset_id}).scalar()
+        return {"ticket": _ticket(ticket), "has_work_order": bool(has_wo), "faults": faults,
+                "labour_rate": None if rate is None else float(rate)}
 
 
 def send_to_lead(engine: Engine, ticket_id: str, reason: str, notify: Notify | None = None) -> None:

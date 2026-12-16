@@ -10,6 +10,7 @@ from app.modules.images.repository import PgUploadRepository
 from app.modules.images.service import ImagesService, UploadError
 from app.providers.blobstore.fake import FakeBlobStore
 from tests.images.helpers import png_bytes
+from tests.integration.test_database import init_roles
 from tests.support import make_config, run_alembic
 
 ROWS = [
@@ -35,6 +36,7 @@ ROWS = [
 def engine(scratch_db):
     with psycopg.connect(scratch_db, autocommit=True) as conn:
         conn.execute("CREATE SCHEMA IF NOT EXISTS app")
+    init_roles(scratch_db)  # migration 0004 names the database logins
     result = run_alembic(scratch_db, "upgrade", "head")
     assert result.returncode == 0, result.stderr
     eng = make_engine(scratch_db)
@@ -89,7 +91,7 @@ def test_real_insert_failure_removes_the_blob(engine):
 
 
 def test_upload_migration_goes_down_and_up(engine, scratch_db):
-    assert run_alembic(scratch_db, "downgrade", "-1").returncode == 0
+    assert run_alembic(scratch_db, "downgrade", "0005").returncode == 0
     with engine.connect() as conn:
         cols = set(conn.execute(text("SELECT column_name FROM information_schema.columns "
                                      "WHERE table_schema='app' AND table_name='uploads'")).scalars())

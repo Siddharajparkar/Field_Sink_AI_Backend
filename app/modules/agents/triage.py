@@ -28,7 +28,8 @@ def run(engine: Engine, config: ConfigService, ticket_id: str, notify: tk.Notify
         return "skipped"
     state = run_graph(registry.get_graph("triage"), "triage", {
         "ticket_id": ticket_id, "summary": ticket["summary"], "priority": ticket.get("priority") or "medium",
-        "faults": context["faults"], "labour_rate": config.get("estimate.labour_rate_per_hour"),
+        "faults": context["faults"],
+        "labour_rate": context["labour_rate"] or config.get("estimate.labour_rate_per_hour"),
         "max_retries": config.get("estimate.max_retries")}, tracer=PostgresAgentTracer(engine), config_service=config)
     action = state["action"]
     if ticket["status"] == "new":
