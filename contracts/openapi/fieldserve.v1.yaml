@@ -433,6 +433,14 @@ paths:
       x-roles: [lead]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/LeadBoard"}}}}
+  /lead/metrics:
+    get:
+      tags: [lead]
+      operationId: getLeadMetrics
+      summary: Quality numbers counted from closed jobs
+      x-roles: [lead]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/LeadMetrics"}}}}
   /lead/exceptions:
     get:
       tags: [lead]
@@ -1119,6 +1127,9 @@ components:
         doc_type: {type: string, enum: [manual, sop, bulletin, resolved_case, lesson, image_case]}
         title: {type: string}
         product_id: {type: string}
+        file_name: {type: string, description: ".md, .txt or .html (.pdf is loaded by the ingestion pipeline)"}
+        content_base64: {type: string, description: the file itself}
+        acl_role: {type: string, enum: [public, engineer, lead]}
     IngestionRun:
       type: object
       required: [run_id, status, started_at, finished_at, counts]
@@ -1311,6 +1322,15 @@ components:
       allOf:
         - {$ref: "#/components/schemas/Page"}
         - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Notification"}}}}
+    LeadMetrics:
+      type: object
+      required: [closed_jobs, ratings]
+      properties:
+        closed_jobs: {type: integer}
+        first_time_fix_rate: {type: number, nullable: true}
+        average_rating: {type: number, nullable: true}
+        ratings: {type: integer}
+        average_hours_to_close: {type: number, nullable: true}
     SyncBatch:
       type: object
       required: [items]

@@ -119,8 +119,10 @@ def test_tool_names_and_inputs_match_the_contract(name):
 @pytest.mark.parametrize("name", CONTRACTS)
 def test_one_call_per_tool_matches_the_output_schema(name):
     deps.reset_deps()
+    deps.get_config_service().set("approval.cost_threshold", 1000, actor="test")
     server = build_server(name)
-    with acting_as(RlsContext(role="engineer")):
+    # sms writes go through the Tool Gateway, which lets only the system and the lead create records
+    with acting_as(RlsContext(role="system" if name == "sms" else "engineer")):
         for tool in contract(name)["tools"]:
             output = call(server, tool["name"], SAMPLE_ARGS[tool["name"]])
             errors = list(Draft202012Validator(tool["output_schema"]).iter_errors(output))
@@ -147,13 +149,19 @@ def test_sms_work_order_threshold_rule():
     config = deps.get_config_service()
     config.set("approval.cost_threshold", 100, actor="test")
     server = build_server("sms")
-    with pytest.raises(Exception, match="create_work_order"):
-        asyncio.run(server.call_tool("create_work_order", {"ticket_id": "t-1", "est_cost": 500.0}))
-    ok = call(
-        server, "create_work_order", {"ticket_id": "t-1", "est_cost": 500.0, "approval_ref": "ap-1"}
-    )
-    assert ok["status"] == "new"
+    args = {"ticket_id": "t-1", "est_cost": 500.0}
+    with acting_as(RlsContext(role="system")):
+        with pytest.raises(Exception, match="create_work_order"):
+            asyncio.run(server.call_tool("create_work_order", args))
+        ok = call(server, "create_work_order", {**args, "approval_ref": "ap-1"})
+        assert ok["status"] == "new"
     deps.reset_deps()
+
+
+def test_sms_writes_are_refused_without_the_right_to_write():
+    server = build_server("sms")
+    with pytest.raises(Exception, match="create_work_order"):
+        asyncio.run(server.call_tool("create_work_order", {"ticket_id": "t-1", "est_cost": 1.0}))
 
 
 def test_toolbox_answers():

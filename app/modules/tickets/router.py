@@ -15,6 +15,7 @@ from app.core.fixtures import NOW, cursor_param, limit_param, load, paginate
 from app.core.security import Claims
 from app.db.rls import RlsContext
 from app.modules.agents import facts
+from app.modules.tickets import reports, settle
 from app.modules.tickets import service as tk
 from app.modules.tickets import webhook as wh
 from app.providers import registry
@@ -250,7 +251,7 @@ def _draft() -> dict:
 def draft_job_log(id: str, claims: Claims = Depends(ANY_ROLE["draftJobLog"])):
     engine = get_engine()
     if engine is not None:
-        return _db(lambda: tk.draft_log(engine, id, claims.engineer_id or ""))
+        return _db(lambda: settle.draft(engine, id, claims.engineer_id or ""))
     return _draft()
 
 
@@ -306,7 +307,14 @@ def review_job(id: str, body: Review, claims: Claims = Depends(REVIEW_ROLES)):
     """Stars, a written review and 'Is the problem fixed?'. Yes closes the work order, no reopens it (in_progress)."""
     engine = get_engine()
     if engine is not None:
-        return _db(lambda: tk.review(engine, id, claims.customer_id or "", body.stars, body.text, body.fixed, notify=_notify))
+        from app.jobs.runner import enqueue
+        result = _db(lambda: tk.review(engine, id, claims.customer_id or "", body.stars, body.text, body.fixed,
+                                       notify=_notify))
+        if body.fixed:
+            enqueue(engine, "settle_work_order", {"wo_id": id})
+        else:
+            enqueue(engine, "reflect_failure", {"ticket_id": result["ticket_id"], "reason": body.text or ""})
+        return result
     wo, customer_id = _customer_of(id)
     if claims.customer_id != customer_id:
         raise HTTPException(403, "This work order belongs to another customer")
@@ -339,6 +347,14 @@ def list_lead_exceptions(limit: int = Depends(limit_param), cursor: str | None =
         return _page(tk.list_exceptions(engine, limit, _offset(cursor)), limit, cursor)
     return paginate([{"exception_id": "ex-1", "ticket_id": "t-1", "reason": "No engineer accepted the offer", "at": NOW}],
                     limit, cursor)
+
+
+@router.get("/lead/metrics", operation_id="getLeadMetrics", dependencies=guard("getLeadMetrics"))
+def get_lead_metrics():
+    if engine := get_engine():
+        return reports.metrics(engine)
+    return {"closed_jobs": 0, "first_time_fix_rate": None, "average_rating": None, "ratings": 0,
+            "average_hours_to_close": None}
 
 
 # ---------------- webhook from the service system (task 124, contract C9) ----------------
