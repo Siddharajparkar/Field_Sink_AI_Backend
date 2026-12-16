@@ -22,6 +22,15 @@ Errors are RFC 7807: 413 too big, 415 not JPEG/PNG (by content), 422 empty, corr
 lead/admin: any ticket. customer: tickets of their own customer (`app.users.contact_id` ->
 `svc.customer_contacts`). engineer: tickets with a work order assigned to them. See `access.py`.
 
+A photo is always optional: for the customer (Intake never asks for one) and for the engineer (a Copilot question works
+without one).
+
+For the Copilot (M3, task 185): `build_fix_graph(..., load_photo=get_images_service().photo_loader(viewer))`. The old
+`vision.blob_loader` looks in a folder that this module does not use.
+
+On Postgres the lookups run as the system, because row-level security hides every row when no caller is set. The
+person's access is checked in `access.py` before anything is stored or returned.
+
 ## Files
 - `processing.py` sniff, decode, rotate, flatten, re-encode (pure functions)
 - `access.py` ticket checks (Postgres, or the C7 fixtures without a database)

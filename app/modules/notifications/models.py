@@ -5,7 +5,8 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 Kind = Literal["ticket_done", "approval_needed", "escalation",
-               "ticket_created", "ticket_resolved", "job_assigned", "job_done"]  # 341 adds the last four
+               "ticket_created", "ticket_resolved", "job_assigned", "job_done",  # 341 adds these four
+               "review.requested"]  # 304: the job is done, please review and sign off
 
 
 class Notification(BaseModel):

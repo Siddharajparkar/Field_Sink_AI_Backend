@@ -11,11 +11,15 @@ from app.core.contract import contract_roles, guard
 from app.core.deps import get_config_service
 from app.core.fixtures import NOW, cursor_param, limit_param, load, paginate
 from app.core.security import Claims
-from app.providers import registry
-from app.providers.notifier.interface import NotificationMessage
+from app.db.rls import RlsContext
+from app.modules.customer.service import get_customer_service, may_review
+from app.modules.notifications.service import get_service as get_notifications
 
 LIST_CUSTOMER_TICKETS = contract_roles("listCustomerTickets")
 REVIEW_ROLES = contract_roles("reviewJob")
+GET_TICKET = contract_roles("getTicket")
+GET_TIMELINE = contract_roles("getTicketTimeline")
+POST_FEEDBACK = contract_roles("postTicketFeedback")
 router = APIRouter(tags=["tickets", "approvals", "engineer", "finish", "lead"])
 
 
@@ -26,12 +30,20 @@ def _find(items: list[dict], key: str, value: str, what: str) -> dict:
     return found
 
 
+def _visible_ticket(id: str, claims: Claims) -> dict:
+    """A customer sees only their own account's tickets; another one answers 404 as if it did not exist (task 303)."""
+    if claims.role == "customer":
+        mine = get_customer_service().ticket(RlsContext.from_claims(claims), id)
+        return _find([mine] if mine else [], "ticket_id", id, "Ticket")
+    return _find(load("tickets"), "ticket_id", id, "Ticket")
+
+
 # ---------------- tickets ----------------
 @router.get("/customer/tickets", operation_id="listCustomerTickets")
 def list_customer_tickets(claims: Claims = Depends(LIST_CUSTOMER_TICKETS), limit: int = Depends(limit_param),
                           cursor: str | None = Depends(cursor_param)):
     # Only the caller's own account. The database enforces the same rule with row-level security (app/db/rls.py).
-    return paginate([t for t in load("tickets") if t["customer_id"] == claims.customer_id], limit, cursor)
+    return paginate(get_customer_service().tickets(RlsContext.from_claims(claims)), limit, cursor)
 
 
 @router.get("/tickets", operation_id="listTickets", dependencies=guard("listTickets"))
@@ -42,23 +54,23 @@ def list_tickets(status: str | None = None, priority: str | None = None, sla_ris
     return paginate(items, limit, cursor)
 
 
-@router.get("/tickets/{id}", operation_id="getTicket", dependencies=guard("getTicket"))
-def get_ticket(id: str):
-    return _find(load("tickets"), "ticket_id", id, "Ticket")
+@router.get("/tickets/{id}", operation_id="getTicket")
+def get_ticket(id: str, claims: Claims = Depends(GET_TICKET)):
+    return _visible_ticket(id, claims)
 
 
-@router.get("/tickets/{id}/timeline", operation_id="getTicketTimeline", dependencies=guard("getTicketTimeline"))
-def get_ticket_timeline(id: str, limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param)):
-    ticket = _find(load("tickets"), "ticket_id", id, "Ticket")
+@router.get("/tickets/{id}/timeline", operation_id="getTicketTimeline")
+def get_ticket_timeline(id: str, limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param),
+                        claims: Claims = Depends(GET_TIMELINE)):
+    ticket = _visible_ticket(id, claims)
     events = [{"event_id": f"ev-{id}-1", "ticket_id": id, "type": "ticket.created", "payload": {}, "at": ticket["created_at"]},
               {"event_id": f"ev-{id}-2", "ticket_id": id, "type": f"status.{ticket['status']}", "payload": {}, "at": NOW}]
     return paginate(events, limit, cursor)
 
 
-@router.post("/tickets/{id}/feedback", operation_id="postTicketFeedback", status_code=201,
-             dependencies=guard("postTicketFeedback"))
-def post_ticket_feedback(id: str, body: dict):
-    _find(load("tickets"), "ticket_id", id, "Ticket")
+@router.post("/tickets/{id}/feedback", operation_id="postTicketFeedback", status_code=201)
+def post_ticket_feedback(id: str, body: dict, claims: Claims = Depends(POST_FEEDBACK)):
+    _visible_ticket(id, claims)
     return {"rating": body.get("rating", 5), **({"comment": body["comment"]} if body.get("comment") else {})}
 
 
@@ -142,10 +154,11 @@ def confirm_job_log(id: str, body: dict):
     return {**_draft(), **body}
 
 
-def _customer_of(wo_id: str) -> tuple[dict, str]:
-    wo = _find(load("work_orders"), "wo_id", wo_id, "Work order")
-    ticket = _find(load("tickets"), "ticket_id", wo["ticket_id"], "Ticket")
-    return wo, ticket["customer_id"]
+def _job(wo_id: str) -> dict:
+    job = get_customer_service().job(wo_id)
+    if job is None:
+        raise HTTPException(404, f"Work order not found: {wo_id}")
+    return job
 
 
 def _customer_user_id(customer_id: str) -> str:
@@ -158,16 +171,18 @@ def _customer_user_id(customer_id: str) -> str:
 def request_review(id: str):
     """The engineer finished: tell the customer in the app and start the review deadline (decision D-023).
 
-    No code and no text or email: the in-app notification is the whole delivery. Phase 0 stub: the deadline
+    No code and no text or email: the in-app notification is the whole delivery. It goes to the person who raised the
+    ticket (task 304); a ticket without a creator falls back to the customer's login. Phase 0 stub: the deadline
     job (review_deadline in contracts/jobs.yaml, task 332) is not queued yet.
     """
-    _, customer_id = _customer_of(id)
+    job = _job(id)
     hours = get_config_service().require("review.deadline_hours")
-    registry.get_adapter("notifier").send(NotificationMessage(
-        _customer_user_id(customer_id), "review.requested",
-        "Your job is done. Please rate it and tell us if the problem is fixed."))
-    deadline = datetime.now(UTC) + timedelta(hours=hours)
-    return {"accepted": True, "deadline_at": deadline.strftime("%Y-%m-%dT%H:%M:%SZ")}
+    deadline_at = (datetime.now(UTC) + timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    get_notifications().create(
+        job["created_by_user_id"] or _customer_user_id(job["customer_id"]), "review.requested",
+        "Your job is done. Please rate it and tell us if the problem is fixed.",
+        {"wo_id": id, "ticket_id": job["ticket_id"], "deadline_at": deadline_at})
+    return {"accepted": True, "deadline_at": deadline_at}
 
 
 class Review(BaseModel):
@@ -179,10 +194,10 @@ class Review(BaseModel):
 @router.post("/jobs/{id}/review", operation_id="reviewJob")
 def review_job(id: str, body: Review, claims: Claims = Depends(REVIEW_ROLES)):
     """Stars, a written review and 'Is the problem fixed?'. Yes closes the work order, no reopens it (in_progress)."""
-    wo, customer_id = _customer_of(id)
-    if claims.customer_id != customer_id:
-        raise HTTPException(403, "This work order belongs to another customer")
-    return {**wo, "status": "closed" if body.fixed else "in_progress"}
+    job = _job(id)
+    if not may_review(job, claims.sub, claims.customer_id):
+        raise HTTPException(403, "Only the customer who raised this ticket can review the work")
+    return {**job["work_order"], "status": "closed" if body.fixed else "in_progress"}
 
 
 @router.post("/jobs/{id}/fix-failed", operation_id="reportFixFailed", status_code=201,

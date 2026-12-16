@@ -1,12 +1,16 @@
-"""Agents module routes: customer chat and engineer Copilot. Phase 0: fixed answers and short streams."""
+"""Agents module routes: customer chat (the Intake graph) and engineer Copilot (Phase 0: fixed answers)."""
 import json
 from collections.abc import Iterator
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
 
-from app.core.contract import guard
+from app.core.contract import contract_roles, guard
 from app.core.fixtures import NOW, load
+from app.core.security import Claims
+from app.db.rls import RlsContext
+from app.modules.customer.chat_service import ChatService, get_chat_service
 
 router = APIRouter(tags=["chat", "copilot"])
 
@@ -22,34 +26,48 @@ def sse(events: list[tuple[str, dict]]) -> StreamingResponse:
 
 
 # ---------------- customer chat ----------------
-def _thread(id: str = "th-1") -> dict:
-    return {"thread_id": id, "ticket_id": None, "language": "en", "created_at": NOW}
+class ChatMessageCreate(BaseModel):
+    text: str = Field(min_length=1, max_length=4000, pattern=r"\S")
 
 
-def _message(id: str, role: str, text: str, thread_id: str = "th-1") -> dict:
-    return {"message_id": id, "thread_id": thread_id, "role": role, "text": text, "text_en": text, "created_at": NOW}
+CHAT = Depends(get_chat_service)
+CREATE_THREAD = contract_roles("createChatThread")
+GET_THREAD = contract_roles("getChatThread")
+POST_MESSAGE = contract_roles("postChatMessage")
+STREAM_THREAD = contract_roles("streamChatThread")
 
 
-@router.post("/chat/threads", operation_id="createChatThread", status_code=201, dependencies=guard("createChatThread"))
-def create_chat_thread(body: dict | None = None):
-    return _thread()
+def _found(value, thread_id: str):
+    """Somebody else's thread answers 404, the same as a thread that does not exist."""
+    if value is None:
+        raise HTTPException(404, f"Chat thread not found: {thread_id}")
+    return value
 
 
-@router.get("/chat/threads/{id}", operation_id="getChatThread", dependencies=guard("getChatThread"))
-def get_chat_thread(id: str):
-    return {**_thread(id), "messages": [_message("m-1", "assistant", "Hello, how can I help?", id)]}
+@router.post("/chat/threads", operation_id="createChatThread", status_code=201)
+def create_chat_thread(body: dict | None = None, claims: Claims = Depends(CREATE_THREAD), chat: ChatService = CHAT):
+    return chat.create_thread(RlsContext.from_claims(claims))
 
 
-@router.post("/chat/threads/{id}/messages", operation_id="postChatMessage", status_code=202,
-             dependencies=guard("postChatMessage"))
-def post_chat_message(id: str, body: dict):
-    return _message("m-2", "user", body.get("text", ""), id)
+@router.get("/chat/threads/{id}", operation_id="getChatThread")
+def get_chat_thread(id: str, claims: Claims = Depends(GET_THREAD), chat: ChatService = CHAT):
+    return _found(chat.thread(RlsContext.from_claims(claims), id), id)
 
 
-@router.get("/chat/threads/{id}/stream", operation_id="streamChatThread", dependencies=guard("streamChatThread"))
-def stream_chat_thread(id: str):
-    return sse([("token", {"text": "Thanks, "}), ("token", {"text": "I am on it."}),
-                ("message", _message("m-3", "assistant", "Thanks, I am on it.", id)), ("done", {})])
+@router.post("/chat/threads/{id}/messages", operation_id="postChatMessage", status_code=202)
+def post_chat_message(id: str, body: ChatMessageCreate, claims: Claims = Depends(POST_MESSAGE),
+                      chat: ChatService = CHAT):
+    return _found(chat.post(RlsContext.from_claims(claims), id, body.text), id)
+
+
+@router.get("/chat/threads/{id}/stream", operation_id="streamChatThread")
+def stream_chat_thread(id: str, claims: Claims = Depends(STREAM_THREAD), chat: ChatService = CHAT):
+    """The answer to the last message. Safe to open again: it only reads, it never runs the graph."""
+    events = []
+    for message in _found(chat.latest_answers(RlsContext.from_claims(claims), id), id):
+        events += [("token", {"text": line}) for line in message["text"].splitlines(keepends=True)]
+        events.append(("message", message))
+    return sse([*events, ("done", {})])
 
 
 # ---------------- copilot ----------------

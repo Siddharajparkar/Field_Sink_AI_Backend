@@ -8,6 +8,8 @@ from datetime import UTC, datetime
 
 from sqlalchemy import Engine, text
 
+from app.db.rls import RlsContext, rls_transaction
+
 
 @dataclass(frozen=True)
 class UploadRecord:
@@ -62,20 +64,23 @@ class MemoryUploadRepository:
 
 
 class PgUploadRepository:
+    """Runs as the system (row-level security shows nothing without a caller). ImagesService checks the person's
+    access to the ticket before every insert and before it hands out a record."""
+
     def __init__(self, engine: Engine):
         self.engine = engine
 
     def insert(self, record: UploadRecord) -> UploadRecord:
-        """One transaction: committed on success, rolled back on any error (engine.begin)."""
+        """One transaction: committed on success, rolled back on any error."""
         params = {name: getattr(record, name) for name in COLUMNS}
         sql = (f"INSERT INTO app.uploads ({', '.join(COLUMNS)}) VALUES ({', '.join(':' + n for n in COLUMNS)}) "
                "RETURNING created_at")
-        with self.engine.begin() as conn:
+        with rls_transaction(self.engine, RlsContext.system()) as conn:
             created_at = conn.execute(text(sql), params).scalar_one()
         return replace(record, created_at=created_at)
 
     def get(self, upload_id: str) -> UploadRecord | None:
         sql = f"SELECT {', '.join(COLUMNS)}, created_at, caption FROM app.uploads WHERE upload_id = :id"
-        with self.engine.connect() as conn:
+        with rls_transaction(self.engine, RlsContext.system()) as conn:
             row = conn.execute(text(sql), {"id": upload_id}).mappings().first()
         return UploadRecord(**row) if row else None
