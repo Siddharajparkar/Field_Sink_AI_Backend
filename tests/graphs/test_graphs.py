@@ -5,7 +5,7 @@ from app.modules.agents import registry
 from app.modules.agents.checkpointer import memory_checkpointer
 from app.providers.llm.fake import FakeLLM
 
-SHELLS = sorted(set(registry.GRAPHS) - {"intake"})  # real graphs have their own tests (test_intake.py)
+SHELLS = sorted(set(registry.GRAPHS) - {"intake", "triage"})  # real graphs have their own tests (test_intake.py)
 
 
 @pytest.mark.parametrize("name", SHELLS)
@@ -19,10 +19,10 @@ def test_each_graph_runs_once_with_the_fake_llm(name):
 
 
 def test_checkpointer_remembers_the_run():
-    graph = registry.get_graph("triage", llm=FakeLLM(), checkpointer=memory_checkpointer())
+    graph = registry.get_graph("finish_settle", llm=FakeLLM(), checkpointer=memory_checkpointer())
     config = {"configurable": {"thread_id": "remember"}}
     graph.invoke({"input": "x"}, config=config)
-    assert graph.get_state(config).values["path"] == ["classify", "route"]
+    assert graph.get_state(config).values["path"] == ["draft_log", "settle"]
 
 
 def test_unknown_graph():

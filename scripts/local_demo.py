@@ -28,9 +28,18 @@ TIMER_SECONDS = 60
 DEMO_CUSTOMER = ("customer@example.invalid", "9000000001")
 DEMO_ROWS = [
     "INSERT INTO svc.product_models VALUES ('m1','Chiller X100','chiller')",
+    "INSERT INTO svc.fault_codes VALUES ('f1','m1','E101','Unit not cooling','high')",
+    "INSERT INTO svc.fault_codes VALUES ('f2','m1','E205','Compressor failure and tripping','critical')",
+    "INSERT INTO svc.root_causes VALUES ('r1','f1','Fan motor failed','Replace the fan motor',2)",
+    "INSERT INTO svc.root_causes VALUES ('r2','f2','Compressor burnt out','Replace the compressor',6)",
+    "INSERT INTO svc.parts VALUES ('p1','FAN-1','Fan motor',120)",
+    "INSERT INTO svc.parts VALUES ('p2','CMP-1','Compressor',900)",
+    "INSERT INTO svc.fault_parts VALUES ('f1','p1')",
+    "INSERT INTO svc.fault_parts VALUES ('f2','p2')",
     "INSERT INTO svc.customers VALUES ('c-1','Demo Customer')",
     "INSERT INTO svc.sites VALUES ('s1','c-1','Pune',18.52,73.85)",
     "INSERT INTO svc.assets (asset_id, site_id, model_id, serial_no) VALUES ('a1','s1','m1','SN-DEMO-1')",
+    "INSERT INTO svc.assets (asset_id, site_id, model_id, serial_no) VALUES ('a2','s1','m1','SN-DEMO-2')",
     "INSERT INTO svc.depots VALUES ('d1','Pune',18.5,73.8)",
     "INSERT INTO svc.engineers (engineer_id, depot_id, name, email) VALUES ('e-1','d1','Demo Engineer','engineer@example.invalid')",
     "INSERT INTO svc.engineer_skills VALUES ('e-1','m1','2099-12-31')",
@@ -42,6 +51,7 @@ DEMO_ROWS = [
     "INSERT INTO app.users (user_id, role, name, email) VALUES ('u-admin','admin','Demo Admin','admin@example.invalid')",
 ]
 DEMO_CONFIG = {"approval.cost_threshold": 500, "offer.expiry_minutes": 30, "auth.lockout_minutes": 15,
+               "estimate.labour_rate_per_hour": 40,
                "approval.timer_minutes_by_priority": {"critical": 15, "high": 60, "medium": 240, "low": 480}}
 
 
@@ -112,7 +122,7 @@ def main() -> int:
     config = build_config_service(str(ROOT / "config" / "registry.yaml"), PgConfigStore(engine), PgAuditWriter(engine))
     for key, value in DEMO_CONFIG.items():
         config.set(key, value, "local_demo", "demo values")
-    ticket = tk.create_ticket(engine, "c-1", "a1", "Chiller not cooling (demo)", "high")
+    ticket = tk.create_ticket(engine, "c-1", "a2", "Chiller not cooling (demo)", "high")  # a2: chat stays free on a1
     tk.triage(engine, ticket["ticket_id"])
     tk.route_by_cost(engine, ticket["ticket_id"], 100.0, 2.0, DEMO_CONFIG["approval.cost_threshold"],
                      DEMO_CONFIG["approval.timer_minutes_by_priority"])
@@ -123,6 +133,7 @@ def main() -> int:
     print(f"customer login : {DEMO_CUSTOMER[0]} + phone {DEMO_CUSTOMER[1]}")
     print("staff logins   : lead@ / engineer@ / admin@example.invalid")
     print(f"staff password : {password}")
+    print("try in chat    : SN-DEMO-1 is not cooling, then: yes")
     print(f"API            : http://localhost:{PORT}/docs      stop with Ctrl+C\n", flush=True)
 
     env = {**os.environ, "APP_PROFILE": "dev", "DATABASE_URL": as_role("app"),

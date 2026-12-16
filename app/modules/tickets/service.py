@@ -163,6 +163,42 @@ def triage(engine: Engine, ticket_id: str, fault_id: str | None = None, priority
         return _ticket(conn.execute(text("SELECT * FROM svc.tickets WHERE ticket_id = :t"), {"t": ticket_id}).first())
 
 
+def triage_context(engine: Engine, ticket_id: str) -> dict:
+    """Everything the Triage agent needs: the ticket and the known faults of its machine."""
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        ticket = conn.execute(text("SELECT * FROM svc.tickets WHERE ticket_id = :t"), {"t": ticket_id}).first()
+        if ticket is None:
+            raise NotFound(f"Ticket not found: {ticket_id}")
+        has_wo = conn.execute(text("SELECT 1 FROM svc.work_orders WHERE ticket_id = :t"), {"t": ticket_id}).first()
+        faults = [dict(r._mapping) for r in conn.execute(text(
+            "SELECT f.fault_id, f.code, f.title, f.severity FROM svc.fault_codes f "
+            "JOIN svc.assets a USING (model_id) WHERE a.asset_id = :a ORDER BY f.code"), {"a": ticket.asset_id})]
+        for fault in faults:
+            key = {"f": fault["fault_id"]}
+            fault["hours"] = [float(r.typical_hours) for r in conn.execute(text(
+                "SELECT typical_hours FROM svc.root_causes WHERE fault_id = :f AND typical_hours IS NOT NULL"), key)]
+            fault["parts"] = [{"part_no": r.part_no, "name": r.name, "qty": r.qty,
+                               "unit_cost": None if r.unit_cost is None else float(r.unit_cost)}
+                              for r in conn.execute(text(
+                                  "SELECT p.part_no, p.name, p.unit_cost, 1 AS qty FROM svc.fault_parts fp "  # no quantity column
+                                  ""
+                                  "JOIN svc.parts p USING (part_id) WHERE fp.fault_id = :f ORDER BY p.part_no"), key)]
+        return {"ticket": _ticket(ticket), "has_work_order": bool(has_wo), "faults": faults}
+
+
+def send_to_lead(engine: Engine, ticket_id: str, reason: str, notify: Notify | None = None) -> None:
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        _move(conn, ticket_id, "escalated", "system", {"reason": reason})
+    tell_role(engine, notify, "lead", "escalation", f"Ticket {ticket_id} needs your review: {reason}.")
+
+
+def dispatch_approved(engine: Engine, ticket_id: str, expiry_minutes: int, notify: Notify | None = None) -> None:
+    """After the lead approved the cost: offer the job."""
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        _move(conn, ticket_id, "offered", "system")
+    make_offer(engine, ticket_id, expiry_minutes, notify=notify)
+
+
 def approval_due(priority: str, minutes_by_priority: dict, now: datetime | None = None) -> datetime:
     """Due time by priority from config `approval.timer_minutes_by_priority`; critical has the fastest lane."""
     minutes = minutes_by_priority.get(priority) or minutes_by_priority.get("medium") or max(minutes_by_priority.values())

@@ -16,6 +16,7 @@ from functools import lru_cache
 from sqlalchemy import Engine
 from sqlalchemy import text as sql_text
 
+from app.core.deps import on_reset
 from app.modules.auth.service import users_with_role
 from app.modules.notifications.models import Kind, Notification
 from app.providers import registry
@@ -105,6 +106,9 @@ def get_service() -> NotificationService:
 
     engine = get_engine()
     return NotificationService(None if engine is not None else registry.get_adapter("notifier"), engine=engine)
+
+
+on_reset(get_service.cache_clear)
 
 
 

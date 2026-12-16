@@ -22,6 +22,8 @@ keys:
     {type: integer, min: 1, max: null, default: 48, owner: M1, note: "Close and flag a work order if the customer does not review within 48 hours."}
 
   # ---- estimate ----
+  estimate.labour_rate_per_hour:
+    {type: number, unit: currency, min: 0, max: null, default: null, owner: M2, todo: TODO-M1, note: "Price of one repair hour. Without it Triage sends the ticket to the lead."}
   estimate.max_retries:
     {type: integer, min: 0, max: null, default: 2, owner: M3, note: "Maximum estimate retries from decision D-048."}
   auth.access_token_minutes:
