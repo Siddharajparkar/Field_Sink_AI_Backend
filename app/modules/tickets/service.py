@@ -121,9 +121,19 @@ def customer_assets(engine: Engine, customer_id: str) -> list[dict]:
 def get_ticket(engine: Engine, ctx: RlsContext, ticket_id: str) -> dict:
     with rls_transaction(engine, ctx) as conn:
         row = conn.execute(text("SELECT * FROM svc.tickets WHERE ticket_id = :t"), {"t": ticket_id}).first()
+    if row is None and ctx.role == "engineer" and ctx.engineer_id:
+        row = _offered_ticket(engine, ticket_id, ctx.engineer_id)  # they must see what they are asked to accept
     if row is None:
         raise NotFound(f"Ticket not found: {ticket_id}")
     return _ticket(row)
+
+
+def _offered_ticket(engine: Engine, ticket_id: str, engineer_id: str):
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        return conn.execute(text(
+            "SELECT t.* FROM svc.tickets t JOIN svc.work_orders w USING (ticket_id) "
+            "JOIN app.offers o ON o.wo_id = w.wo_id WHERE t.ticket_id = :t AND o.engineer_id = :e "
+            "AND o.status = 'pending' LIMIT 1"), {"t": ticket_id, "e": engineer_id}).first()
 
 
 def list_tickets(engine: Engine, ctx: RlsContext, status: str | None, priority: str | None, limit: int,

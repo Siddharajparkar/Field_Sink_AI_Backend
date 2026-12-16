@@ -83,3 +83,18 @@ def test_an_unclear_fault_goes_to_the_lead(world):
     assert one(admin, "SELECT status FROM svc.tickets") == "escalated"
     assert one(admin, "SELECT count(*) FROM svc.work_orders") == 0
     assert one(admin, "SELECT count(*) FROM app.notifications WHERE user_id = 'u-l' AND kind = 'escalation'") == 1
+
+
+def test_an_engineer_sees_an_offered_ticket_and_no_other(world):
+    client, admin = world
+    tid = raise_ticket(client, "The chiller is not cooling")
+    with admin.begin() as c:
+        c.execute(text("UPDATE app.users SET engineer_id = 'e-1', password_hash = "
+                       "(SELECT password_hash FROM app.users WHERE user_id = 'u-l') WHERE user_id = 'u-e'"))
+    eng = auth(login(client, email="eng@example.invalid", password=STAFF["password"]))
+    assert client.get(f"{API}/tickets/{tid}", headers=eng).status_code == 404  # not offered yet
+    work_the_queue()
+    assert client.get(f"{API}/tickets/{tid}", headers=eng).json()["summary"] == "The chiller is not cooling"
+    with admin.begin() as c:
+        c.execute(text("UPDATE app.offers SET status = 'expired'"))
+    assert client.get(f"{API}/tickets/{tid}", headers=eng).status_code == 404
