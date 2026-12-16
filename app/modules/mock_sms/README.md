@@ -25,3 +25,23 @@ uv run pytest -q -k ports
 - Other modules call this module's Python functions (`service.py`), never its tables.
 - Agents never write SQL.
 - Foundation code (`app/core`, `app/providers`, `app/db`) never imports this module.
+# mock_sms
+
+**Owner:** M2
+
+## What it does
+
+The mock Service Management System is the system of record for service data in the `svc` schema. Other modules call the Python facade in `service.py`; they do not query `svc` tables directly. The sms-mcp server is a separate transport layer and will wrap these service functions as part of Task 392.
+
+## Service functions
+
+`service.py` provides database-backed reads for assets, contracts, stock, engineers, tickets, ticket events, active work orders and historical work orders, plus ticket creation. It uses the shared database engine from `app.core.deps`. When `DATABASE_URL` is not configured, the Phase 0 `FakeServiceSystem` remains available for the existing ticket/asset/work-order lookups.
+
+There are intentionally **no standalone HTTP routes** in this module. The application API is defined by Contract C1 and the service functions are consumed internally. The API's OpenAPI document is served by FastAPI at `/docs`.
+
+## How to test
+
+```powershell
+uv run pytest -q tests/unit/test_mock_sms_service.py
+uv run pytest -q tests/seed
+uv run pytest -q

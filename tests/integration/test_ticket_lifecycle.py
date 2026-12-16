@@ -221,7 +221,8 @@ def test_fix_failed_needs_a_reason_and_is_logged(engine):
         tk.report_fix_failed(engine, wo, "e2", "  ", None)
     tk.report_fix_failed(engine, wo, "e2", "Followed the steps, fault stayed", "Replaced the sensor", T0 + timedelta(hours=1))
     items, _ = tk.timeline(engine, RlsContext.system(), tid, 50, 0)
-    assert items[-1]["type"] == "fix.failed"
+    logged = [i for i in items if i["type"] == "fix.failed"]  # by type: real and test clocks mix in the order
+    assert len(logged) == 1 and logged[0]["payload"]["actual_fix"] == "Replaced the sensor"
 
 
 def test_customer_sees_only_own_tickets_and_board_groups_by_status(engine):

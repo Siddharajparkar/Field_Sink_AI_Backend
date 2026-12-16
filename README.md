@@ -319,7 +319,7 @@ Each backend module also has a `README.md` in its folder: what it does, its rout
 
 ## 12. Rules for everybody
 - **One owner per folder.** Need a change in someone else's folder: open a pull request and ask the owner.
-- **Foundation paths** are M1 only. **Contracts** change only by their own pull request: announce `CONTRACT CHANGE <ID>: what, why, who is affected` first, merge the contract before the code, and update both sides within one working day.
+- **Foundation paths** . **Contracts** change only by their own pull request: announce `CONTRACT CHANGE <ID>: what, why, who is affected` first, merge the contract before the code, and update both sides within one working day.
 - **Shared database:** a new migration goes at the end of the chain; apply it only from an up-to-date `main`, then post `MIGRATED <revision>`. Never delete what you did not create. Test rows start with `[T-<your initials>]`.
 - **A new package** (`pyproject.toml`, `package.json`) needs M1's approval and a row in `team/DECISIONS.md`.
 - **No shell scripts** (`.sh`, `.bat`, `.ps1`, Makefile). Python or Node programs only. In workflow files: one tool call per `run` line.
