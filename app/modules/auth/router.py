@@ -3,7 +3,7 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
 from pydantic import BaseModel
 
 from app.core.contract import contract_roles
-from app.core.security import REFRESH_COOKIE, Claims, clear_refresh_cookie, read_token
+from app.core.security import REFRESH_COOKIE, Claims, clear_refresh_cookie
 from app.core.settings import Settings, request_settings
 from app.modules.auth import service
 from app.modules.auth.admin_router import router as admin_router
@@ -32,7 +32,10 @@ def login(body: LoginRequest, response: Response, settings: Settings = Depends(r
     The optional role is the entry the person used (one login entry per role, no role cards): a customer
     cannot use the lead entry. Every refusal gives the same 401, so nobody can probe which contacts exist.
     """
+    if service.is_locked(body.email):
+        raise HTTPException(429, "Too many failed attempts. Try again later.")
     user = service.authenticate(body.email, body.phone, body.password, body.role, settings.app_profile)
+    service.record_login(body.email, user is not None)
     if user is None:
         raise HTTPException(401, "These details do not match a registered account for this entry")
     return service.token_response(user, settings, response)
@@ -43,12 +46,14 @@ def refresh_token(response: Response, refresh: str | None = Cookie(None, alias=R
                   settings: Settings = Depends(request_settings)):
     if not refresh:
         raise HTTPException(401, "Missing refresh cookie")
-    claims = read_token(settings, refresh, "refresh")
-    return service.token_response(service.user_from_claims(claims), settings, response)
+    return service.token_response(service.use_refresh(refresh, settings), settings, response)
 
 
 @router.post("/auth/logout", operation_id="logout", status_code=204)
-def logout(response: Response, _: Claims = Depends(LOGOUT_ROLES)):
+def logout(response: Response, refresh: str | None = Cookie(None, alias=REFRESH_COOKIE),
+           settings: Settings = Depends(request_settings), _: Claims = Depends(LOGOUT_ROLES)):
+    if refresh:
+        service.revoke_refresh(refresh, settings)
     clear_refresh_cookie(response)
     response.status_code = 204
 

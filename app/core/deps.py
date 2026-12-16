@@ -18,8 +18,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @lru_cache
 def get_engine():
-    url = get_settings().database_url
-    return make_engine(url) if url else None
+    s = get_settings()
+    if not s.database_url:
+        return None
+    return make_engine(s.database_url, pool_size=s.db_pool_size, max_overflow=s.db_max_overflow,
+                       pool_timeout=s.db_pool_timeout, pool_recycle=s.db_pool_recycle)
 
 
 @lru_cache
@@ -38,5 +41,7 @@ def get_config_service() -> ConfigService:
 
 def reset_deps() -> None:
     """For tests: forget every shared service."""
+    if get_engine.cache_info().currsize and (engine := get_engine()) is not None:
+        engine.dispose()  # give the pooled connections back
     for fn in (get_engine, get_audit_writer, get_config_service):
         fn.cache_clear()

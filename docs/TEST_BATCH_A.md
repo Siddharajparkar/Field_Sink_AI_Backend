@@ -34,17 +34,13 @@ What these prove: states can only move the allowed way; approval and routing by 
 
 You need **two PowerShell windows**, both in the backend folder.
 
-**Window 1: make the demo database**
+**Window 1: start everything**
 1. `uv run python scripts/local_demo.py`
-2. Wait about 40 seconds until you see `DEMO DATABASE IS READY`. It prints a ticket id, an offer id and a line that starts with `$env:DATABASE_URL=`.
-3. Leave this window open. Ctrl+C later stops the database.
+2. Wait about 40 seconds until you see `DEMO DATA IS READY`. It prints the demo logins and the staff password (new on each start, or set `SEED_DEMO_PASSWORD` first).
+3. It then runs the API on http://localhost:8000 and the job worker. Leave the window open. Ctrl+C stops everything.
+4. Open http://localhost:8000/docs in a browser to see all the endpoints. (This page is off in production on purpose.)
 
-**Window 2: start the API**
-1. Copy the `$env:DATABASE_URL="..."` line from window 1 and run it here.
-2. `uv run uvicorn app.main:app --port 8000`
-3. Open http://127.0.0.1:8000/docs in a browser. You should see all the endpoints. (This page is off in production on purpose.)
-
-**Window 3 (new): run the whole walkthrough by program**
+**Window 2: run the whole walkthrough by program**
 1. `uv run python scripts/walkthrough.py`
 2. Expected: 12 lines starting `PASS` and then `ALL STEPS PASSED`.
 
@@ -61,10 +57,8 @@ It changes the demo data. To run it again, press Ctrl+C in window 1 and start fr
 
 ## Part 4. Timers (optional)
 
-Timers close unreviewed jobs, expire old offers and escalate late approvals. In the demo database:
-1. `uv run python scripts/queue_timers.py` puts one timer job in the queue.
-2. `uv run python -m app.jobs.runner` runs it once. Expected: it ends without an error.
-In production a schedule runs `queue_timers.py` every few minutes. Not set up yet (needs the hosting step in `docs/HOSTING.md`).
+Timers close unreviewed jobs, expire old offers and escalate late approvals. `local_demo.py` already runs the worker and queues the timer sweep every minute.
+In production a schedule runs `scripts/queue_timers.py` every few minutes. Not set up yet (needs the hosting step in `docs/HOSTING.md`).
 
 ## Part 5. Ingestion (separate folder)
 
