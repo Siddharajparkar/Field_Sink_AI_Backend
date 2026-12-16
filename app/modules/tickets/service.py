@@ -37,11 +37,18 @@ def _iso(value: datetime | None) -> str | None:
     return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ") if value else None
 
 
-def _ticket(row) -> dict:
+def _ticket_fields(row) -> dict:
     d = dict(row._mapping)
     d["created_at"] = _iso(d["created_at"])
     return d
 
+
+
+def _ticket(row) -> dict:
+    found = _ticket_fields(row)
+    if getattr(row, "description", None):
+        found["description"] = row.description
+    return found
 
 def _event(conn: Connection, ticket_id: str, type_: str, payload: dict | None = None, at: datetime | None = None) -> None:
     conn.execute(text("INSERT INTO svc.ticket_events (event_id, ticket_id, type, payload, at) "
@@ -88,7 +95,7 @@ def tell_role(engine: Engine, notify: Notify | None, role: str, kind: str, messa
 def tell_customer(engine: Engine, notify: Notify | None, ticket_id: str, kind: str, message: str) -> None:
     if not notify:
         return
-    with engine.connect() as conn:
+    with rls_transaction(engine, RlsContext.system()) as conn:
         row = conn.execute(text("SELECT u.user_id FROM svc.tickets t JOIN svc.customer_contacts c ON c.customer_id = t.customer_id "
                                 "JOIN app.users u ON u.contact_id = c.contact_id AND u.active WHERE t.ticket_id = :t "
                                 "ORDER BY u.user_id LIMIT 1"), {"t": ticket_id}).first()
@@ -98,13 +105,13 @@ def tell_customer(engine: Engine, notify: Notify | None, ticket_id: str, kind: s
 
 # ---------------- tickets ----------------
 def create_ticket(engine: Engine, customer_id: str, asset_id: str, summary: str, priority: str = "medium",
-                  fault_id: str | None = None) -> dict:
+                  fault_id: str | None = None, description: str | None = None) -> dict:
     tid = _id("t")
     with rls_transaction(engine, RlsContext.system()) as conn:
-        conn.execute(text("INSERT INTO svc.tickets (ticket_id, customer_id, asset_id, fault_id, status, priority, summary) "
-                          "VALUES (:t, :c, :a, :f, :s, :p, :sum)"),
+        conn.execute(text("INSERT INTO svc.tickets (ticket_id, customer_id, asset_id, fault_id, status, priority, summary, "
+                          "description) VALUES (:t, :c, :a, :f, :s, :p, :sum, :d)"),
                      {"t": tid, "c": customer_id, "a": asset_id, "f": fault_id, "s": states.load_spec().initial,
-                      "p": priority, "sum": summary})
+                      "p": priority, "sum": summary, "d": description or None})
         _event(conn, tid, "ticket.created", {"priority": priority})
         return _ticket(conn.execute(text("SELECT * FROM svc.tickets WHERE ticket_id = :t"), {"t": tid}).first())
 
@@ -601,3 +608,20 @@ def report_fix_failed(engine: Engine, wo_id: str, engineer_id: str, reason: str,
             raise Conflict("A reason is required")
         _event(conn, wo.ticket_id, "fix.failed", {"wo_id": wo_id, "reason": reason, "actual_fix": actual_fix}, now)
     return {"reason": reason, **({"actual_fix": actual_fix} if actual_fix else {})}
+
+
+# ---------------- what was added to a ticket ----------------
+def add_event(engine: Engine, ticket_id: str, type_: str, payload: dict) -> None:
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        _event(conn, ticket_id, type_, payload)
+
+
+def add_feedback(engine: Engine, ticket_id: str, customer_id: str, rating: int, comment: str | None) -> dict:
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        ticket = _lock_ticket(conn, ticket_id)
+        if ticket.customer_id != customer_id:
+            raise NotFound(f"Ticket not found: {ticket_id}")
+        found = {"rating": rating, **({"comment": comment} if comment else {})}
+        _event(conn, ticket_id, "feedback", found)
+    return found
+

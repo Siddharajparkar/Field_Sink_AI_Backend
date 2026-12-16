@@ -20,3 +20,11 @@ def make_engine(url: str, *, pool_size: int = 0, max_overflow: int = 5, pool_tim
     return create_engine(normalize_url(url), pool_size=pool_size, max_overflow=max_overflow,
                          pool_timeout=pool_timeout, pool_recycle=pool_recycle,
                          pool_pre_ping=True)  # a connection the server dropped is replaced, not handed out
+
+
+def warm_pool(engine, size: int) -> int:
+    """Open the pool's connections now, so that a wrong database shows at start and not at the first request."""
+    connections = [engine.connect() for _ in range(max(size, 1))]
+    for connection in connections:
+        connection.close()  # back into the pool, still open
+    return len(connections)

@@ -70,3 +70,70 @@ def is_problem(message: str, assets: list[dict]) -> bool:
             if asset.get(key):
                 rest = re.sub(re.escape(asset[key]), " ", rest, flags=re.IGNORECASE)
     return severity(rest) != "medium" or len(re.findall(r"[^\W\d_]{2,}", rest)) >= 3
+
+
+# ---------------- the follow-up questions, asked once each, in this order ----------------
+_CODE = re.compile(r"\b(error|fault|code)\W*(code\W*)?[A-Z]{0,3}-?\d{2,4}\b|\b[EF]-?\d{2,4}\b|\b[A-Z]{2}-\d{3}\b",
+                   re.IGNORECASE)
+_STATE = re.compile(r"\b(not working|not cooling|not heating|stopped|not starting|won'?t start|not switching on|dead|shut down|no power|"
+                    r"partly|partially|still (working|running)|intermittent)\b", re.IGNORECASE)
+_HARM = re.compile(r"\b(smoke|burning|spark\w*|shock\w*|fire|gas|leak\w*|injur\w*)\b", re.IGNORECASE)
+_NEGATIVE = re.compile(r"^\W*(no|nope|none|nothing|nahi|nako)\b", re.IGNORECASE)
+
+QUESTIONS = (
+    ("description", "What happens",
+     "Please describe the problem. What happens, what do you see or hear, and since when?",
+     lambda said: False),
+    ("error_code", "Error code",
+     "Is there an error code or message on the screen? Type it, or say no.", lambda said: bool(_CODE.search(said))),
+    ("operation", "Working state",
+     "Is the equipment completely stopped, working partly, or working normally between faults?",
+     lambda said: bool(_STATE.search(said))),
+    ("safety", "Safety",
+     "Have you noticed smoke, a burning smell, sparks, a leak, an electric shock or an injury?",
+     lambda said: severity(said) == "critical"),
+    ("before", "Before it started",
+     "Did anything happen just before it started, such as a power cut, moving it, cleaning or a repair?",
+     lambda said: False),
+)
+
+
+def answers(messages: list[dict]) -> tuple[dict, set[int]]:
+    """What was answered to each question, and the positions of those answers in the conversation."""
+    found, used = {}, set()
+    for i, message in enumerate(messages[:-1]):
+        if message["role"] != "assistant" or messages[i + 1]["role"] != "user":
+            continue
+        for key, _, question, _ in QUESTIONS:
+            if question in message["text"]:
+                found[key] = messages[i + 1]["text"].strip()[:400]
+                used.add(i + 1)
+    return found, used
+
+
+def next_question(found: dict, said: str) -> str | None:
+    """The first question not yet answered or already told."""
+    for key, _, question, told in QUESTIONS:
+        if key not in found and not told(said):
+            return question
+    return None
+
+
+def description(found: dict) -> str:
+    return "\n".join(f"{label}: {found[key]}" for key, label, _, _ in QUESTIONS
+                     if key in found and found[key].lower().strip(" .") != "skip")
+
+
+def answer_severity(found: dict) -> str:
+    """What the answers add to the priority. "No smoke" must not count as smoke."""
+    level = "low"
+    for key, value in found.items():
+        if _NEGATIVE.search(value):
+            continue
+        if key == "safety" and (intent(value) == "yes" or _HARM.search(value)):
+            return "critical"
+        if key in ("description", "operation"):
+            found_level = severity(value)
+            if found_level in ("high", "critical"):  # an ordinary answer does not change the priority
+                level = highest(level, found_level)
+    return level

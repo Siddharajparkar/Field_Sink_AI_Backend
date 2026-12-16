@@ -2,7 +2,7 @@
 the ticket access rules on svc/app rows, and blob clean-up when the real INSERT fails."""
 import psycopg
 import pytest
-from sqlalchemy import text
+from sqlalchemy import event, text
 
 from app.db.session import make_engine
 from app.modules.images.access import PgTicketDirectory, Viewer, can_access_ticket, ticket_exists
@@ -97,4 +97,16 @@ def test_upload_migration_goes_down_and_up(engine, scratch_db):
                                      "WHERE table_schema='app' AND table_name='uploads'")).scalars())
     assert "original_sha256" not in cols and "sha256" in cols
     assert run_alembic(scratch_db, "upgrade", "head").returncode == 0
+
+
+def test_uploads_work_under_the_restricted_api_login(engine, scratch_db):
+    """The API connects as `app`, which row-level security applies to; the tests' own login skips it."""
+    restricted = make_engine(scratch_db)
+    event.listen(restricted, "connect", lambda raw, _: (raw.execute("SET ROLE app"), raw.commit()))
+    try:
+        svc = service(restricted, FakeBlobStore())
+        record = svc.create_upload(Viewer("u-cust", "customer"), ticket_id="TKT-1", data=png_bytes(), filename=None)
+        assert svc.get_upload(Viewer("u-cust", "customer"), record.upload_id).ticket_id == "TKT-1"
+    finally:
+        restricted.dispose()
 

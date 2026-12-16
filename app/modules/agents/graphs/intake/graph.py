@@ -54,10 +54,12 @@ def build(llm, checkpointer=None):
         messages = state.get("messages") or [{"role": "user", "text": state.get("input", "")}]
         since = max((i + 1 for i, m in enumerate(messages)
                      if m["role"] == "assistant" and RESTART_MARK in m["text"]), default=0)
+        answered, positions = rules.answers(messages[since:])
         said = [m["text"] for m in messages[since:] if m["role"] == "user"]
+        reports = [m["text"] for i, m in enumerate(messages[since:]) if m["role"] == "user" and i not in positions]
         latest = messages[-1]["text"]
         assets = state.get("assets", [])
-        problems = [m for m in said if rules.is_problem(m, assets)]
+        problems = [m for m in reports if rules.is_problem(m, assets)]
         slots = {"intent": rules.intent(latest), "problem": " ".join(problems)[:500],
                  "asset": rules.find_asset(said, assets)}
         if problems:
@@ -65,8 +67,11 @@ def build(llm, checkpointer=None):
                 {"role": "system", "content": PROMPT.read_text(encoding="utf-8")},
                 {"role": "user", "content": slots["problem"]},
             ]).text)
-            slots["priority"] = rules.highest(rules.severity(slots["problem"]), seen.get("severity"))
+            level = rules.highest(rules.severity(slots["problem"]), seen.get("severity"))
+            slots["priority"] = rules.highest(level, rules.answer_severity(answered)) if answered else level
             slots["summary"] = str(seen.get("problem") or slots["problem"])[:200]
+        slots["answers"] = answered
+        slots["told"] = " ".join(said)
         previous = next((m["text"] for m in reversed(messages[:-1]) if m["role"] == "assistant"), "")
         slots["awaiting_confirmation"] = CONFIRM_MARK in previous
         return {"slots": slots, "path": [*state.get("path", []), "understand"]}
@@ -97,11 +102,15 @@ def build(llm, checkpointer=None):
             reply = f"There is already an open ticket for this equipment. {_status_line(same_asset)}."
         elif slots["awaiting_confirmation"] and intent == "yes":
             action = {"type": "create_ticket", "asset_id": asset["asset_id"], "summary": slots["summary"],
-                      "priority": slots["priority"]}
+                      "priority": slots["priority"], "description": rules.description(slots["answers"])}
             reply = ""  # the chat service writes it once the ticket exists
+        elif question := rules.next_question(slots["answers"], slots["told"]):
+            reply = question
         else:
+            details = rules.description(slots["answers"])
             reply = (f"Please confirm:\nEquipment: {_asset_name(asset)}\nProblem: {slots['summary']}\n"
-                     f"Priority: {slots['priority']}\n{CONFIRM_MARK}, or no to change it.")
+                     + (f"{details}\n" if details else "")
+                     + f"Priority: {slots['priority']}\n{CONFIRM_MARK}, or no to change it.")
         if slots.get("priority") == "critical" and not own:
             reply = f"{rules.SAFETY_NOTE}\n\n{reply}".strip()
         return {"output": reply, "action": action, "path": [*state.get("path", []), "decide"]}

@@ -16,6 +16,7 @@ from app.modules.agents import registry
 from app.modules.agents.tracing import PostgresAgentTracer, run_graph
 from app.modules.tickets import service as tk
 from app.modules.tool_gateway.service import execute_write
+from app.providers import registry as providers
 
 log = logging.getLogger(__name__)
 
@@ -26,8 +27,15 @@ def run(engine: Engine, config: ConfigService, ticket_id: str, notify: tk.Notify
     ticket = context["ticket"]
     if ticket["status"] not in ("new", "triaged") or context["has_work_order"]:
         return "skipped"
+    answers = [line.split(": ", 1)[-1] for line in (ticket.get("description") or "").splitlines()]  # not the labels
+    said = "\n".join([ticket["summary"], *answers])
+    if not providers.get_adapter("guard").check(said, direction="input").allowed:
+        if ticket["status"] == "new":
+            tk.triage(engine, ticket_id)
+        tk.send_to_lead(engine, ticket_id, "the text of the ticket was stopped by the content safety check", notify)
+        return "needs_review"
     state = run_graph(registry.get_graph("triage"), "triage", {
-        "ticket_id": ticket_id, "summary": ticket["summary"], "priority": ticket.get("priority") or "medium",
+        "ticket_id": ticket_id, "summary": said, "priority": ticket.get("priority") or "medium",
         "faults": context["faults"],
         "labour_rate": context["labour_rate"] or config.get("estimate.labour_rate_per_hour"),
         "max_retries": config.get("estimate.max_retries")}, tracer=PostgresAgentTracer(engine), config_service=config)

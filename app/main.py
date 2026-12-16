@@ -1,10 +1,12 @@
 """App entry point. Builds the app and mounts modules by convention. Do not add routes here."""
+import logging
 from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core.deps import get_config_service, get_engine
 from app.core.errors import install_error_handlers
 from app.core.logging import setup_logging
 from app.core.module_loader import API_PREFIX, mount_modules
@@ -12,7 +14,10 @@ from app.core.security_headers import SecurityHeaders
 from app.core.settings import Settings, get_settings
 from app.core.startup_guard import check_startup
 from app.core.static import SinglePageApp
+from app.db.session import warm_pool
+from app.jobs.background import worker
 
+log = logging.getLogger(__name__)
 DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173"]  # the Vite dev server
 
 
@@ -22,7 +27,18 @@ async def lifespan(app: FastAPI):
     async with AsyncExitStack() as stack:
         for factory in app.state.module_lifespans:
             await stack.enter_async_context(factory())
-        yield
+        engine = get_engine()
+        if engine is not None:
+            opened = warm_pool(engine, app.state.settings.db_pool_size)
+            log.info("database connection pool ready (%s connections open)", opened)
+            if app.state.settings.run_worker:
+                await stack.enter_async_context(worker(engine, get_config_service()))
+        try:
+            yield
+        finally:
+            if engine is not None:
+                engine.dispose()  # close the pooled connections
+                log.info("database connection pool closed")
 
 
 def create_app(module_packages: tuple[str, ...] = ("app.modules",), settings: Settings | None = None) -> FastAPI:

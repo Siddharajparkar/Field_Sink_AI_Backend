@@ -14,6 +14,7 @@ from app.core.deps import get_config_service, get_engine
 from app.core.fixtures import NOW, cursor_param, limit_param, load, paginate
 from app.core.security import Claims
 from app.db.rls import RlsContext
+from app.modules.agents import facts
 from app.modules.tickets import service as tk
 from app.modules.tickets import webhook as wh
 from app.providers import registry
@@ -74,6 +75,9 @@ def _find(items: list[dict], key: str, value: str, what: str) -> dict:
 
 
 # ---------------- tickets ----------------
+VISIT_PACK = Depends(contract_roles("getVisitPack"))
+FEEDBACK = Depends(contract_roles("postTicketFeedback"))
+
 @router.get("/customer/tickets", operation_id="listCustomerTickets")
 def list_customer_tickets(claims: Claims = Depends(LIST_CUSTOMER_TICKETS), limit: int = Depends(limit_param),
                           cursor: str | None = Depends(cursor_param)):
@@ -117,8 +121,16 @@ def get_ticket_timeline(id: str, limit: int = Depends(limit_param), cursor: str 
 
 
 @router.post("/tickets/{id}/feedback", operation_id="postTicketFeedback", status_code=201,
-             dependencies=guard("postTicketFeedback"))
-def post_ticket_feedback(id: str, body: dict):
+             )
+def post_ticket_feedback(id: str, body: dict, claims: Claims = FEEDBACK):
+    if engine := get_engine():
+        rating = body.get("rating")
+        if not isinstance(rating, int) or not 1 <= rating <= 5:
+            raise HTTPException(422, "rating must be 1 to 5")
+        try:
+            return tk.add_feedback(engine, id, claims.customer_id, rating, body.get("comment"))
+        except tk.NotFound as exc:
+            raise HTTPException(404, str(exc)) from exc
     _find(load("tickets"), "ticket_id", id, "Ticket")
     return {"rating": body.get("rating", 5), **({"comment": body["comment"]} if body.get("comment") else {})}
 
@@ -168,8 +180,19 @@ def list_engineer_jobs(limit: int = Depends(limit_param), cursor: str | None = D
     return paginate(load("work_orders"), limit, cursor)
 
 
-@router.get("/engineer/jobs/{id}/visit-pack", operation_id="getVisitPack", dependencies=guard("getVisitPack"))
-def get_visit_pack(id: str):
+@router.get("/engineer/jobs/{id}/visit-pack", operation_id="getVisitPack")
+def get_visit_pack(id: str, claims: Claims = VISIT_PACK):
+    if engine := get_engine():
+        try:
+            found = facts.job_facts(engine, id, claims.engineer_id)
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from exc
+        job = found["job"]
+        return {"wo_id": id, "procedure": facts.citations(found),
+                "parts": [{"part_id": part["part_id"], "part_no": part["part_no"], "name": part["name"], "qty": 1,
+                           "in_stock": int(part["in_stock"])} for part in found["parts"]],
+                "tools": [], "est_hours": float(job["est_hours"] or 0), "priority": job["priority"],
+                "sla_due_at": None}
     wo = _find(load("work_orders"), "wo_id", id, "Work order")
     procedure = [{"chunk_id": c["chunk_id"], "doc_id": c["doc_id"], "section_ref": c["section_ref"],
                   "doc_type": c["doc_type"], "title": c["title"], "quote": c["text"]} for c in load("kb_chunks")[:2]]

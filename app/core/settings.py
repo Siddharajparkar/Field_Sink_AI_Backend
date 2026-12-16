@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     cors_origins: list[str] | None = None
     config_registry_path: str = "config/registry.yaml"
     frontend_dist: str | None = None
+    # Run the job worker inside the API process (local one-command run). Production starts it on its own.
+    run_worker: bool = False
     # Shared secret that signs the ticket.created webhook (name only; the value lives in the environment).
     ticket_webhook_secret: str | None = None
 
