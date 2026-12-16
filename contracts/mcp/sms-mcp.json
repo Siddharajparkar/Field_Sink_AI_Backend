@@ -40,7 +40,7 @@
       "name": "create_ticket",
       "description": "Create a ticket (through the Tool Gateway: schema, scope, policy, idempotency, audit).",
       "read_only": false,
-      "input_schema": {"type": "object", "required": ["customer_id", "asset_id", "summary"], "properties": {"customer_id": {"type": "string"}, "asset_id": {"type": "string"}, "summary": {"type": "string"}, "idempotency_key": {"type": "string"}}},
+      "input_schema": {"type": "object", "required": ["customer_id", "asset_id", "summary"], "properties": {"customer_id": {"type": "string"}, "asset_id": {"type": "string"}, "summary": {"type": "string"}, "priority": {"type": "string"}, "fault_id": {"type": "string"}, "idempotency_key": {"type": "string"}}},
       "output_schema": {"type": "object", "required": ["ticket_id", "status"], "properties": {"ticket_id": {"type": "string"}, "status": {"type": "string"}}}
     },
     {
