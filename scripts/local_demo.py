@@ -118,7 +118,7 @@ def main() -> int:
     print(f"lead login     : {lead}")
     print(f"engineer login : {engineer}   (all 17 engineers share the password)")
     print(f"staff password : {password}")
-    print(f"try in chat    : {customer.serial_no} is not working, then: yes")
+    print("try in chat    : 64DV-0825 is not working, it shows error E202   (then: yes)")
     print(f"API            : http://localhost:{PORT}/docs      stop with Ctrl+C\n", flush=True)
 
     env = {**os.environ, "APP_PROFILE": "dev", "DATABASE_URL": as_role("app"),
