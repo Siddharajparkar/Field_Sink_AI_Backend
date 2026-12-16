@@ -1,4 +1,5 @@
 """Each MCP stub answers calls that match contracts/mcp/*.json."""
+
 import asyncio
 import json
 
@@ -14,22 +15,84 @@ from app.modules.mcp.acting_as import acting_as
 from app.modules.mcp.registry import SERVERS, build_server
 from tests.support import ROOT
 
-CONTRACTS = {"sms": "sms-mcp", "knowledge": "knowledge-mcp", "calculator": "calculator-mcp"}
+CONTRACTS = {
+    "sms": "sms-mcp",
+    "knowledge": "knowledge-mcp",
+    "calculator": "calculator-mcp",
+}
+
 SAMPLE_ARGS = {
-    "get_asset": {"asset_id": "a-1"}, "get_contract": {"asset_id": "a-1"},
-    "check_stock": {"part_id": "p-1"}, "get_ticket": {"ticket_id": "t-1"},
-    "create_ticket": {"customer_id": "c-1", "asset_id": "a-1", "summary": "x"},
-    "get_work_order": {"wo_id": "wo-1"}, "create_work_order": {"ticket_id": "t-1", "est_cost": 10.0},
-    "update_work_order_status": {"wo_id": "wo-1", "status": "in_progress"},
-    "search_documents": {"query": "condenser coil"}, "get_section": {"chunk_id": "man-x100:4.2:0"},
-    "sum": {"numbers": [1.5, 2.5, 3]}, "multiply": {"a": 2.5, "b": 4}, "percent": {"value": 1200, "percent": 18},
-    "hours_to_sla": {"opened_at": "2026-12-10T08:00:00Z", "sla_hours": 4, "now": "2026-12-10T09:30:00Z"},
-    "similar_work_orders": {"fault_id": "f-02"}, "propose_kb_entry": {"title": "t", "body": "b", "ticket_id": "t-1"},
+    # SMS MCP
+    "get_asset": {
+        "asset_id": "a-1",
+    },
+    "get_contract": {
+        "asset_id": "a-1",
+    },
+    "check_stock": {
+        "part_id": "p-1",
+    },
+    "get_ticket": {
+        "ticket_id": "t-1",
+    },
+    "create_ticket": {
+        "customer_id": "c-1",
+        "asset_id": "a-1",
+        "summary": "x",
+        "idempotency_key": "test-create-ticket-1",
+    },
+    "get_work_order": {
+        "wo_id": "wo-1",
+    },
+    "create_work_order": {
+        "ticket_id": "t-1",
+        "est_cost": 10.0,
+        "idempotency_key": "test-create-wo-1",
+    },
+    "update_work_order_status": {
+        "wo_id": "wo-1",
+        "status": "in_progress",
+        "idempotency_key": "test-update-wo-1",
+    },
+    # Knowledge MCP
+    "search_documents": {
+        "query": "condenser coil",
+    },
+    "get_section": {
+        "chunk_id": "man-x100:4.2:0",
+    },
+    "similar_work_orders": {
+        "fault_id": "f-02",
+    },
+    "propose_kb_entry": {
+        "title": "t",
+        "body": "b",
+        "ticket_id": "t-1",
+    },
+    # Calculator MCP
+    "sum": {
+        "numbers": [1.5, 2.5, 3],
+    },
+    "multiply": {
+        "a": 2.5,
+        "b": 4,
+    },
+    "percent": {
+        "value": 1200,
+        "percent": 18,
+    },
+    "hours_to_sla": {
+        "opened_at": "2026-12-10T08:00:00Z",
+        "sla_hours": 4,
+        "now": "2026-12-10T09:30:00Z",
+    },
 }
 
 
 def contract(name):
-    return json.loads((ROOT / "contracts" / "mcp" / f"{CONTRACTS[name]}.json").read_text(encoding="utf-8"))
+    return json.loads(
+        (ROOT / "contracts" / "mcp" / f"{CONTRACTS[name]}.json").read_text(encoding="utf-8")
+    )
 
 
 def call(server, tool, args):
@@ -45,8 +108,12 @@ def test_tool_names_and_inputs_match_the_contract(name):
     assert set(tools) == set(spec)
     for tool_name, wanted in spec.items():
         schema = tools[tool_name].input_schema
-        assert set(schema["properties"]) == set(wanted["input_schema"].get("properties", {})), tool_name
-        assert set(schema.get("required", [])) == set(wanted["input_schema"].get("required", [])), tool_name
+        assert set(schema["properties"]) == set(wanted["input_schema"].get("properties", {})), (
+            tool_name
+        )
+        assert set(schema.get("required", [])) == set(wanted["input_schema"].get("required", [])), (
+            tool_name
+        )
 
 
 @pytest.mark.parametrize("name", CONTRACTS)
@@ -63,10 +130,16 @@ def test_one_call_per_tool_matches_the_output_schema(name):
 def test_knowledge_search_finds_the_right_chunk_and_never_returns_candidates():
     server = build_server("knowledge")
     with acting_as(RlsContext(role="engineer")):
-        assert call(server, "search_documents", {"query": "condenser coil"})["hits"][0]["chunk_id"] == "man-x100:4.2:0"
+        assert (
+            call(server, "search_documents", {"query": "condenser coil"})["hits"][0]["chunk_id"]
+            == "man-x100:4.2:0"
+        )
         cases = call(server, "similar_work_orders", {"fault_id": "f-06"})["cases"]
         assert cases == []  # the only case for f-06 is a candidate
-        assert call(server, "propose_kb_entry", SAMPLE_ARGS["propose_kb_entry"])["status"] == "candidate"
+        assert (
+            call(server, "propose_kb_entry", SAMPLE_ARGS["propose_kb_entry"])["status"]
+            == "candidate"
+        )
 
 
 def test_sms_work_order_threshold_rule():
@@ -76,7 +149,9 @@ def test_sms_work_order_threshold_rule():
     server = build_server("sms")
     with pytest.raises(Exception, match="create_work_order"):
         asyncio.run(server.call_tool("create_work_order", {"ticket_id": "t-1", "est_cost": 500.0}))
-    ok = call(server, "create_work_order", {"ticket_id": "t-1", "est_cost": 500.0, "approval_ref": "ap-1"})
+    ok = call(
+        server, "create_work_order", {"ticket_id": "t-1", "est_cost": 500.0, "approval_ref": "ap-1"}
+    )
     assert ok["status"] == "new"
     deps.reset_deps()
 
@@ -90,8 +165,11 @@ def test_servers_are_mounted_in_the_same_app_and_answer_over_http():
     headers = {"Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
     with TestClient(app) as client:
         for name in SERVERS:
-            r = client.post(f"/mcp/{name}/mcp", headers=headers,
-                            json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
+            r = client.post(
+                f"/mcp/{name}/mcp",
+                headers=headers,
+                json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
+            )
             assert r.status_code == 200, (name, r.status_code, r.text[:200])
             assert r.json()["result"]["tools"]
 
@@ -101,7 +179,9 @@ def test_mcp_stubs_are_not_mounted_in_production():
 
     try:
         ports = register_real_adapters()
-        app = create_app(settings=Settings(app_profile="production", adapters=ports, jwt_secret="j"))
+        app = create_app(
+            settings=Settings(app_profile="production", adapters=ports, jwt_secret="j")
+        )
     finally:
         unregister_real_adapters()
     assert TestClient(app).post("/mcp/sms/mcp", json={}).status_code == 404
@@ -112,6 +192,9 @@ def test_calculator_tools_are_exact_and_have_no_side_effects():
     assert call(server, "sum", {"numbers": [0.5, 0.25, 4]})["result"] == 4.75
     assert call(server, "multiply", {"a": 2.5, "b": 1200})["result"] == 3000
     assert call(server, "percent", {"value": 1200, "percent": 18})["result"] == 216
-    late = call(server, "hours_to_sla", {"opened_at": "2026-12-10T08:00:00Z", "sla_hours": 4,
-                                         "now": "2026-12-10T13:00:00Z"})
+    late = call(
+        server,
+        "hours_to_sla",
+        {"opened_at": "2026-12-10T08:00:00Z", "sla_hours": 4, "now": "2026-12-10T13:00:00Z"},
+    )
     assert late["hours_left"] == -1  # one hour late
