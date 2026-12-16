@@ -39,9 +39,18 @@ def get_config_service() -> ConfigService:
     return build_config_service(str(path if path.is_absolute() else ROOT / path), store, get_audit_writer())
 
 
+_resets: list = []  # modules that cache something built on these services register their reset here
+
+
+def on_reset(reset) -> None:
+    _resets.append(reset)
+
+
 def reset_deps() -> None:
     """For tests: forget every shared service."""
     if get_engine.cache_info().currsize and (engine := get_engine()) is not None:
         engine.dispose()  # give the pooled connections back
     for fn in (get_engine, get_audit_writer, get_config_service):
         fn.cache_clear()
+    for reset in _resets:
+        reset()

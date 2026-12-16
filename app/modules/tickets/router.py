@@ -150,7 +150,11 @@ def decide_approval(id: str, body: Decision, claims: Claims = Depends(ANY_ROLE["
         raise HTTPException(422, "decision must be approve or reject")
     engine = get_engine()
     if engine is not None:
-        return _db(lambda: tk.decide_approval(engine, id, body.decision, body.note, claims.sub))
+        expiry = _config("offer.expiry_minutes") if body.decision == "approve" else None
+        result = _db(lambda: tk.decide_approval(engine, id, body.decision, body.note, claims.sub))
+        if body.decision == "approve":
+            _db(lambda: tk.dispatch_approved(engine, result["ticket_id"], expiry, notify=_notify))
+        return result
     return {**_approval("approved" if body.decision == "approve" else "rejected"), "approval_id": id}
 
 
