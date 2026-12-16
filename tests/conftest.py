@@ -9,6 +9,7 @@ import uuid
 import psycopg
 import pytest
 from psycopg import sql
+from sqlalchemy.engine import make_url
 
 
 @pytest.fixture(scope="session")
@@ -38,8 +39,7 @@ def scratch_db(admin_url):
     name = f"scratch_{uuid.uuid4().hex[:10]}"
     with psycopg.connect(admin_url, autocommit=True) as conn:
         conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
-    base, _, _ = admin_url.rpartition("/")
-    url = f"{base}/{name}"
+    url = make_url(admin_url).set(database=name).render_as_string(hide_password=False)  # works with ?host=/socket/dir too
     yield url
     with psycopg.connect(admin_url, autocommit=True) as conn:
         conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name)))

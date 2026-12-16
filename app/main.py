@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.errors import install_error_handlers
 from app.core.logging import setup_logging
 from app.core.module_loader import API_PREFIX, mount_modules
+from app.core.security_headers import SecurityHeaders
 from app.core.settings import Settings, get_settings
 from app.core.startup_guard import check_startup
 from app.core.static import SinglePageApp
@@ -28,10 +29,13 @@ def create_app(module_packages: tuple[str, ...] = ("app.modules",), settings: Se
     settings = settings or get_settings()
     setup_logging(settings.log_level)
     check_startup(settings)  # production refuses Fake and mock adapters
-    app = FastAPI(title="FieldServe AI", version="0.1.0", lifespan=lifespan)
+    production = settings.app_profile == "production"
+    docs = {"docs_url": None, "redoc_url": None, "openapi_url": None} if production else {}  # no API map in production
+    app = FastAPI(title="FieldServe AI", version="0.1.0", lifespan=lifespan, **docs)
     app.state.module_lifespans = []
     app.state.settings = settings
     install_error_handlers(app)
+    app.add_middleware(SecurityHeaders, production=production)
     origins = settings.cors_origins
     if origins is None:
         origins = [] if settings.app_profile == "production" else DEV_ORIGINS

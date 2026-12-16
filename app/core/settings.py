@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     cors_origins: list[str] | None = None
     config_registry_path: str = "config/registry.yaml"
     frontend_dist: str | None = None
+    # Shared secret that signs the ticket.created webhook (name only; the value lives in the environment).
+    ticket_webhook_secret: str | None = None
 
 
 @lru_cache

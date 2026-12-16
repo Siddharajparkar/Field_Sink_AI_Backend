@@ -1,7 +1,7 @@
 # FieldServe AI: Single Source of Truth (SSOT)
 
 **Owner:** M1 Siddharaj. **Everyone follows this file. If the code and this file disagree, tell M1 the same day.**
-**Last updated:** 6 Dec 2026 (re-plan to 20 Dec). **Update rule:** section 13.
+**Last updated:** 16 Dec 2026 (task statuses synced to the 16 Dec table; 545 In Review). **Update rule:** section 13.
 
 ## 1. Goal and deadline
 - Build FieldServe AI end to end as an MVP and demo it.
@@ -51,13 +51,13 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 101 | Provision Azure resource group (India regions): PostgreSQL Flexible Server 16 with... | M5 | A | 3 | Mon 7 Dec | To Do | |
 | 151 | Product catalogue: 5 models, ~50 fault codes, root-cause catalogue with fixes, parts BOM | M5 | A | 2 | Mon 30 Nov | Done | |
 | 152 | Installed base: 30 sites, 120 assets, contracts + response times, 3 depots, stock | M5 | A | 2 | Mon 30 Nov | Done | |
-| 114 | RBAC dependency (customer, engineer, lead, admin) + cert lookup + admin user/cert APIs | M3 | A | 2 | Mon 7 Dec | To Do | |
-| 117 | Notifications table + SSE stream + “ticket done / approval needed / escalation” events | M3 | A | 2 | Mon 7 Dec | To Do | |
-| 157a | Seed safety set: 10 unsafe + 5 benign prompts | M3 | A | 1 | Mon 7 Dec | To Do | |
+| 114 | RBAC dependency (customer, engineer, lead, admin) + cert lookup + admin user/cert APIs | M3 | A | 2 | Mon 7 Dec | In Review |  |
+| 117 | Notifications table + SSE stream + “ticket done / approval needed / escalation” events | M3 | A | 2 | Mon 7 Dec | In Progress |  |
+| 157a | Seed safety set: 10 unsafe + 5 benign prompts | M3 | A | 1 | Mon 7 Dec | Done | by 16 Dec 2026 (checked) |
 | 171 | LangGraph state, Postgres checkpointer, agent_runs/agent_steps tracer, token cost meter | M3 | A | 2 | Mon 30 Nov | Done | |
 | 158b | 30 scripted customer personas with slot truth | M2 | C | 1 | Mon 7 Dec | To Do | |
-| 690 | Config service: typed schema with bounds, versioned values in the database, scopes... | M2 | A | 3 | Mon 7 Dec | To Do | |
-| 691 | Move business values into config: cost threshold, SLA and approval timers, priority... | M2 | A | 2 | Mon 7 Dec | To Do | |
+| 690 | Config service: typed schema with bounds, versioned values in the database, scopes... | M2 | A | 3 | Mon 7 Dec | In Progress |  |
+| 691 | Move business values into config: cost threshold, SLA and approval timers, priority... | M2 | A | 2 | Mon 7 Dec | In Progress |  |
 | 724 | Calculator tool set in the MCP layer: sum, multiply, percent, time-to-SLA; deterministic... | M2 | A | 1 | Mon 7 Dec | To Do | |
 | 202 | My jobs list + ticket detail with visit pack (procedure, parts, tools, hours, priority... | M4 | A | 3 | Mon 7 Dec | To Do | |
 | 204 | One Finish job wizard: notes -> AI log review -> request customer review (in-app alert) /... | M4 | A | 2 | Mon 7 Dec | To Do | |
@@ -68,13 +68,13 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 154 | 300 historical work orders generated from the root-cause catalogue | M5 | A | 2 | Tue 1 Dec | Done | |
 | 156 | 60 labelled tickets with ground truth (+ ~10 error-screen photos, 8 above threshold) | M5 | A | 3 | Tue 1 Dec | Done | |
 | 530 | Deployment design: environments, identity, Key Vault via managed identity, single-server... | M5 | A | 2 | Tue 8 Dec | To Do | |
-| 116 | Postgres job queue (jobs table, FOR UPDATE SKIP LOCKED, retries, dead-letter) + worker... | M3 | A | 2 | Tue 8 Dec | To Do | |
+| 116 | Postgres job queue (jobs table, FOR UPDATE SKIP LOCKED, retries, dead-letter) + worker... | M3 | A | 2 | Tue 8 Dec | Done | by 16 Dec 2026 (checked) |
 | 185 | Engineer Copilot API: SSE endpoint, ticket scope check, session persistence | M3 | A | 1 | Tue 8 Dec | To Do | |
-| 191 | structure_notes + draft_visit_log | M3 | A | 2 | Tue 8 Dec | To Do | |
-| 192 | engineer_review interrupt + confirm API (edit before close) | M3 | A | 2 | Tue 8 Dec | To Do | |
+| 191 | structure_notes + draft_visit_log | M3 | A | 2 | Tue 8 Dec | In Progress | |
+| 192 | engineer_review interrupt + confirm API (edit before close) | M3 | A | 2 | Tue 8 Dec | In Review | |
 | 115 | Settings service: cost threshold (admin-only, audited, cached 60 s) | M2 | A | 1 | Tue 8 Dec | To Do | |
-| 121 | svc schema + migrations + staged idempotent seed loader (catalogue + assets D2 am; WOs D2... | M2 | A | 3 | Tue 8 Dec | To Do | |
-| 122 | Mock SMS REST API: assets, history, contracts, stock, engineers, tickets, work orders | M2 | A | 3 | Tue 8 Dec | To Do | |
+| 121 | svc schema + migrations + staged idempotent seed loader (catalogue + assets D2 am; WOs D2... | M2 | A | 3 | Tue 8 Dec | In Review |  |
+| 122 | Mock SMS REST API: assets, history, contracts, stock, engineers, tickets, work orders | M2 | A | 3 | Tue 8 Dec | In Progress |  |
 | 104 | Frontend CI: lint, type-check, test, npm build; publish the dist folder as a build... | M4 | A | 2 | Tue 8 Dec | To Do | |
 | 205 | Mobile-first design system: 360 px → desktop layouts, 44 px touch targets, bottom nav... | M4 | A | 2 | Tue 8 Dec | To Do | |
 | 212 | Approvals queue: draft work orders over the cost threshold (money only), cost breakdown... | M4 | A | 2 | Tue 8 Dec | To Do | |
@@ -86,10 +86,10 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 303 | svc.customer_contacts seed + customer-scoped read APIs (own assets / tickets only) | M5 | A | 2 | Wed 9 Dec | To Do | |
 | 311 | Customer Intake graph: route_intent, identify_asset, dynamic slot filling with interrupts | M5 | A | 3 | Wed 9 Dec | To Do | |
 | 602 | Environment and secrets matrix per repo (Key Vault references, .env.example, who can read... | M5 | A | 1 | Wed 9 Dec | To Do | |
-| 124 | ticket.created webhook (HMAC-signed) → api receiver → enqueue triage job | M3 | A | 2 | Wed 9 Dec | To Do | |
+| 124 | ticket.created webhook (HMAC-signed) → api receiver → enqueue triage job | M3 | A | 2 | Wed 9 Dec | In Progress | |
 | 172 | Nodes: load_context, extract_signals (vision), parallel retrieval fan-out | M3 | A | 3 | Wed 9 Dec | To Do | |
 | 725 | Estimate and priority node: model builds the estimate with working using tools +... | M3 | A | 2 | Wed 9 Dec | To Do | |
-| 123 | Server-side threshold hard limit (409), optimistic versioning, Idempotency-Key on writes | M2 | A | 2 | Wed 9 Dec | To Do | |
+| 123 | Server-side threshold hard limit (409), optimistic versioning, Idempotency-Key on writes | M2 | A | 2 | Wed 9 Dec | In Progress |  |
 | 141 | Tool Gateway module: schema, policy, idempotency, before snapshot (runs inside sms-mcp) | M2 | A | 2 | Wed 9 Dec | To Do | |
 | 144 | Approvals: 144a create approval + due time (D3); 144b approve / reject (re-scope, hold... | M2 | A | 2 | Wed 9 Dec | To Do | |
 | 158c | 30 Copilot record questions generated from seed data | M2 | C | 1 | Wed 9 Dec | To Do | |
@@ -101,12 +101,12 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 544 | Embedder step: batches of 16 via the Embedder interface, retry with backoff, Fake... | M1 | A | 2 | Wed 9 Dec | In Review | |
 | 304 | svc.site_contacts + contact choice for the review request in Intake | M5 | A | 1 | Thu 10 Dec | To Do | |
 | 314 | classify_severity (rules first, model explains) + confirm_summary + create_ticket via... | M5 | A | 2 | Thu 10 Dec | To Do | |
-| 401 | Upload API & service: POST /uploads, magic-byte sniff, HEIC → JPEG, re-encode, strip... | M5 | C | 2 | Thu 10 Dec | To Do | |
+| 401 | Upload API & service: POST /uploads, magic-byte sniff, HEIC → JPEG, re-encode, strip... | M5 | C | 2 | Thu 10 Dec | Done | by 16 Dec 2026 (checked) |
 | 611 | Design image memory + proof of work: storage, hashes, camera-only capture, QR check... | M5 | B | 1 | Thu 10 Dec | To Do | |
 | 614 | Design privacy: data map (photos, location, contacts), consent, purpose, retention... | M5 | B | 1 | Thu 10 Dec | To Do | |
 | 155 | Corpus: hand over the existing manuals, SOPs and bulletins to M1 (ingestion corpus... | M3 | A | 3 | Thu 10 Dec | To Do | |
 | 175 | Estimate checker: Pydantic format check + Python maths and facts check (sums, prices... | M3 | A | 3 | Thu 10 Dec | To Do | |
-| 176 | assign_engineer rule (skill, cert, depot distance, load) | M3 | A | 1 | Thu 10 Dec | To Do | |
+| 176 | assign_engineer rule (skill, cert, depot distance, load) | M3 | A | 1 | Thu 10 Dec | In Review | |
 | 103 | Backend CI/CD (no containers): ruff + pytest, build frontend, copy dist into the backend... | M2 | A | 3 | Thu 10 Dec | To Do | |
 | 193 | Settle job: on review submitted or 48 h without review -> close WO, consume parts, asset... | M2 | A | 1 | Thu 10 Dec | To Do | |
 | 331 | Customer review at job end: in-app notification + alert, stars + written review + "Is the... | M2 | A | 2 | Thu 10 Dec | To Do | |
@@ -117,13 +117,13 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 697 | Runtime config endpoint consumed by the app: feature flags, languages, limits; no... | M4 | B | 1 | Thu 10 Dec | To Do | |
 | 162 | Hybrid retrieval in PostgreSQL: one SQL for full-text rank + pgvector rank + ACL filter... | M1 | A | 3 | Thu 10 Dec | In Review |  |
 | 164 | Similar-WO search in backend retrieval: fault code + model match in SQL, plus resolved... | M1 | A | 1 | Thu 10 Dec | In Progress |  |
-| 545 | Upserter: id doc:section:chunk, content-hash idempotent, remove stale chunks, register... | M1 | A | 2 | Thu 10 Dec | To Do | |
+| 545 | Upserter: id doc:section:chunk, content-hash idempotent, remove stale chunks, register... | M1 | A | 2 | Thu 10 Dec | In Review |  |
 | 106 | OpenTelemetry → App Insights; dashboards for latency, errors, tokens; 5xx alert | M5 | C | 2 | Fri 11 Dec | To Do | |
 | 529 | Evaluation design: metrics, labelled-ticket schema, acceptance thresholds, test matrix | M5 | B | 2 | Fri 11 Dec | To Do | |
 | 603 | Release checklist, rollback steps and smoke tests for all three repos | M5 | B | 1 | Fri 11 Dec | To Do | |
 | 667 | Held-out evaluation: 20 tickets and 20 questions written by real engineers (human input)... | M5 | B | 2 | Fri 11 Dec | To Do | |
-| 170 | spec/states.yaml + transition engine + property tests (no dead ends, all reachable) | M3 | A | 2 | Fri 11 Dec | To Do | |
-| 177 | threshold_router → create WO or draft + approval row via repository stub (real API wired... | M3 | A | 2 | Fri 11 Dec | To Do | |
+| 170 | spec/states.yaml + transition engine + property tests (no dead ends, all reachable) | M3 | A | 2 | Fri 11 Dec | In Review | |
+| 177 | threshold_router → create WO or draft + approval row via repository stub (real API wired... | M3 | A | 2 | Fri 11 Dec | In Review | |
 | 178 | End-to-end: webhook → job → graph → WO on deployed dev | M3 | A | 1 | Fri 11 Dec | To Do | |
 | 181 | Copilot safety_guard (Content Safety + rules + mini classifier) → refuse + escalation +... | M3 | A | 2 | Fri 11 Dec | To Do | |
 | 001 | Foundry quota request + model and India-region check; confirm pgvector extension is... | M2 | C | 1 | Fri 11 Dec | To Do | |
@@ -141,8 +141,8 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 696 | No-hardcode checks in CI: flag business numbers and strings in policy modules, config... | M5 | C | 1 | Sat 12 Dec | To Do | |
 | 723 | RLS leakage tests: customer sees only own rows, agent role cannot read other customers... | M5 | B | 1 | Sat 12 Dec | To Do | |
 | 173 | diagnose + validate_evidence (structured output, ≤ 2 retries, needs_review path) | M3 | A | 3 | Sat 12 Dec | To Do | |
-| 175b | Shared policy module: priority with customer safety flag, approval due times, computed... | M3 | A | 2 | Sat 12 Dec | To Do | |
-| 176b | Approval timers: due by priority, CRITICAL fast lane, escalation chain | M3 | A | 2 | Sat 12 Dec | To Do | |
+| 175b | Shared policy module: priority with customer safety flag, approval due times, computed... | M3 | A | 2 | Sat 12 Dec | In Progress | |
+| 176b | Approval timers: due by priority, CRITICAL fast lane, escalation chain | M3 | A | 2 | Sat 12 Dec | In Review | |
 | 392 | sms-mcp server (FastMCP, stateless Streamable HTTP) wrapping mock-sms; Tool Gateway... | M2 | A | 3 | Sat 12 Dec | To Do | |
 | 662 | Idempotent endpoints, conflict handling and resumable uploads for the offline queue | M2 | B | 2 | Sat 12 Dec | To Do | |
 | 726 | Serve the built frontend from the backend (API under /api, SPA fallback) and CI step that... | M2 | A | 2 | Sat 12 Dec | To Do | |
@@ -156,7 +156,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 158 | Data generation note (method, seeds, validation checks) | M5 | C | 1 | Sun 13 Dec | To Do | |
 | 222b | Runners: simulated customer, record-answer exact match, chat → ticket timer | M5 | C | 2 | Sun 13 Dec | To Do | |
 | 312 | [Phase 2] Language mirroring (store original + English copy) | M5 | B | 1 | Sun 13 Dec | To Do | |
-| 118 | Ticket 360 timeline API: ticket_events + agent_steps + chat + audit merged by trace_id | M3 | A | 3 | Sun 13 Dec | To Do | |
+| 118 | Ticket 360 timeline API: ticket_events + agent_steps + chat + audit merged by trace_id | M3 | A | 3 | Sun 13 Dec | In Progress | |
 | 187 | action_proposals + confirm endpoint (Copilot proposes start visit / open Finish wizard /... | M3 | A | 1 | Sun 13 Dec | To Do | |
 | 301 | Customer login with the registered phone number + email (matched to admin-registered... | M3 | A | 3 | Sun 13 Dec | To Do | |
 | 143 | Undo endpoint with version-conflict detection; undo is itself audited | M2 | B | 3 | Sun 13 Dec | To Do | |
@@ -166,7 +166,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 645 | After-photo capture in the app only (no gallery) + QR / serial scan that must match the... | M4 | B | 3 | Sun 13 Dec | To Do | |
 | 712 | Sync engine: connectivity detection, exponential backoff with jitter, resumable chunked... | M4 | B | 3 | Sun 13 Dec | To Do | |
 | 393 | knowledge-mcp server: search_documents, get_section, similar_work_orders, propose_kb_entry | M1 | A | 2 | Sun 13 Dec | In Review |  |
-| 523 | Ingestion design: initial bulk run (parse, chunk, embed, upsert, idempotent ids) and... | M1 | A | 2 | Sun 13 Dec | To Do | |
+| 523 | Ingestion design: initial bulk run (parse, chunk, embed, upsert, idempotent ids) and... | M1 | A | 2 | Sun 13 Dec | In Progress |  |
 | 727 | Backend upload API (admin and lead only): store file in Blob, register document, enqueue... | M1 | A | 2 | Sun 13 Dec | In Review |  |
 | 302 | Session resume: latest chat thread + open-ticket summary on login | M5 | C | 2 | Mon 14 Dec | To Do | |
 | 313 | [Phase 2] Duplicate check (same asset, open, same fault; semantic match = stretch) →... | M5 | B | 2 | Mon 14 Dec | To Do | |
@@ -212,7 +212,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 715 | Late-synced photos: use claimed and server time together, lower trust automatically... | M5 | C | 1 | Wed 16 Dec | To Do | |
 | 322 | Candidate filter + scoring engine | M3 | B | 2 | Wed 16 Dec | To Do | |
 | 394 | [Optional, cut first] MCP Toolbox: read-only tools.yaml, read-only role, safe views... | M3 | C | 1 | Wed 16 Dec | To Do | |
-| 622 | Failure capture API: engineer "fix did not work" with required fields (followed the... | M3 | B | 2 | Wed 16 Dec | To Do | |
+| 622 | Failure capture API: engineer "fix did not work" with required fields (followed the... | M3 | B | 2 | Wed 16 Dec | In Review | |
 | 669 | Language detect + reply in the same language (English, Hindi, Marathi) in Intake and... | M3 | B | 2 | Wed 16 Dec | To Do | |
 | 626 | Policy engine: money, safety and legal decisions go to a named human; every learning... | M2 | B | 3 | Wed 16 Dec | To Do | |
 | 627 | Weekly transparency report (read-only, no action needed) and the exception queue for... | M2 | C | 1 | Wed 16 Dec | To Do | |
@@ -222,7 +222,7 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 382 | Bot analytics: drop-off per slot, completion time, CSAT trend | M4 | B | 2 | Wed 16 Dec | To Do | |
 | 566 | Continuous-ingestion tests: same case twice ingests once, reworded case is not ingested... | M4 | C | 2 | Wed 16 Dec | To Do | |
 | 572 | Recommendation card on ticket detail: earlier fix, parts and how many times the same... | M4 | B | 1 | Wed 16 Dec | To Do | |
-| 547 | Incremental re-ingest: only changed documents (content hash), single-document mode used... | M1 | B | 1 | Wed 16 Dec | To Do | |
+| 547 | Incremental re-ingest: only changed documents (content hash), single-document mode used... | M1 | B | 1 | Wed 16 Dec | In Review | |
 | 630 | Fast path tier 1: exact match (model + fault code, asset history) + symptom match + top 2... | M1 | B | 2 | Wed 16 Dec | In Review |  |
 | 631 | Fast path tier 2: one vector search over active (gate-passed) resolved cases only... | M1 | B | 2 | Wed 16 Dec | In Review |  |
 | 676 | Acceptance criteria with the manager: measurable targets (diagnosis accuracy on the... | M1 | B | 1 | Wed 16 Dec | To Do | |
@@ -259,13 +259,13 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 232 | Demo script (starts in the customer chat), 3 scenarios, two rehearsals | M4 | C | 2 | Fri 18 Dec | To Do | |
 | 342 | Admin panel: users/roles, customer session trace (bot → agent → engineer) | M4 | B | 3 | Fri 18 Dec | To Do | |
 | 710 | Deterministic conflict rules: notes, photos, chats and failure reports are append-only... | M4 | B | 2 | Fri 18 Dec | To Do | |
-| 600 | Ingestion repo packaging: Python package + ingest_run entry point; CI test and publish... | M1 | B | 2 | Fri 18 Dec | To Do | |
+| 600 | Ingestion repo packaging: Python package + ingest_run entry point; CI test and publish... | M1 | B | 2 | Fri 18 Dec | In Review | |
 | 632 | Staleness: cases store source document versions; a changed document marks them stale... | M1 | B | 2 | Fri 18 Dec | In Review |  |
 | 633 | Shadow mode: run full RAG in the background for fast-path hits, compare and log... | M1 | B | 2 | Fri 18 Dec | In Review |  |
 | 583 | End-to-end scenario tests across all three repos: chat to ticket, triage, engineer visit... | M5 | B | 2 | Sat 19 Dec | To Do | |
 | 671 | Nightly automation: eval run, stale-case revalidation, retention, audit digest, cost... | M5 | C | 3 | Sat 19 Dec | To Do | |
 | 678 | Dashboards for the new features: fast-path hits and shadow disagreement, duplicate rate... | M5 | C | 2 | Sat 19 Dec | To Do | |
-| 323 | Offers: accept / reject with reason, 30-min timeout, reassign, escalate after 3 | M3 | B | 3 | Sat 19 Dec | To Do | |
+| 323 | Offers: accept / reject with reason, 30-min timeout, reassign, escalate after 3 | M3 | B | 3 | Sat 19 Dec | In Review | |
 | 581 | Graph tests with Fake LLM: Triage, Finish / Settle paths, interrupts and retries | M3 | B | 2 | Sat 19 Dec | To Do | |
 | 666 | Auto-generate 100+ unsafe, jailbreak and high-voltage prompts from a taxonomy; red-team... | M3 | B | 2 | Sat 19 Dec | To Do | |
 | 352 | Load test (Locust) on the single server; record limits and the safe user count | M2 | C | 2 | Sat 19 Dec | To Do | |
@@ -274,9 +274,9 @@ Status values: `To Do`, `In Progress`, `In Review`, `Done`, `Blocked`. **Only th
 | 354 | Phase 2 deploy to the app server, demo, retro | M4 | C | 2 | Sat 19 Dec | To Do | |
 | 573 | Accessibility + performance pass on mobile (Lighthouse mobile score at least 90, 44 px... | M4 | C | 1 | Sat 19 Dec | To Do | |
 | 650 | Lead exception queue (money, safety, legal, proof flags only) + read-only learning... | M4 | B | 3 | Sat 19 Dec | To Do | |
-| 548 | Ingestion tests: parser and chunker unit tests, idempotency (run twice, no change), Fake... | M1 | B | 2 | Sat 19 Dec | To Do | |
+| 548 | Ingestion tests: parser and chunker unit tests, idempotency (run twice, no change), Fake... | M1 | B | 2 | Sat 19 Dec | In Review | |
 | 601 | Run the initial bulk ingestion on the deployed environment and smoke-test retrieval | M1 | B | 1 | Sat 19 Dec | To Do | |
-| 672 | Contract tests: kb.chunks table contract and chunk id checked in both the ingestion and... | M1 | C | 1 | Sat 19 Dec | To Do | |
+| 672 | Contract tests: kb.chunks table contract and chunk id checked in both the ingestion and... | M1 | C | 1 | Sat 19 Dec | In Review | |
 | 698 | Dynamic catalogue and taxonomy: fault codes, products and safety tags read from the... | M1 | B | 2 | Sat 19 Dec | In Progress |  |
 | 341 | In-app notifications and alerts only (no email, no SMS); manager "job done" alerts | M3 | B | 2 | Sun 20 Dec | To Do | |
 | 668 | Multilingual eval set (Hindi, Marathi, Hinglish) and checks | M3 | C | 1 | Sun 20 Dec | To Do | |

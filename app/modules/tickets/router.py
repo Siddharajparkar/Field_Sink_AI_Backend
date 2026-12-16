@@ -1,22 +1,69 @@
-"""Tickets module routes. Phase 0: answers come from the fixtures; real logic arrives from M3.
+"""Tickets module routes.
 
 Covers tickets, approvals, the engineer's jobs and offers, the Finish steps and the lead board.
+With DATABASE_URL the routes run the real lifecycle (service.py, state engine states.py). Without it
+(development, contract tests) they answer from the fixtures, as in Phase 0.
 """
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.core.contract import contract_roles, guard
-from app.core.deps import get_config_service
+from app.core.deps import get_config_service, get_engine
 from app.core.fixtures import NOW, cursor_param, limit_param, load, paginate
 from app.core.security import Claims
+from app.db.rls import RlsContext
+from app.modules.tickets import service as tk
+from app.modules.tickets import webhook as wh
 from app.providers import registry
 from app.providers.notifier.interface import NotificationMessage
 
 LIST_CUSTOMER_TICKETS = contract_roles("listCustomerTickets")
 REVIEW_ROLES = contract_roles("reviewJob")
 router = APIRouter(tags=["tickets", "approvals", "engineer", "finish", "lead"])
+ANY_ROLE = {op: contract_roles(op) for op in (
+    "listTickets", "getTicket", "getTicketTimeline", "listApprovals", "decideApproval", "listEngineerJobs",
+    "acceptOffer", "rejectOffer", "startJob", "postJobNotes", "draftJobLog", "confirmJobLog", "requestReview",
+    "reportFixFailed", "getLeadBoard")}
+
+
+def _ctx(claims: Claims) -> RlsContext:
+    return RlsContext.from_claims(claims)
+
+
+def _config(key: str):
+    try:
+        return get_config_service().require(key)
+    except Exception as exc:  # a value the admin has not set yet (registry default is null)
+        raise HTTPException(503, f"Configuration value not set: {key}") from exc
+
+
+def _db(call):
+    """Run a service call and turn its errors into HTTP errors."""
+    try:
+        return call()
+    except tk.NotFound as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except tk.Conflict as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(403, str(exc)) from exc
+
+
+def _notify(user_id: str, kind: str, text: str) -> None:
+    from app.modules.notifications.service import get_service
+    get_service().create(user_id, kind, text)  # app.notifications with a database, memory without
+
+
+def _page(result: tuple[list, bool], limit: int, cursor: str | None) -> dict:
+    items, more = result
+    start = int(cursor) if cursor and cursor.isdigit() else 0
+    return {"items": items, "next_cursor": str(start + limit) if more else None}
+
+
+def _offset(cursor: str | None) -> int:
+    return int(cursor) if cursor and cursor.isdigit() else 0
 
 
 def _find(items: list[dict], key: str, value: str, what: str) -> dict:
@@ -31,24 +78,38 @@ def _find(items: list[dict], key: str, value: str, what: str) -> dict:
 def list_customer_tickets(claims: Claims = Depends(LIST_CUSTOMER_TICKETS), limit: int = Depends(limit_param),
                           cursor: str | None = Depends(cursor_param)):
     # Only the caller's own account. The database enforces the same rule with row-level security (app/db/rls.py).
+    engine = get_engine()
+    if engine is not None:
+        return _page(tk.list_tickets(engine, _ctx(claims), None, None, limit, _offset(cursor)), limit, cursor)
     return paginate([t for t in load("tickets") if t["customer_id"] == claims.customer_id], limit, cursor)
 
 
-@router.get("/tickets", operation_id="listTickets", dependencies=guard("listTickets"))
+@router.get("/tickets", operation_id="listTickets")
 def list_tickets(status: str | None = None, priority: str | None = None, sla_risk: bool | None = None,
-                 limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param)):
+                 limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param),
+                 claims: Claims = Depends(ANY_ROLE["listTickets"])):
+    engine = get_engine()
+    if engine is not None:
+        return _page(tk.list_tickets(engine, _ctx(claims), status, priority, limit, _offset(cursor)), limit, cursor)
     items = [t for t in load("tickets") if (status is None or t["status"] == status)
              and (priority is None or t["priority"] == priority)]
     return paginate(items, limit, cursor)
 
 
-@router.get("/tickets/{id}", operation_id="getTicket", dependencies=guard("getTicket"))
-def get_ticket(id: str):
+@router.get("/tickets/{id}", operation_id="getTicket")
+def get_ticket(id: str, claims: Claims = Depends(ANY_ROLE["getTicket"])):
+    engine = get_engine()
+    if engine is not None:
+        return _db(lambda: tk.get_ticket(engine, _ctx(claims), id))
     return _find(load("tickets"), "ticket_id", id, "Ticket")
 
 
-@router.get("/tickets/{id}/timeline", operation_id="getTicketTimeline", dependencies=guard("getTicketTimeline"))
-def get_ticket_timeline(id: str, limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param)):
+@router.get("/tickets/{id}/timeline", operation_id="getTicketTimeline")
+def get_ticket_timeline(id: str, limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param),
+                        claims: Claims = Depends(ANY_ROLE["getTicketTimeline"])):
+    engine = get_engine()
+    if engine is not None:
+        return _db(lambda: _page(tk.timeline(engine, _ctx(claims), id, limit, _offset(cursor)), limit, cursor))
     ticket = _find(load("tickets"), "ticket_id", id, "Ticket")
     events = [{"event_id": f"ev-{id}-1", "ticket_id": id, "type": "ticket.created", "payload": {}, "at": ticket["created_at"]},
               {"event_id": f"ev-{id}-2", "ticket_id": id, "type": f"status.{ticket['status']}", "payload": {}, "at": NOW}]
@@ -71,6 +132,9 @@ def _approval(status: str = "pending") -> dict:
 @router.get("/approvals", operation_id="listApprovals", dependencies=guard("listApprovals"))
 def list_approvals(status: str | None = None, limit: int = Depends(limit_param),
                    cursor: str | None = Depends(cursor_param)):
+    engine = get_engine()
+    if engine is not None:
+        return _page(tk.list_approvals(engine, status, limit, _offset(cursor)), limit, cursor)
     items = [_approval()]
     return paginate([a for a in items if status is None or a["status"] == status], limit, cursor)
 
@@ -80,16 +144,23 @@ class Decision(BaseModel):
     note: str | None = None
 
 
-@router.post("/approvals/{id}/decide", operation_id="decideApproval", dependencies=guard("decideApproval"))
-def decide_approval(id: str, body: Decision):
+@router.post("/approvals/{id}/decide", operation_id="decideApproval")
+def decide_approval(id: str, body: Decision, claims: Claims = Depends(ANY_ROLE["decideApproval"])):
     if body.decision not in ("approve", "reject"):
         raise HTTPException(422, "decision must be approve or reject")
+    engine = get_engine()
+    if engine is not None:
+        return _db(lambda: tk.decide_approval(engine, id, body.decision, body.note, claims.sub))
     return {**_approval("approved" if body.decision == "approve" else "rejected"), "approval_id": id}
 
 
 # ---------------- engineer ----------------
-@router.get("/engineer/jobs", operation_id="listEngineerJobs", dependencies=guard("listEngineerJobs"))
-def list_engineer_jobs(limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param)):
+@router.get("/engineer/jobs", operation_id="listEngineerJobs")
+def list_engineer_jobs(limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param),
+                       claims: Claims = Depends(ANY_ROLE["listEngineerJobs"])):
+    engine = get_engine()
+    if engine is not None:
+        return _page(tk.list_engineer_jobs(engine, claims.engineer_id or "", limit, _offset(cursor)), limit, cursor)
     return paginate(load("work_orders"), limit, cursor)
 
 
@@ -106,24 +177,40 @@ def _offer(offer_id: str, status: str) -> dict:
     return {"offer_id": offer_id, "wo_id": "wo-1", "engineer_id": "e-1", "status": status, "expires_at": None}
 
 
-@router.post("/engineer/offers/{id}/accept", operation_id="acceptOffer", dependencies=guard("acceptOffer"))
-def accept_offer(id: str):
+@router.post("/engineer/offers/{id}/accept", operation_id="acceptOffer")
+def accept_offer(id: str, claims: Claims = Depends(ANY_ROLE["acceptOffer"])):
+    engine = get_engine()
+    if engine is not None:
+        return _db(lambda: tk.accept_offer(engine, id, claims.engineer_id or "", notify=_notify))
     return _offer(id, "accepted")
 
 
-@router.post("/engineer/offers/{id}/reject", operation_id="rejectOffer", dependencies=guard("rejectOffer"))
-def reject_offer(id: str, body: dict | None = None):
+@router.post("/engineer/offers/{id}/reject", operation_id="rejectOffer")
+def reject_offer(id: str, body: dict | None = None, claims: Claims = Depends(ANY_ROLE["rejectOffer"])):
+    engine = get_engine()
+    if engine is not None:
+        return _db(lambda: tk.reject_offer(engine, id, claims.engineer_id or "", (body or {}).get("reason"),
+                                           _config("offer.expiry_minutes"), notify=_notify))
     return _offer(id, "rejected")
 
 
-@router.post("/engineer/jobs/{id}/start", operation_id="startJob", dependencies=guard("startJob"))
-def start_job(id: str):
+@router.post("/engineer/jobs/{id}/start", operation_id="startJob")
+def start_job(id: str, claims: Claims = Depends(ANY_ROLE["startJob"])):
+    engine = get_engine()
+    if engine is not None:
+        return _db(lambda: tk.start_job(engine, id, claims.engineer_id or ""))
     return {**_find(load("work_orders"), "wo_id", id, "Work order"), "status": "in_progress"}
 
 
 # ---------------- finish ----------------
-@router.post("/jobs/{id}/notes", operation_id="postJobNotes", status_code=201, dependencies=guard("postJobNotes"))
-def post_job_notes(id: str, body: dict):
+@router.post("/jobs/{id}/notes", operation_id="postJobNotes", status_code=201)
+def post_job_notes(id: str, body: dict, claims: Claims = Depends(ANY_ROLE["postJobNotes"])):
+    engine = get_engine()
+    if engine is not None:
+        if not str(body.get("text", "")).strip():
+            raise HTTPException(422, "text is required")
+        return {**_db(lambda: tk.save_notes(engine, id, claims.engineer_id or "", body["text"])),
+                "upload_ids": body.get("upload_ids", [])}
     return {"text": body.get("text", ""), "upload_ids": body.get("upload_ids", [])}
 
 
@@ -132,13 +219,19 @@ def _draft() -> dict:
             "parts_used": [], "hours": 1.5}
 
 
-@router.post("/jobs/{id}/draft-log", operation_id="draftJobLog", dependencies=guard("draftJobLog"))
-def draft_job_log(id: str):
+@router.post("/jobs/{id}/draft-log", operation_id="draftJobLog")
+def draft_job_log(id: str, claims: Claims = Depends(ANY_ROLE["draftJobLog"])):
+    engine = get_engine()
+    if engine is not None:
+        return _db(lambda: tk.draft_log(engine, id, claims.engineer_id or ""))
     return _draft()
 
 
-@router.post("/jobs/{id}/confirm-log", operation_id="confirmJobLog", dependencies=guard("confirmJobLog"))
-def confirm_job_log(id: str, body: dict):
+@router.post("/jobs/{id}/confirm-log", operation_id="confirmJobLog")
+def confirm_job_log(id: str, body: dict, claims: Claims = Depends(ANY_ROLE["confirmJobLog"])):
+    engine = get_engine()
+    if engine is not None:
+        return _db(lambda: tk.confirm_log(engine, id, claims.engineer_id or "", body))
     return {**_draft(), **body}
 
 
@@ -153,16 +246,21 @@ def _customer_user_id(customer_id: str) -> str:
     return user["user_id"] if user else f"customer:{customer_id}"
 
 
-@router.post("/jobs/{id}/request-review", operation_id="requestReview", status_code=202,
-             dependencies=guard("requestReview"))
-def request_review(id: str):
+@router.post("/jobs/{id}/request-review", operation_id="requestReview", status_code=202)
+def request_review(id: str, claims: Claims = Depends(ANY_ROLE["requestReview"])):
     """The engineer finished: tell the customer in the app and start the review deadline (decision D-023).
 
     No code and no text or email: the in-app notification is the whole delivery. Phase 0 stub: the deadline
     job (review_deadline in contracts/jobs.yaml, task 332) is not queued yet.
     """
-    _, customer_id = _customer_of(id)
     hours = get_config_service().require("review.deadline_hours")
+    engine = get_engine()
+    if engine is not None:
+        from app.jobs.runner import enqueue
+        result = _db(lambda: tk.request_review(engine, id, claims.engineer_id or "", hours, _notify))
+        enqueue(engine, "review_deadline", {"wo_id": id}, datetime.fromisoformat(result["deadline_at"]))
+        return result
+    _, customer_id = _customer_of(id)
     registry.get_adapter("notifier").send(NotificationMessage(
         _customer_user_id(customer_id), "review.requested",
         "Your job is done. Please rate it and tell us if the problem is fixed."))
@@ -179,21 +277,30 @@ class Review(BaseModel):
 @router.post("/jobs/{id}/review", operation_id="reviewJob")
 def review_job(id: str, body: Review, claims: Claims = Depends(REVIEW_ROLES)):
     """Stars, a written review and 'Is the problem fixed?'. Yes closes the work order, no reopens it (in_progress)."""
+    engine = get_engine()
+    if engine is not None:
+        return _db(lambda: tk.review(engine, id, claims.customer_id or "", body.stars, body.text, body.fixed, notify=_notify))
     wo, customer_id = _customer_of(id)
     if claims.customer_id != customer_id:
         raise HTTPException(403, "This work order belongs to another customer")
     return {**wo, "status": "closed" if body.fixed else "in_progress"}
 
 
-@router.post("/jobs/{id}/fix-failed", operation_id="reportFixFailed", status_code=201,
-             dependencies=guard("reportFixFailed"))
-def report_fix_failed(id: str, body: dict):
+@router.post("/jobs/{id}/fix-failed", operation_id="reportFixFailed", status_code=201)
+def report_fix_failed(id: str, body: dict, claims: Claims = Depends(ANY_ROLE["reportFixFailed"])):
+    engine = get_engine()
+    if engine is not None:
+        return _db(lambda: tk.report_fix_failed(engine, id, claims.engineer_id or "", str(body.get("reason", "")),
+                                                body.get("actual_fix")))
     return {"reason": body.get("reason", ""), **({"actual_fix": body["actual_fix"]} if body.get("actual_fix") else {})}
 
 
 # ---------------- lead ----------------
-@router.get("/lead/board", operation_id="getLeadBoard", dependencies=guard("getLeadBoard"))
-def get_lead_board():
+@router.get("/lead/board", operation_id="getLeadBoard")
+def get_lead_board(claims: Claims = Depends(ANY_ROLE["getLeadBoard"])):
+    engine = get_engine()
+    if engine is not None:
+        return tk.board(engine, _ctx(claims))
     tickets = load("tickets")
     statuses = sorted({t["status"] for t in tickets})
     return {"columns": [{"status": s, "tickets": [t for t in tickets if t["status"] == s]} for s in statuses]}
@@ -203,3 +310,21 @@ def get_lead_board():
 def list_lead_exceptions(limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param)):
     return paginate([{"exception_id": "ex-1", "ticket_id": "t-1", "reason": "No engineer accepted the offer", "at": NOW}],
                     limit, cursor)
+
+
+# ---------------- webhook from the service system (task 124, contract C9) ----------------
+@router.post("/webhooks/ticket-created", operation_id="receiveTicketCreated", status_code=202)
+async def receive_ticket_created(request: Request):
+    """Signed by the service system. No login: the HMAC signature is the check. A bad request is always the same 401."""
+    secret = request.app.state.settings.ticket_webhook_secret
+    engine = get_engine()
+    if not secret or engine is None:
+        raise HTTPException(503, "The webhook is not configured")
+    from app.jobs.runner import enqueue
+    body = await request.body()
+    try:
+        job_id = wh.accept(secret, body, request.headers.get(wh.SIGNATURE_HEADER), request.headers.get(wh.TIMESTAMP_HEADER),
+                           lambda job_type, payload: enqueue(engine, job_type, payload))
+    except wh.WebhookRejected as exc:
+        raise HTTPException(401, "Webhook rejected") from exc
+    return {"job_id": job_id}
