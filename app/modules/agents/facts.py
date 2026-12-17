@@ -17,7 +17,7 @@ def job_facts(engine: Engine, wo_id: str | None, engineer_id: str, question: str
 
         if not wo_id:
             return {}
-        job = rows("SELECT w.wo_id, w.ticket_id, w.est_hours, w.engineer_id, t.summary, t.description, t.priority, "
+        job = rows("SELECT w.wo_id, w.ticket_id, w.status, w.est_hours, w.engineer_id, t.summary, t.description, t.priority, "
                    "t.fault_id, t.customer_id, a.asset_id, a.serial_no, a.model_id, m.name AS model_name "
                    "FROM svc.work_orders w JOIN svc.tickets t USING (ticket_id) "
                    "LEFT JOIN svc.assets a USING (asset_id) LEFT JOIN svc.product_models m USING (model_id) "
@@ -45,7 +45,12 @@ def job_facts(engine: Engine, wo_id: str | None, engineer_id: str, question: str
                          "ORDER BY p.part_no", f=fault["fault_id"])
             history = rows("SELECT fix, hours, closed_at FROM svc.work_orders_history WHERE fault_id = :f "
                            "AND fix IS NOT NULL ORDER BY closed_at DESC NULLS LAST LIMIT 3", f=fault["fault_id"])
-    return {"job": job, "fault": fault, "causes": causes, "parts": parts, "history": history}
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        mine = [dict(r._mapping) for r in conn.execute(text(
+            "SELECT w.wo_id, w.status, t.summary, t.priority FROM svc.work_orders w JOIN svc.tickets t "
+            "USING (ticket_id) WHERE w.engineer_id = :e AND w.status NOT IN ('closed', 'cancelled') "
+            "ORDER BY w.scheduled_at NULLS LAST, w.wo_id LIMIT 10"), {"e": engineer_id})]
+    return {"my_jobs": mine, "job": job, "fault": fault, "causes": causes, "parts": parts, "history": history}
 
 
 def citations(facts: dict) -> list[dict]:

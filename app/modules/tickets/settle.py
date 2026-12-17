@@ -92,6 +92,17 @@ def settle(engine: Engine, wo_id: str) -> str:
 
     execute_write("update_work_order_status", {"wo_id": wo_id, "status": "closed"}, actor=RlsContext.system(),
                   idempotency_key=f"settle:{wo_id}", operation=apply)
+    try:  # self-healing is extra too: count the result only when the customer said it is fixed
+        from app.modules.feedback import outcomes
+
+        with rls_transaction(engine, RlsContext.system()) as conn:
+            confirmed = conn.execute(text(
+                "SELECT 1 FROM svc.ticket_events WHERE ticket_id = :t AND type = 'status.closed' "
+                "AND payload->>'fixed' = 'true'"), {"t": job["ticket_id"]}).first()
+        if confirmed:
+            outcomes.record(engine, job["ticket_id"], True)
+    except Exception:
+        log.exception("could not record the outcome of %s", wo_id)
     try:  # learning is extra: settlement stands even when it cannot be queued
         from app.modules.learning.service import on_work_order_closed
         on_work_order_closed(engine, wo_id)

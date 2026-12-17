@@ -83,7 +83,8 @@ def build(llm, checkpointer=None):
         return {"path": path, "draft": {
             "summary": summary, "hours": float(hours.group(1)) if hours else None,
             "parts_used": named_parts(notes, state.get("catalogue") or []),
-            "root_cause_id": matching[0]["root_cause_id"] if len(matching) == 1 else None}}
+            "root_cause_id": matching[0]["root_cause_id"] if len(matching) == 1 else None,
+            "root_cause": matching[0]["description"] if len(matching) == 1 else ""}}
 
     def settle(state: FinishState) -> dict:
         path = [*state.get("path", []), "settle"]

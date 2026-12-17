@@ -15,6 +15,8 @@ import pytest
 from psycopg import sql
 from sqlalchemy.engine import make_url
 
+os.environ.setdefault("ALLOW_FIXTURES", "true")  # run-time code never answers from fixtures
+
 
 @pytest.fixture(scope="session")
 def admin_url(tmp_path_factory):

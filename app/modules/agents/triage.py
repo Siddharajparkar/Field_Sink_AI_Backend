@@ -14,6 +14,7 @@ from app.core.deps import get_audit_writer
 from app.db.rls import RlsContext
 from app.modules.agents import registry
 from app.modules.agents.tracing import PostgresAgentTracer, run_graph
+from app.modules.feedback import outcomes
 from app.modules.tickets import service as tk
 from app.modules.tool_gateway.service import execute_write
 from app.providers import registry as providers
@@ -42,6 +43,8 @@ def run(engine: Engine, config: ConfigService, ticket_id: str, notify: tk.Notify
     action = state["action"]
     if ticket["status"] == "new":
         tk.triage(engine, ticket_id, action["fault_id"], action["priority"])
+    if action.get("fault_id"):
+        outcomes.recommend(engine, ticket_id, action["fault_id"], said, providers.get_adapter("embedder"))
 
     threshold = config.get("approval.cost_threshold")
     timers = config.get("approval.timer_minutes_by_priority")

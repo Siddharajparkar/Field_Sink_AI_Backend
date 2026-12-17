@@ -1,6 +1,7 @@
 """Start the whole backend with one command:   uv run python -m app
 
-With DATABASE_URL set it uses that database. Without it, on a development machine, it starts its own local one
+With ADMIN_DATABASE_URL set (in .env) it prepares your own PostgreSQL: database, logins, tables, data. With only
+DATABASE_URL set it uses that database as it is. With neither, on a development machine, it starts its own local one
 (scripts/localdb.py) and stops it again when the server stops. The connection pool and the job worker live in the
 server (app/main.py). Ctrl+C stops everything.
 
@@ -16,14 +17,19 @@ import uvicorn
 
 def main(argv: list[str]) -> int:
     from app.core.settings import get_settings
+    from scripts import localdb
 
+    localdb.load_env_file()
     settings = get_settings()
     server = None
-    if not settings.database_url:
+    if os.environ.get("ADMIN_DATABASE_URL"):
+        env, info = localdb.start_external(reseed="--reseed" in argv)
+        os.environ.update(env)
+        get_settings.cache_clear()
+        print(f"\nDATABASE IS READY (your PostgreSQL)\n{info}\n", flush=True)
+    elif not settings.database_url:
         if settings.app_profile == "production":
             raise SystemExit("Production needs DATABASE_URL.")
-        from scripts import localdb
-
         server, env, info = localdb.start(reseed="--reseed" in argv)
         os.environ.update(env)
         get_settings.cache_clear()  # read the settings again, now with the database

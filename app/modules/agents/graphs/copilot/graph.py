@@ -32,6 +32,10 @@ def factual_answer(question: str, facts: dict) -> str:
     job, fault = facts.get("job"), facts.get("fault")
     if not job:
         return ""
+    if _wants(question, "my job", "other job", "my work", "my schedule"):
+        listed = [f"- {j['wo_id']}: {j['summary']} ({j['status']}, {j.get('priority') or 'medium'})"
+                  for j in facts.get("my_jobs") or []]
+        return "\n".join(["Your open jobs:", *listed]) if listed else "You have no open jobs."
     lines = [f"{job.get('model_name') or 'Equipment'} (serial {job.get('serial_no')}): {job['summary']}"]
     if job.get("description") and _wants(question, "customer", "said", "report", "problem", "detail"):
         lines.append("The customer told us:\n" + job["description"])
