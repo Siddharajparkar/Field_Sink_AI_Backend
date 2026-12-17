@@ -219,6 +219,16 @@ paths:
       parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/TicketEventPage"}}}}
+  /tickets/{id}/dispatch:
+    post:
+      tags: [tickets]
+      operationId: dispatchTicket
+      summary: The lead sends an escalated ticket to an engineer
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Ticket"}}}}
+        "409": {$ref: "#/components/responses/Problem"}
   /tickets/{id}/feedback:
     post:
       tags: [tickets]

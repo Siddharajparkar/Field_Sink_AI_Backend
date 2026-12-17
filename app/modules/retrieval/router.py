@@ -6,7 +6,7 @@ from app.core.contract import contract_roles, guard
 from app.core.deps import get_engine
 from app.core.fixtures import NOW, cursor_param, limit_param, load, paginate
 from app.core.security import Claims
-from app.db.rls import RlsContext
+from app.db.rls import RlsContext, rls_transaction
 from app.modules.retrieval import service
 
 GET_SECTION = contract_roles("getKbSection")
@@ -18,7 +18,7 @@ router = APIRouter(tags=["kb"])
 def list_kb_documents(doc_type: str | None = None, limit: int = Depends(limit_param),
                       cursor: str | None = Depends(cursor_param)):
     if engine := get_engine():
-        with engine.connect() as conn:
+        with rls_transaction(engine, RlsContext.system()) as conn:  # the route is for the lead only
             rows = conn.execute(text(
                 "SELECT doc_id, doc_type, coalesce(title, doc_id) AS title, coalesce(product_id, '') AS product_id, "
                 "coalesce(version, '') AS version, status FROM kb.documents "

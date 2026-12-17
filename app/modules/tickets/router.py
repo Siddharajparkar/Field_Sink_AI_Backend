@@ -22,6 +22,7 @@ from app.providers import registry
 from app.providers.notifier.interface import NotificationMessage
 
 LIST_CUSTOMER_TICKETS = contract_roles("listCustomerTickets")
+DISPATCH = contract_roles("dispatchTicket")
 REVIEW_ROLES = contract_roles("reviewJob")
 router = APIRouter(tags=["tickets", "approvals", "engineer", "finish", "lead"])
 ANY_ROLE = {op: contract_roles(op) for op in (
@@ -169,6 +170,16 @@ def decide_approval(id: str, body: Decision, claims: Claims = Depends(ANY_ROLE["
             _db(lambda: tk.dispatch_approved(engine, result["ticket_id"], expiry, notify=_notify))
         return result
     return {**_approval("approved" if body.decision == "approve" else "rejected"), "approval_id": id}
+
+
+@router.post("/tickets/{id}/dispatch", operation_id="dispatchTicket")
+def dispatch_ticket(id: str, claims: Claims = Depends(DISPATCH)):
+    engine = get_engine()
+    if engine is None:
+        return {"ticket_id": id, "customer_id": "c-1", "asset_id": "a-1", "status": "offered", "priority": "medium",
+                "created_at": NOW}
+    expiry = _config("offer.expiry_minutes")
+    return _db(lambda: tk.lead_dispatch(engine, id, expiry, notify=_notify))
 
 
 # ---------------- engineer ----------------
