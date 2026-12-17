@@ -6,6 +6,7 @@ only apply new migrations, so what you did in the app is kept. With ADMIN_DATABA
 import json
 import os
 import secrets
+import shutil
 import socket
 import subprocess
 import sys
@@ -116,6 +117,10 @@ def prepare(url: str, keys: dict, reseed: bool, reset_passwords: bool) -> tuple[
             counts = conn.execute(text(
                 "SELECT (SELECT count(*) FROM svc.customers), (SELECT count(*) FROM svc.assets), "
                 "(SELECT count(*) FROM svc.tickets), (SELECT count(*) FROM app.users)")).one()
+        from app.core.fixtures import load as seed_file
+        from app.modules.auth.pg_store import load_permissions
+
+        load_permissions(admin, seed_file("roles"))
         added = load_fault_records(admin, as_role("ingest"), registry.get_adapter("embedder"))
         if added:
             print(f"Knowledge base: added {added} fault record(s) from the database.", flush=True)
@@ -193,6 +198,32 @@ def start_external(reseed: bool = False) -> tuple[dict, str]:
                 if "vector" in str(exc) else "The admin login needs the right to create roles.")
         raise SystemExit(f"Preparing the database failed. {hint}\n{str(exc).strip().splitlines()[0]}") from None
     return prepare(plain(admin_url), keys, reseed, reset_passwords=False)
+
+
+def load_corpus(ingest_url: str, ingestion: Path | None = None) -> bool:
+    """With CORPUS_DIR set, load those documents with the ingestion pipeline (the repository next to this one).
+    It skips documents that did not change. A problem is reported and the application still starts."""
+    corpus = os.environ.get("CORPUS_DIR")
+    if not corpus:
+        return False
+    ingestion = ingestion or next((p for p in sorted(ROOT.parent.iterdir())
+                                   if (p / "ingest" / "pipeline.py").is_file()), None)
+    uv = shutil.which("uv")
+    if ingestion is None or uv is None:
+        print("CORPUS_DIR is set, but the ingestion repository next to the backend, or uv, was not found. "
+              "Documents were not loaded.", flush=True)
+        return False
+    env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
+    env.update(DATABASE_URL_INGEST=ingest_url, CORPUS_DIR=corpus,
+               EMBEDDER=os.environ.get("ADAPTERS__EMBEDDER") or "fake",
+               # its own environment, outside the project folders: never the backend's
+               UV_PROJECT_ENVIRONMENT=str(Path.home() / ".fieldserve" / "ingestion-venv"))
+    print("Loading the documents in CORPUS_DIR (changed ones only)...", flush=True)
+    done = subprocess.run([uv, "run", "--frozen", "--no-dev", "fieldserve-ingest", "run"], cwd=ingestion, env=env,
+                          check=False)
+    if done.returncode:
+        print("Some documents were not loaded (see the lines above). The application starts anyway.", flush=True)
+    return done.returncode == 0
 
 
 def start(reseed: bool = False):

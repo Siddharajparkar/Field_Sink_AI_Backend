@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.deps import get_config_service, get_engine
 from app.core.errors import install_error_handlers
+from app.core.idempotency import IdempotencyMiddleware
 from app.core.logging import setup_logging
 from app.core.module_loader import API_PREFIX, mount_modules
 from app.core.security_headers import SecurityHeaders
@@ -64,6 +65,8 @@ def create_app(module_packages: tuple[str, ...] = ("app.modules",), settings: Se
                                      "detail": "No database. Start the application with: uv run python -m app"},
                                     status_code=503, media_type="application/problem+json")
             return await call_next(request)
+    if settings.database_url:
+        app.add_middleware(IdempotencyMiddleware, settings=settings, prefix=API_PREFIX, engine_of=get_engine)
     app.add_middleware(SecurityHeaders, production=production)
     origins = settings.cors_origins
     if origins is None:

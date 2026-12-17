@@ -1,6 +1,7 @@
 """Auth module logic. In Phase 0 users and roles come from the fixtures; the tables take over later.
 
-Roles are DATA (fixtures/roles.json now, app.roles later). A new role is a new row, not new code.
+Roles are DATA: rows of app.roles and app.role_permissions (without a database, the test fixtures). A new role is a
+new row, not new code.
 With DATABASE_URL users, certifications and refresh tokens live in PostgreSQL (pg_store.py); without it, in memory.
 """
 import threading
@@ -18,6 +19,8 @@ from app.modules.auth import pg_store
 
 
 def known_roles() -> dict[str, dict]:
+    if engine := get_engine():
+        return pg_store.roles(engine)
     return {r["role"]: r for r in load("roles")}
 
 

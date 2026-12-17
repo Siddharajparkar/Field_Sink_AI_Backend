@@ -1,6 +1,8 @@
 # triage graph
 
-Phase 0 shell: a straight line of nodes (classify, route), each asking the LLM port once. M3 replaces the nodes.
+`diagnose` -> `estimate` -> `check`. Pure: `app/modules/agents/triage.py` gives it the ticket, the fault table and the
+knowledge passages, then routes by cost and does the writes.
 
-Run it in a test: `registry.get_graph("triage", llm=FakeLLM())` in `app/modules/agents/registry.py`.
-Test: `uv run pytest -q tests/graphs`
+Diagnose: the code in the text, else the title sharing most words, else the fault whose knowledge record matches, else
+the model (given the passages). The model may only choose a known fault. Every number comes from the database.
+Test: `uv run pytest -q tests/graphs tests/integration/test_availability_repeat_knowledge.py`

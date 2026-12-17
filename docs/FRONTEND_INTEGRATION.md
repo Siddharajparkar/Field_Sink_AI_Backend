@@ -1,3 +1,5 @@
+> Written before 17 Dec 2026. Setup is now one command: see [../OFFICE_SETUP_GUIDE.md](../OFFICE_SETUP_GUIDE.md); current state: [STATUS.md](STATUS.md).
+
 # Frontend integration guide (for M4 Priyanshu)
 
 **Purpose:** build the complete API layer of the frontend and connect it to the backend, end to end.

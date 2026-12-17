@@ -218,7 +218,9 @@ def triage_context(engine: Engine, ticket_id: str) -> dict:
                                   "JOIN svc.parts p USING (part_id) WHERE fp.fault_id = :f ORDER BY p.part_no"), key)]
         rate = conn.execute(text("SELECT m.labour_rate_inr_per_hour FROM svc.assets a JOIN svc.product_models m "
                                  "USING (model_id) WHERE a.asset_id = :a"), {"a": ticket.asset_id}).scalar()
-        return {"ticket": _ticket(ticket), "has_work_order": bool(has_wo), "faults": faults,
+        model = conn.execute(text("SELECT model_id FROM svc.assets WHERE asset_id = :a"),
+                             {"a": ticket.asset_id}).scalar()
+        return {"ticket": _ticket(ticket), "has_work_order": bool(has_wo), "faults": faults, "model_id": model,
                 "labour_rate": None if rate is None else float(rate)}
 
 
@@ -369,6 +371,19 @@ def _km(lat1, lon1, lat2, lon2) -> float:
     return 12742 * asin(sqrt(a))
 
 
+def off_today(conn: Connection, today: datetime) -> set[str]:
+    """Engineers whose roster has today only as zero-length slots: off, on leave or in training.
+    An engineer with no roster entry for today counts as available."""
+    day = today.astimezone().date()
+    working: dict[str, bool] = {}
+    for r in conn.execute(text("SELECT engineer_id, starts_at, ends_at FROM svc.engineer_availability "
+                               "WHERE starts_at >= :a AND starts_at < :b"),
+                          {"a": today - timedelta(days=2), "b": today + timedelta(days=2)}):
+        if r.starts_at.astimezone().date() == day:
+            working[r.engineer_id] = working.get(r.engineer_id, False) or r.ends_at > r.starts_at
+    return {engineer for engineer, works in working.items() if not works}
+
+
 def candidates_for(conn: Connection, ticket_id: str, today: datetime | None = None) -> list[Candidate]:
     today = today or _now()
     site = conn.execute(text(
@@ -383,8 +398,11 @@ def candidates_for(conn: Connection, ticket_id: str, today: datetime | None = No
         "FROM svc.engineers e LEFT JOIN svc.depots d ON d.depot_id = e.depot_id "
         "LEFT JOIN svc.engineer_skills k ON k.engineer_id = e.engineer_id AND k.model_id = :m"),
         {"m": site.model_id}).all()
+    away = off_today(conn, today)
     out = []
     for r in rows:
+        if r.engineer_id in away:
+            continue
         certified = r.cert_expires_on is not None and r.cert_expires_on >= today.date()
         near = _km(site.lat, site.lon, r.lat, r.lon) if None not in (site.lat, site.lon, r.lat, r.lon) else 1e6
         out.append(Candidate(r.engineer_id, certified, near, int(r.open_jobs)))

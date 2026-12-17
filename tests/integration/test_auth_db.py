@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 from app.core import deps
+from app.core.fixtures import load
 from app.core.passwords import hash_password
 from app.core.settings import Settings, get_settings
 from app.db.session import make_engine
@@ -38,6 +39,7 @@ def api(scratch_db, monkeypatch):
             c.execute(text(sql))
         c.execute(text("UPDATE app.users SET password_hash = :h WHERE role <> 'customer'"),
                   {"h": hash_password(STAFF["password"])})
+    pg_store.load_permissions(admin, load("roles"))  # as startup does
     monkeypatch.setenv("DATABASE_URL", database_url_for_role(scratch_db, "app"))
     get_settings.cache_clear()
     deps.reset_deps()

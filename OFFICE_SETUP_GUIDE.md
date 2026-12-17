@@ -111,6 +111,9 @@ $env:VITE_DEV_PROXY_TARGET = "http://localhost:8000"
 npm run dev -- --host
 ```
 
+**Warning:** while `APP_PROFILE` is not `production`, anyone who can open that address can call `dev-login` and get
+a lead session without a password. Use it only on your own private network and stop it afterwards.
+
 Open the "Network" address it prints on the phone, and allow Node.js in the Windows firewall prompt. This is plain
 HTTP: use it only on a trusted network. Delete the file to go back.
 
@@ -129,6 +132,12 @@ Keep the application running. In pgAdmin: right-click **Servers** → **Register
 Tables are under **Schemas** → `svc` (customers, equipment, tickets, work orders, engineers), `app` (logins, chats,
 agent runs, learning) and `kb` (documents, passages). Sign in as the admin user: the `app` login sees only the rows
 that row-level security allows it.
+
+### Loading your own documents
+
+Keep the ingestion folder next to the backend folder and add `CORPUS_DIR=<folder with the PDFs and
+knowledge_base_metadata.json>` to the backend's `.env`. At each start new and changed documents are loaded. A
+`product_id` in the list must equal a product model id, or Triage will not use that document for the machine.
 
 ## 5. Sign in
 
@@ -270,5 +279,6 @@ With your own `DATABASE_URL` the backend starts no database: run `scripts/db_ini
 - The model does not look at photos. Replies are in English only.
 - The data-retention job only writes a log line.
 - The nightly regression test for new knowledge cases is not built.
+- The full list of what remains is in `docs/STATUS.md`.
 - After switching to Azure embeddings the knowledge base must be embedded again.
 - One port for both (backend serving the built frontend) and Azure deployment are later steps.

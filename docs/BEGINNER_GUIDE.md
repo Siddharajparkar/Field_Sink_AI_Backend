@@ -1,3 +1,5 @@
+> Written before 17 Dec 2026. Setup is now one command: see [../OFFICE_SETUP_GUIDE.md](../OFFICE_SETUP_GUIDE.md); current state: [STATUS.md](STATUS.md).
+
 # BEGINNER_GUIDE: start here
 
 You are replacing the code on the office laptop with this code base. Follow the parts in order. Each part says what you should see. If you do not see it, stop and read "When it goes wrong" at the end.

@@ -34,6 +34,8 @@ def main(argv: list[str]) -> int:
         os.environ.update(env)
         get_settings.cache_clear()  # read the settings again, now with the database
         print(f"\nDATABASE IS READY\n{info}\n", flush=True)
+    if os.environ.get("DATABASE_URL_INGEST"):
+        localdb.load_corpus(os.environ["DATABASE_URL_INGEST"])
     port = int(os.environ.get("PORT", "8000"))
     print(f"API: http://localhost:{port}/docs      stop with Ctrl+C\n", flush=True)
     if hasattr(signal, "SIGBREAK"):  # so that Ctrl+Break also reaches the clean-up below

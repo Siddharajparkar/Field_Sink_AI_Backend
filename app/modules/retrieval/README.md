@@ -15,7 +15,7 @@ Query rewrite, hybrid search, re-check in Postgres, citations. KB admin routes.
   and `retrieval.min_score` (0).
 - **Done (task 550):** `rewrite_query(llm, question, history)` makes a short search query with the LLM port (prompt in `prompts/retrieval/query_rewrite.v1.txt`); `run_search(..., llm=..., history=...)` uses it. Any failure keeps the original question. The caller (the Copilot) decides whether to rewrite.
 - **Done (task 163):** `GET /kb/sections/{chunk_id}` reads one chunk with the same access rule; forbidden, inactive and missing all answer 404. Without a database it reads the fixtures with the same rule.
-- **Not yet:** similar work orders (164, needs the seed data). `/kb/documents` and `/kb/retrieval-logs` still answer from the fixtures.
+- **Done:** similar work orders and active cases (`similar_cases`); `/kb/documents` and `/kb/retrieval-logs` read the database.
 - **Open:** the target "top 4 holds the gold section for 90 % of the 40 dev questions" needs the eval set (task 157, M3).
 
 ## How to run
