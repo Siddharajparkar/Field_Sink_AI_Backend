@@ -1,3 +1,5 @@
+> Written before 17 Dec 2026. Setup is now one command: see [../OFFICE_SETUP_GUIDE.md](../OFFICE_SETUP_GUIDE.md); current state: [STATUS.md](STATUS.md).
+
 # FieldServe AI: set up the backend and ingestion on a new Windows laptop
 
 Checked on 15 Dec 2026 against backend `main` (4d69f95) and ingestion `main` (e5c7753). All commands are PowerShell.

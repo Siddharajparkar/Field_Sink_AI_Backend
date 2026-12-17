@@ -1,5 +1,3 @@
-# sms MCP server (stub)
+# sms-mcp
 
-Reads the fixtures. Tool names and inputs match `contracts/mcp/sms-mcp.json`. M2 replaces it with the real server.
-It is mounted at `/mcp/sms/mcp` in dev and test only.
-Test: `uv run pytest -q tests/unit/test_mcp_stubs.py`
+Service-system tools (assets, contracts, stock, tickets, work orders). With a database they read the tables and write through the Tool Gateway; without one (tests) the fixtures.

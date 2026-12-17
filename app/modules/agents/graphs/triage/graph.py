@@ -27,6 +27,7 @@ class TriageState(BaseState, total=False):
     faults: list[dict]  # {"fault_id", "code", "title", "severity", "hours": [..], "parts": [{"qty","unit_cost",..}]}
     labour_rate: float | None
     max_retries: int
+    passages: list[dict]  # knowledge search hits: {"chunk_id", "text"}
     fault: dict | None
     estimate: dict | None
     review_reason: str | None
@@ -47,6 +48,23 @@ def match_fault(summary: str, faults: list[dict]) -> dict | None:
     if not scores or scores[0][0] == 0 or (len(scores) > 1 and scores[1][0] == scores[0][0]):
         return None
     return faults[scores[0][1]]
+
+
+def match_knowledge(summary: str, faults: list[dict], passages: list[dict]) -> dict | None:
+    """The fault whose own knowledge record (chunk fault-<id>:<cause>) shares the most words with what was said.
+    At least two words, and no tie, so a weak resemblance is left for the model or the lead."""
+    said = _words(summary)
+    best: dict[str, int] = {}
+    for passage in passages:
+        for fault in faults:
+            if passage["chunk_id"].startswith(f"fault-{fault['fault_id']}:"):
+                body = passage["text"].split("\n", 1)[-1]  # the first line is the record's title
+                body = body.replace("Cause:", " ").replace("Fix:", " ")
+                best[fault["fault_id"]] = max(best.get(fault["fault_id"], 0), len(said & _words(body)))
+    ranked = sorted(best.items(), key=lambda item: -item[1])
+    if not ranked or ranked[0][1] < 2 or (len(ranked) > 1 and ranked[1][1] == ranked[0][1]):
+        return None
+    return next(f for f in faults if f["fault_id"] == ranked[0][0])
 
 
 def work_out(fault: dict, labour_rate: float | None) -> tuple[dict | None, str | None]:
@@ -87,7 +105,9 @@ def build(llm, checkpointer=None):
 
     def diagnose(state: TriageState) -> TriageState:
         faults, summary = state.get("faults", []), state.get("summary") or state.get("input", "")
-        fault = match_fault(summary, faults)
+        passages = state.get("passages", [])
+        fault = match_fault(summary, faults) or match_knowledge(summary, faults, passages)
+        found = "".join(f"\n- {p['text'][:400]}" for p in passages[:5])
         known = {f["fault_id"]: f for f in faults}
         for _ in range(1 + state.get("max_retries", 2)):
             if fault or not faults:
@@ -95,7 +115,8 @@ def build(llm, checkpointer=None):
             listing = "\n".join(f"{f['fault_id']}: {f['code']} {f.get('title') or ''}" for f in faults)
             reply = llm.complete([
                 {"role": "system", "content": PROMPT.read_text(encoding="utf-8")},
-                {"role": "user", "content": f"FAULTS:\n{listing}\nCUSTOMER SAYS:\n{summary}"},
+                {"role": "user", "content": f"FAULTS:\n{listing}\nCUSTOMER SAYS:\n{summary}"
+                 + (f"\nKNOWLEDGE BASE PASSAGES:{found}" if found else "")},
             ]).text
             try:
                 chosen = json.loads(reply[reply.find("{"):reply.rfind("}") + 1])["fault_id"]

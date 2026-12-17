@@ -1,6 +1,5 @@
 # finish_settle graph
 
-Phase 0 shell: a straight line of nodes (draft_log, settle), each asking the LLM port once. M3 replaces the nodes.
-
-Run it in a test: `registry.get_graph("finish_settle", llm=FakeLLM())` in `app/modules/agents/registry.py`.
+`draft_log`: engineer notes become a visit log. `settle`: a confirmed log becomes the list of changes (parts used,
+history record). The graph only decides; `app/modules/tickets/settle.py` applies it through the Tool Gateway.
 Test: `uv run pytest -q tests/graphs`

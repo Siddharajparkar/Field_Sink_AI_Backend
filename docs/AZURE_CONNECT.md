@@ -1,6 +1,10 @@
 # AZURE_CONNECT: connect the real services, one by one, and test each
 
 For a beginner. Do the steps **in order**. After each service, run its test. If a test fails, stop and fix it before the next service.
+**State on 17 Dec 2026:** the Azure adapters for the chat model, embeddings, content safety, blob storage and vector
+search are written and have **never run against Azure**. The notifier and service-system Azure adapters are not written
+(not needed for the demo: notices are in-app and the service system is our own tables).
+
 Rules that never change:
 - **Never** paste a key, password or connection string into a file in the repo, a chat, a ticket or a commit. Put it in your own `.env` file (it is ignored by git) or in the environment of the machine.
 - Names of the settings are in `.env.example`. Copy it to `.env` and fill the values yourself.
@@ -28,8 +32,10 @@ What you need: Azure Database for PostgreSQL **Flexible Server**, version 16.
    uv run alembic upgrade head
    ```
 7. Create the LangGraph tables: `uv run python scripts/setup_checkpointer.py`
-8. Now change `DATABASE_URL` to the **app** login and `DATABASE_URL_INGEST` to the **ingest** login. The app never runs as the admin or the migrator.
-9. **Test:** start the API (`uv run uvicorn app.main:app`), open `/health` (expect `{"status":"ok"}`), then run `uv run pytest -q tests/integration` pointed at a *scratch* database (`TEST_DATABASE_URL`), never at the real one.
+8. Shortcut for steps 5 to 8: with `ADMIN_DATABASE_URL`, the five passwords, `JWT_SECRET` and `SEED_DEMO_PASSWORD` in
+   `.env`, `uv run python -m app` does them, loads the data and connects as the **app** login. Do not do this against a
+   database that holds real data: it loads the sample data set when the customer table is empty.
+9. **Test:** open `/health` (expect `"database": "connected"`), then run `uv run pytest -q tests/integration` pointed at a *scratch* database (`TEST_DATABASE_URL`), never at the real one.
 
 ## 2. Microsoft Foundry / Azure OpenAI (the model and the embeddings)
 1. Create an Azure OpenAI (Foundry) resource in your region.
@@ -56,6 +62,10 @@ What you need: Azure Database for PostgreSQL **Flexible Server**, version 16.
 2. Fill `AZURE_STORAGE_CONNECTION_STRING` and `AZURE_STORAGE_CONTAINER`. (Later, on the VM, a managed identity is safer; the Entra adapter `azure_entra.py` exists for that.)
 3. Set `ADAPTERS__BLOBSTORE=azure`.
 4. **Test:** log in as a lead (dev-login in dev) and upload a small document with `POST /api/v1/kb/uploads`; the answer must show `status: pending`, and the file must appear in the container. Photos: `POST /api/v1/uploads`.
+
+After switching the embedder, embed the knowledge base again: the fault records
+(`DELETE FROM kb.chunks WHERE doc_id LIKE 'fault-%'; DELETE FROM kb.documents WHERE doc_id LIKE 'fault-%';` then restart),
+the documents (`fieldserve-ingest run --force`) and learned cases.
 
 ## 5. In-app notices, service system, OTP
 - `ADAPTERS__NOTIFIER=inapp` (notices are saved in the database and shown in the app; no e-mail or SMS, decision D-023).

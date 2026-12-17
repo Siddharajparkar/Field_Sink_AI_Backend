@@ -1,3 +1,5 @@
+> Written before 17 Dec 2026. Setup is now one command: see [../OFFICE_SETUP_GUIDE.md](../OFFICE_SETUP_GUIDE.md); current state: [STATUS.md](STATUS.md).
+
 # SETUP: from zero to a running, tested backend (and how to move it by zip)
 
 **Who this is for:** anyone setting up the FieldServe backend on a Windows laptop, and M1 moving this codebase to the office laptop by zip.

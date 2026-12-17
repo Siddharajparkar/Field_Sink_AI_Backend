@@ -9,7 +9,7 @@ The mock service system: system of record for tickets and work orders (schema `s
 none yet (used through the ServiceSystem port and the sms MCP server)
 
 ## Status
-Phase 0: empty. The Fake service system adapter reads the fixtures.
+No routes. With a database, `service.py` reads the service tables; the Fake adapter (fixtures) is for tests only.
 
 ## How to run
 ```

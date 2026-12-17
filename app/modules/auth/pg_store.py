@@ -150,3 +150,30 @@ class PgTokenStore:
         with self.engine.begin() as conn:
             conn.execute(text("UPDATE app.refresh_tokens SET revoked_at = coalesce(revoked_at, now()) "
                               "WHERE token_id = :t"), {"t": token_id})
+
+
+def roles(engine) -> dict[str, dict]:
+    """Each role with the permissions it holds."""
+    with engine.connect() as conn:
+        rows = conn.execute(text(
+            "SELECT r.role, r.description, p.permission FROM app.roles r "
+            "LEFT JOIN app.role_permissions p USING (role) ORDER BY r.role, p.permission")).all()
+    out: dict[str, dict] = {}
+    for row in rows:
+        entry = out.setdefault(row.role, {"role": row.role, "description": row.description, "permissions": []})
+        if row.permission:
+            entry["permissions"].append(row.permission)
+    return out
+
+
+def load_permissions(engine, source: list[dict]) -> None:
+    """Set up the permissions of roles that have none yet. What is already there is left alone."""
+    with engine.begin() as conn:
+        for role in source:
+            conn.execute(text("INSERT INTO app.roles (role, description) VALUES (:r, :d) ON CONFLICT DO NOTHING"),
+                         {"r": role["role"], "d": role.get("description")})
+            if conn.execute(text("SELECT 1 FROM app.role_permissions WHERE role = :r"), {"r": role["role"]}).first():
+                continue
+            for permission in role["permissions"]:
+                conn.execute(text("INSERT INTO app.role_permissions (role, permission) VALUES (:r, :p)"),
+                             {"r": role["role"], "p": permission})

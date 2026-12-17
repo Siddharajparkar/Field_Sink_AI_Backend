@@ -15,6 +15,7 @@ from app.db.rls import RlsContext
 from app.modules.agents import registry
 from app.modules.agents.tracing import PostgresAgentTracer, run_graph
 from app.modules.feedback import outcomes
+from app.modules.retrieval.service import search
 from app.modules.tickets import service as tk
 from app.modules.tool_gateway.service import execute_write
 from app.providers import registry as providers
@@ -35,7 +36,10 @@ def run(engine: Engine, config: ConfigService, ticket_id: str, notify: tk.Notify
             tk.triage(engine, ticket_id)
         tk.send_to_lead(engine, ticket_id, "the text of the ticket was stopped by the content safety check", notify)
         return "needs_review"
+    passages = search(engine, RlsContext.system(), said, providers.get_adapter("embedder"),
+                      product_id=context["model_id"], top_k=8)
     state = run_graph(registry.get_graph("triage"), "triage", {
+        "passages": [{"chunk_id": c.chunk_id, "text": c.text} for c in passages],
         "ticket_id": ticket_id, "summary": said, "priority": ticket.get("priority") or "medium",
         "faults": context["faults"],
         "labour_rate": context["labour_rate"] or config.get("estimate.labour_rate_per_hour"),
