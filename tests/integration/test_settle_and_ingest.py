@@ -59,7 +59,7 @@ def test_a_closed_job_uses_up_stock_and_becomes_repair_history(api, monkeypatch)
 
 
 def test_an_uploaded_document_is_ingested_listed_and_found(api, monkeypatch, tmp_path):  # noqa: F811
-    _, engine, _ = api
+    client, engine, hdr = api
     monkeypatch.setenv("LOCAL_BLOB_DIR", str(tmp_path))
     ingest_url = engine.url.render_as_string(hide_password=False)
     monkeypatch.setattr(get_settings(), "database_url_ingest", ingest_url)
@@ -74,6 +74,10 @@ def test_an_uploaded_document_is_ingested_listed_and_found(api, monkeypatch, tmp
     assert one(engine, "SELECT count(*) FROM kb.chunks WHERE doc_id = :d", d=doc["doc_id"]) == 1
     found = search(engine, RlsContext.system(), "Exposure error E02 high voltage cable", embedder, top_k=3)
     assert doc["doc_id"] in [hit.doc_id for hit in found]
+    from app.modules.retrieval import router as retrieval_router
+    monkeypatch.setattr(retrieval_router, "get_engine", lambda: engine)
+    listed = client.get(f"{API}/kb/documents", headers=hdr("lead")).json()["items"]
+    assert [d["doc_id"] for d in listed] == [doc["doc_id"]]
     ingest_run.handle(_job(doc))  # a repeat adds nothing
     assert one(engine, "SELECT count(*) FROM kb.chunks") == 1
 

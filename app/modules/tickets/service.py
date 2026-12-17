@@ -309,6 +309,29 @@ def approve_escalated(engine: Engine, ticket_id: str, to: str = "offered") -> No
         _move(conn, ticket_id, to, "lead", {"reason": "lead took over"})
 
 
+def lead_dispatch(engine: Engine, ticket_id: str, expiry_minutes: int, notify: Notify | None = None) -> dict:
+    """The lead sends an escalated ticket to an engineer (the agent could not decide, or nobody accepted).
+
+    A fresh work order, so the offers start again. The fault may still be unknown: the engineer finds it on site
+    and can name the code to the Copilot."""
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        ticket = _lock_ticket(conn, ticket_id)
+        if ticket.status != "escalated":
+            raise Conflict("Only an escalated ticket can be sent to an engineer this way")
+        if conn.execute(text("SELECT 1 FROM app.approvals WHERE ticket_id = :t AND status = 'pending'"),
+                        {"t": ticket_id}).first():
+            raise Conflict("This ticket has an approval waiting. Decide it in Approvals first")
+        conn.execute(text("UPDATE app.offers SET status = 'expired' WHERE status = 'pending' AND wo_id IN "
+                          "(SELECT wo_id FROM svc.work_orders WHERE ticket_id = :t)"), {"t": ticket_id})
+        conn.execute(text("UPDATE svc.work_orders SET status = 'cancelled' WHERE ticket_id = :t "
+                          "AND status IN ('open', 'draft')"), {"t": ticket_id})
+        conn.execute(text("INSERT INTO svc.work_orders (wo_id, ticket_id, status) VALUES (:w, :t, 'open')"),
+                     {"w": _id("wo"), "t": ticket_id})
+        _move(conn, ticket_id, "offered", "lead", {"reason": "lead sent it to an engineer"})
+    make_offer(engine, ticket_id, expiry_minutes, notify=notify)  # escalates again if nobody is qualified
+    return get_ticket(engine, RlsContext.system(), ticket_id)
+
+
 # ---------------- choosing an engineer (task 176) ----------------
 @dataclass(frozen=True)
 class Candidate:
