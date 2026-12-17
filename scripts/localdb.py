@@ -1,7 +1,7 @@
 """The local database of a development machine: a PostgreSQL in the user folder, started by the server itself.
 
 First start: creates it, makes the database logins and tables and loads the dataset in fixtures/seed. Later starts
-only apply new migrations, so what you did in the app is kept. Nothing here is used when DATABASE_URL is set.
+only apply new migrations, so what you did in the app is kept. With ADMIN_DATABASE_URL set, the same preparation runs on your own PostgreSQL instead (start_external).
 """
 import json
 import os
@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 import psycopg
+from psycopg import sql
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
@@ -70,35 +71,18 @@ def _secrets(file: Path) -> dict:
     return saved
 
 
-def start(reseed: bool = False):
-    """Returns (the running server, the environment the application needs, the sign-in details to show)."""
-    try:
-        import pgserver
-    except ModuleNotFoundError:
-        print("The local database needs Python 3.11 or 3.12: uv sync --python 3.12", file=sys.stderr)
-        raise SystemExit(1) from None
+def prepare(url: str, keys: dict, reseed: bool, reset_passwords: bool) -> tuple[dict, str]:
+    """Tables, data, config values and knowledge. Safe to run again: nothing is duplicated or wiped."""
     from app.core.passwords import hash_password
-    from scripts import db_init
-
-    # outside the project: a cloud-sync folder (OneDrive) can damage a running database
-    folder = Path(os.environ.get("FIELDSERVE_DB_DIR") or Path.home() / ".fieldserve" / "full_db")
-    folder.parent.mkdir(parents=True, exist_ok=True)
-    keys = _secrets(folder.parent / f"{folder.name}.secrets.json")
-    print("Starting the database...", flush=True)
-    recover_database(Path(pgserver.__file__).parent / "pginstall" / "bin", folder)
-    server = pgserver.get_server(folder, cleanup_mode="stop")
-    url = server.get_uri()
+    from app.modules.kb_admin.ingest import load_fault_records
+    from app.providers import registry
 
     def as_role(role: str) -> str:
         return make_url(url).set(username=role, password=keys["db"][role]).render_as_string(hide_password=False)
 
-    with psycopg.connect(url, autocommit=True) as conn:
-        for stmt in db_init.statements(keys["db"]):
-            conn.execute(stmt)
     done = subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=ROOT,
                           env={**os.environ, "DATABASE_URL": url}, capture_output=True, text=True, check=False)
     if done.returncode != 0:
-        server.cleanup()
         raise SystemExit("Creating the tables failed:\n" + done.stderr[-1500:])
 
     from app.core.audit.pg import PgAuditWriter
@@ -117,9 +101,10 @@ def start(reseed: bool = False):
             seed.run(url=url, quiet=True)
             with admin.begin() as conn:
                 conn.execute(text("UPDATE app.users SET phone = replace(phone, :p, '')"), {"p": PHONE_PREFIX})
-        with admin.begin() as conn:
-            conn.execute(text("UPDATE app.users SET password_hash = :h WHERE role <> 'customer'"),
-                         {"h": hash_password(keys["staff_password"])})
+        with admin.begin() as conn:  # on your own server a password that is already set is left alone
+            conn.execute(text("UPDATE app.users SET password_hash = :h WHERE role <> 'customer' "
+                              "AND (:reset OR password_hash IS NULL)"),
+                         {"h": hash_password(keys["staff_password"]), "reset": reset_passwords})
             customer = conn.execute(text(
                 "SELECT u.email, u.phone, a.serial_no FROM app.users u "
                 "JOIN svc.customer_contacts c USING (contact_id) JOIN svc.sites s ON s.customer_id = c.customer_id "
@@ -131,6 +116,9 @@ def start(reseed: bool = False):
             counts = conn.execute(text(
                 "SELECT (SELECT count(*) FROM svc.customers), (SELECT count(*) FROM svc.assets), "
                 "(SELECT count(*) FROM svc.tickets), (SELECT count(*) FROM app.users)")).one()
+        added = load_fault_records(admin, as_role("ingest"), registry.get_adapter("embedder"))
+        if added:
+            print(f"Knowledge base: added {added} fault record(s) from the database.", flush=True)
     finally:
         admin.dispose()
 
@@ -142,8 +130,7 @@ def start(reseed: bool = False):
             config.set(key, value, "localdb", "demo values")
     app_engine.dispose()
 
-    env = {"DATABASE_URL": as_role("app"), "DATABASE_URL_INGEST": as_role("ingest"), "JWT_SECRET": keys["jwt"],
-           "RUN_WORKER": "true"}
+    env = {"DATABASE_URL": as_role("app"), "DATABASE_URL_INGEST": as_role("ingest"), "RUN_WORKER": "true"}
     for name, value in (("ADAPTERS__GUARD", "local"), ("ADAPTERS__BLOBSTORE", "local")):
         if not os.environ.get(name):
             env[name] = value
@@ -151,6 +138,88 @@ def start(reseed: bool = False):
             f"customer login : {customer.email}   phone: {customer.phone}\n"
             f"lead login     : {lead}\n"
             f"engineer login : {engineer}\n"
-            f"staff password : {keys['staff_password']}\n"
+            f"staff password : {keys['staff_password'] if reset_passwords else '(SEED_DEMO_PASSWORD)'}\n"
             f"try in chat    : {customer.serial_no} is not working")
+    return env, info
+
+
+NEEDED = ("APP_DB_PASSWORD", "AGENT_DB_PASSWORD", "WORKER_DB_PASSWORD", "INGEST_DB_PASSWORD",
+          "MIGRATOR_DB_PASSWORD", "JWT_SECRET", "SEED_DEMO_PASSWORD")
+
+
+def load_env_file(file: Path = ROOT / ".env") -> None:
+    """NAME=value lines of .env become environment variables. What is already set wins."""
+    if not file.exists():
+        return
+    for line in file.read_text(encoding="utf-8-sig").splitlines():
+        name, sep, value = line.partition("=")
+        name, value = name.strip(), value.split(" #")[0].strip().strip('"\'')
+        if sep and value and not name.startswith("#"):
+            os.environ.setdefault(name, value)
+
+
+def start_external(reseed: bool = False) -> tuple[dict, str]:
+    """Your own PostgreSQL: ADMIN_DATABASE_URL names it. Creates the database and logins when they are missing."""
+    from scripts import db_init
+
+    missing = [n for n in NEEDED if not os.environ.get(n)]
+    if missing:
+        raise SystemExit("Not set in .env: " + ", ".join(missing) + "\nAdd them (see .env.example) and start again.")
+    admin_url = make_url(os.environ["ADMIN_DATABASE_URL"]).set(drivername="postgresql")
+    name = admin_url.database
+    if not name or name == "postgres":
+        raise SystemExit("ADMIN_DATABASE_URL must end with the name of the application database, "
+                         "for example .../fieldserve")
+
+    def plain(url) -> str:
+        return url.render_as_string(hide_password=False)
+
+    try:
+        with psycopg.connect(plain(admin_url.set(database="postgres")), autocommit=True, connect_timeout=10) as conn:
+            if not conn.execute("SELECT 1 FROM pg_database WHERE datname = %s", (name,)).fetchone():
+                print(f"Creating the database {name}...", flush=True)
+                conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
+    except psycopg.OperationalError as exc:
+        raise SystemExit("Cannot reach PostgreSQL with ADMIN_DATABASE_URL. Is the server running and the login "
+                         f"right?\n{str(exc).strip().splitlines()[0]}") from None
+    keys = {"db": {role: os.environ[db_init.password_var(role)] for role in db_init.ROLES},
+            "staff_password": os.environ["SEED_DEMO_PASSWORD"]}
+    try:
+        with psycopg.connect(plain(admin_url), autocommit=True) as conn:
+            for stmt in db_init.statements(keys["db"]):
+                conn.execute(stmt)
+    except psycopg.Error as exc:
+        hint = ("The pgvector extension is not installed on this PostgreSQL server."
+                if "vector" in str(exc) else "The admin login needs the right to create roles.")
+        raise SystemExit(f"Preparing the database failed. {hint}\n{str(exc).strip().splitlines()[0]}") from None
+    return prepare(plain(admin_url), keys, reseed, reset_passwords=False)
+
+
+def start(reseed: bool = False):
+    """Returns (the running server, the environment the application needs, the sign-in details to show)."""
+    try:
+        import pgserver
+    except ModuleNotFoundError:
+        print("The local database needs Python 3.11 or 3.12: uv sync --python 3.12", file=sys.stderr)
+        raise SystemExit(1) from None
+    from scripts import db_init
+
+    # outside the project: a cloud-sync folder (OneDrive) can damage a running database
+    folder = Path(os.environ.get("FIELDSERVE_DB_DIR") or Path.home() / ".fieldserve" / "full_db")
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    keys = _secrets(folder.parent / f"{folder.name}.secrets.json")
+    print("Starting the database...", flush=True)
+    recover_database(Path(pgserver.__file__).parent / "pginstall" / "bin", folder)
+    server = pgserver.get_server(folder, cleanup_mode="stop")
+    url = server.get_uri()
+
+    with psycopg.connect(url, autocommit=True) as conn:
+        for stmt in db_init.statements(keys["db"]):
+            conn.execute(stmt)
+    try:
+        env, info = prepare(url, keys, reseed, reset_passwords=True)
+    except BaseException:
+        server.cleanup()
+        raise
+    env["JWT_SECRET"] = keys["jwt"]
     return server, env, info

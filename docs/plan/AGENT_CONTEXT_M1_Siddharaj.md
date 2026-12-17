@@ -11,7 +11,7 @@ core_version: "CORE v1.0 - 6 Dec 2026"
 
 ## A. How to use this file
 
-**What this file is.** It is the agent briefing for one team member. It gives a coding agent (a Claude session or any other agent) the same end-to-end context the planning partner has. It sits next to your person guide.
+**What this file is.** It is the agent briefing for one team member. It gives a coding agent (any coding agent) the same end-to-end context the planning partner has. It sits next to your person guide.
 
 **Read in this order:**
 1. This file (`AGENT_CONTEXT_Siddharaj.md`): who we are, the design, the rules, how to change the stack, and your own scope.

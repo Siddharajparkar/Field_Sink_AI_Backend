@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     db_pool_recycle: int = 1800
     # The ingest database login, the only one that may write the knowledge tables (publishing a resolved case).
     database_url_ingest: str | None = None
+    allow_fixtures: bool = False  # tests only: routes answer from fixtures/ when there is no database
     # Which adapter each port uses. Missing means "fake" (refused in production).
     adapters: dict[str, str] = {}
     # Secret used to sign login tokens. Required in production; random per process otherwise.

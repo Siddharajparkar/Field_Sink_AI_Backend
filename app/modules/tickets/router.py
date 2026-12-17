@@ -15,6 +15,7 @@ from app.core.fixtures import NOW, cursor_param, limit_param, load, paginate
 from app.core.security import Claims
 from app.db.rls import RlsContext
 from app.modules.agents import facts
+from app.modules.feedback import outcomes
 from app.modules.tickets import reports, settle
 from app.modules.tickets import service as tk
 from app.modules.tickets import webhook as wh
@@ -324,6 +325,7 @@ def review_job(id: str, body: Review, claims: Claims = Depends(REVIEW_ROLES)):
         if body.fixed:
             enqueue(engine, "settle_work_order", {"wo_id": id})
         else:
+            outcomes.record(engine, result["ticket_id"], False)
             enqueue(engine, "reflect_failure", {"ticket_id": result["ticket_id"], "reason": body.text or ""})
         return result
     wo, customer_id = _customer_of(id)
@@ -336,8 +338,13 @@ def review_job(id: str, body: Review, claims: Claims = Depends(REVIEW_ROLES)):
 def report_fix_failed(id: str, body: dict, claims: Claims = Depends(ANY_ROLE["reportFixFailed"])):
     engine = get_engine()
     if engine is not None:
-        return _db(lambda: tk.report_fix_failed(engine, id, claims.engineer_id or "", str(body.get("reason", "")),
-                                                body.get("actual_fix")))
+        from app.jobs.runner import enqueue
+        reason = str(body.get("reason", ""))
+        result = _db(lambda: tk.report_fix_failed(engine, id, claims.engineer_id or "", reason, body.get("actual_fix")))
+        ticket_id = _db(lambda: tk.ticket_of(engine, id))
+        outcomes.record(engine, ticket_id, False, body.get("actual_fix"))
+        enqueue(engine, "reflect_failure", {"ticket_id": ticket_id, "reason": reason})
+        return result
     return {"reason": body.get("reason", ""), **({"actual_fix": body["actual_fix"]} if body.get("actual_fix") else {})}
 
 

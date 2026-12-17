@@ -3,8 +3,11 @@ import logging
 from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.deps import get_config_service, get_engine
 from app.core.errors import install_error_handlers
@@ -51,6 +54,16 @@ def create_app(module_packages: tuple[str, ...] = ("app.modules",), settings: Se
     app.state.module_lifespans = []
     app.state.settings = settings
     install_error_handlers(app)
+    if not settings.database_url and not settings.allow_fixtures:
+        @app.middleware("http")
+        async def needs_database(request: Request, call_next):
+            """No sample data at run time: without a database only the health check answers."""
+            path = request.url.path
+            if path.startswith((API_PREFIX, "/mcp")) and not path.endswith("/health"):
+                return JSONResponse({"title": "Service Unavailable", "status": 503,
+                                     "detail": "No database. Start the application with: uv run python -m app"},
+                                    status_code=503, media_type="application/problem+json")
+            return await call_next(request)
     app.add_middleware(SecurityHeaders, production=production)
     origins = settings.cors_origins
     if origins is None:
@@ -63,7 +76,15 @@ def create_app(module_packages: tuple[str, ...] = ("app.modules",), settings: Se
 
     @health.get("/health", operation_id="getHealth")
     def get_health() -> dict:
-        return {"status": "ok"}
+        engine = get_engine()
+        if engine is None:
+            return {"status": "ok"}  # development without a database
+        try:
+            with engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+        except SQLAlchemyError:
+            return {"status": "degraded", "database": "unreachable"}
+        return {"status": "ok", "database": "connected"}
 
     app.include_router(health)  # /health for probes
     app.include_router(health, prefix=API_PREFIX, include_in_schema=False)  # /api/v1/health as in the contract

@@ -330,6 +330,16 @@ paths:
       responses:
         "200": {$ref: "#/components/responses/Sse"}
 
+  /copilot/actions/{id}/confirm:
+    post:
+      tags: [copilot]
+      operationId: confirmCopilotAction
+      summary: The engineer confirms a proposed action
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/CopilotAction"}}}}
+
   # ---------------- Finish ----------------
   /jobs/{id}/notes:
     post:
@@ -733,7 +743,7 @@ components:
 
   schemas:
     # ----- shared -----
-    Health: {type: object, required: [status], properties: {status: {type: string, enum: [ok]}}}
+    Health: {type: object, required: [status], properties: {status: {type: string, enum: [ok, degraded]}, database: {type: string, enum: [connected, unreachable, not configured]}}}
     Problem:
       type: object
       required: [type, title, status]
@@ -970,6 +980,7 @@ components:
         priority: {type: string, description: "Values come from config (priority policy)"}
         summary: {type: string}
         description: {type: string, description: "What the customer told the Intake agent, one line per question"}
+        engineer_name: {type: string, description: who has the job}
         created_at: {type: string, format: date-time}
     TicketPage:
       allOf:
@@ -1103,6 +1114,16 @@ components:
         text: {type: string}
         citations: {type: array, items: {$ref: "#/components/schemas/Citation"}}
         safety_verbatim: {type: boolean, description: true when an official safety procedure is shown as written}
+        actions: {type: array, items: {$ref: "#/components/schemas/CopilotAction"}}
+    CopilotAction:
+      type: object
+      required: [proposal_id, tool, label, status]
+      properties:
+        proposal_id: {type: string}
+        tool: {type: string, enum: [start_visit, open_finish]}
+        label: {type: string}
+        status: {type: string, enum: [proposed, confirmed]}
+        wo_id: {type: string}
     KbChunk:
       type: object
       required: [chunk_id, doc_id, section_ref, doc_type, acl_role, text]
@@ -1196,6 +1217,7 @@ components:
       properties:
         summary: {type: string}
         root_cause_id: {type: string, nullable: true}
+        root_cause: {type: string, description: "what caused the fault, in the words of the engineer"}
         parts_used: {type: array, items: {type: object}}
         hours: {type: number}
     FixFailed:

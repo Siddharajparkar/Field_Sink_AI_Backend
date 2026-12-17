@@ -132,7 +132,7 @@ def get_ticket(engine: Engine, ctx: RlsContext, ticket_id: str) -> dict:
         row = _offered_ticket(engine, ticket_id, ctx.engineer_id)  # they must see what they are asked to accept
     if row is None:
         raise NotFound(f"Ticket not found: {ticket_id}")
-    return _ticket(row)
+    return _named(engine, ctx, [_ticket(row)])[0]
 
 
 def _offered_ticket(engine: Engine, ticket_id: str, engineer_id: str):
@@ -150,7 +150,23 @@ def list_tickets(engine: Engine, ctx: RlsContext, status: str | None, priority: 
             "SELECT * FROM svc.tickets WHERE (CAST(:s AS text) IS NULL OR status = :s) "
             "AND (CAST(:p AS text) IS NULL OR priority = :p) ORDER BY created_at DESC, ticket_id LIMIT :n OFFSET :o"),
             {"s": status, "p": priority, "n": limit + 1, "o": offset}).all()
-    return [_ticket(r) for r in rows[:limit]], len(rows) > limit
+    return _named(engine, ctx, [_ticket(r) for r in rows[:limit]]), len(rows) > limit
+
+
+def _named(engine: Engine, ctx: RlsContext, tickets: list[dict]) -> list[dict]:
+    """Adds engineer_name: who has the job. Staff also see who it is offered to and has not answered."""
+    ids = [t["ticket_id"] for t in tickets]
+    if not ids:
+        return tickets
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        rows = conn.execute(text(
+            "SELECT w.ticket_id, e.name FROM svc.work_orders w "
+            "LEFT JOIN app.offers o ON o.wo_id = w.wo_id AND o.status = 'pending' AND :staff "
+            "JOIN svc.engineers e ON e.engineer_id = COALESCE(w.engineer_id, o.engineer_id) "
+            "WHERE w.ticket_id = ANY(:t) AND w.status <> 'cancelled' ORDER BY w.created_at"),
+            {"t": ids, "staff": ctx.role != "customer"}).all()
+    names = {r.ticket_id: r.name for r in rows}
+    return [{**t, "engineer_name": names[t["ticket_id"]]} if t["ticket_id"] in names else t for t in tickets]
 
 
 def timeline(engine: Engine, ctx: RlsContext, ticket_id: str, limit: int, offset: int) -> tuple[list[dict], bool]:
@@ -550,8 +566,21 @@ def confirm_log(engine: Engine, wo_id: str, engineer_id: str, structured: dict) 
         if row is None:
             raise Conflict("Save notes before confirming the log")
         conn.execute(text("UPDATE app.visit_logs SET structured = CAST(:s AS jsonb) WHERE log_id = :l"),
-                     {"s": json.dumps(structured), "l": row.log_id})
+                     {"s": json.dumps(_with_case_facts(conn, wo_id, structured)), "l": row.log_id})
     return structured
+
+
+def _with_case_facts(conn: Connection, wo_id: str, log_: dict) -> dict:
+    """Symptoms, root cause and fix steps, which the case builder reads (learning/service.build_summary)."""
+    ticket = conn.execute(text("SELECT t.summary, t.description FROM svc.work_orders w JOIN svc.tickets t "
+                               "USING (ticket_id) WHERE w.wo_id = :w"), {"w": wo_id}).first()
+    cause = str(log_.get("root_cause") or "").strip()
+    if not cause and log_.get("root_cause_id"):
+        cause = conn.execute(text("SELECT description FROM svc.root_causes WHERE root_cause_id = :r"),
+                             {"r": log_["root_cause_id"]}).scalar() or ""
+    steps = log_.get("fix_steps") or [x.strip() for x in str(log_.get("summary") or "").split(". ") if x.strip()]
+    return {**log_, "root_cause": cause, "fix_steps": steps,
+            "symptoms": log_.get("symptoms") or ticket.description or ticket.summary}
 
 
 def structure_notes(raw: str, hours: float | None = None) -> dict:
@@ -637,6 +666,11 @@ def report_fix_failed(engine: Engine, wo_id: str, engineer_id: str, reason: str,
             raise Conflict("A reason is required")
         _event(conn, wo.ticket_id, "fix.failed", {"wo_id": wo_id, "reason": reason, "actual_fix": actual_fix}, now)
     return {"reason": reason, **({"actual_fix": actual_fix} if actual_fix else {})}
+
+
+def ticket_of(engine: Engine, wo_id: str) -> str:
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        return _wo_for_engineer(conn, wo_id, None).ticket_id
 
 
 # ---------------- what needs the lead ----------------

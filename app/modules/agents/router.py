@@ -13,7 +13,8 @@ from app.core.contract import contract_roles
 from app.core.deps import get_engine
 from app.core.fixtures import NOW, load
 from app.core.security import Claims
-from app.modules.agents import chat, copilot
+from app.modules.agents import actions, chat, copilot
+from app.modules.tickets import service as tk
 
 router = APIRouter(tags=["chat", "copilot"])
 
@@ -87,6 +88,24 @@ def stream_chat_thread(id: str, claims: Claims = Depends(CHAT["streamChatThread"
 
 
 # ---------------- copilot ----------------
+CONFIRM = contract_roles("confirmCopilotAction")
+
+
+@router.post("/copilot/actions/{id}/confirm", operation_id="confirmCopilotAction")
+def confirm_copilot_action(id: str, claims: Claims = Depends(CONFIRM)):
+    engine = get_engine()
+    if engine is None:
+        return {"proposal_id": id, "tool": "open_finish", "label": "Finish the job", "status": "confirmed",
+                "wo_id": "wo-1"}
+    try:
+        return actions.confirm(engine, id, claims.sub, claims.engineer_id or "")
+    except tk.NotFound as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except tk.Conflict as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(403, str(exc)) from exc
+
 COPILOT = {op: contract_roles(op) for op in ("createCopilotSession", "postCopilotMessage", "streamCopilotSession")}
 
 

@@ -79,6 +79,57 @@ The one backend command does all of this: starts PostgreSQL (kept in `%USERPROFI
 database logins, applies migrations, loads the dataset on the first start, opens the connection pool, and starts the
 background job worker that runs Triage, settlement, ingestion and timers.
 
+### Using your own PostgreSQL instead of the built-in one
+
+Needs a running PostgreSQL 16 or later **with the pgvector extension** (the program cannot install either). Create
+`1_backend_Field_Sink_AI_Backend\.env` (never commit it) with these names and your own values:
+
+```
+ADMIN_DATABASE_URL=postgresql://<admin user>:<password>@localhost:5432/fieldserve
+APP_DB_PASSWORD=
+AGENT_DB_PASSWORD=
+WORKER_DB_PASSWORD=
+INGEST_DB_PASSWORD=
+MIGRATOR_DB_PASSWORD=
+JWT_SECRET=               # a long random text
+SEED_DEMO_PASSWORD=       # the staff password
+```
+
+Then `uv run python -m app`. It creates the database and the five logins if missing, applies migrations, loads the
+data on the first run, adds the fault records to the knowledge base and starts. Running it again duplicates and wipes
+nothing. The application itself connects as the limited `app` login, so row-level security stays in force. If
+something is missing it stops and says what. A password with `@`, `:` or `/` in the address must be percent-encoded.
+
+`http://localhost:8000/health` answers `"database": "connected"` when the link works.
+
+### Opening it from a phone on the same network
+
+In the frontend folder create `.env.development.local` (ignored by git) with the single line `VITE_API_URL=`, then:
+
+```powershell
+$env:VITE_DEV_PROXY_TARGET = "http://localhost:8000"
+npm run dev -- --host
+```
+
+Open the "Network" address it prints on the phone, and allow Node.js in the Windows firewall prompt. This is plain
+HTTP: use it only on a trusted network. Delete the file to go back.
+
+### Seeing the data in pgAdmin
+
+Keep the application running. In pgAdmin: right-click **Servers** → **Register** → **Server**.
+
+| Field | Your own PostgreSQL (`.env` set) | Built-in database (no `.env`) |
+|---|---|---|
+| Host | `localhost` | `127.0.0.1` |
+| Port | your server's port, usually `5432` | line 4 of `%USERPROFILE%\.fieldserve\full_db\postmaster.pid`; it changes at every start |
+| Maintenance database | `fieldserve` | `postgres` |
+| Username | the admin user in `ADMIN_DATABASE_URL` | `postgres` |
+| Password | that user's password | leave empty |
+
+Tables are under **Schemas** → `svc` (customers, equipment, tickets, work orders, engineers), `app` (logins, chats,
+agent runs, learning) and `kb` (documents, passages). Sign in as the admin user: the `app` login sees only the rows
+that row-level security allows it.
+
 ## 5. Sign in
 
 One form; the account decides which dashboard opens.
@@ -107,16 +158,19 @@ Triage graph (background worker)
    │     ├─ under the cost limit  → offer to the best engineer
    │     ├─ at or over the limit  → Lead: Approvals          → offer after approval
    │     └─ cannot decide         → Lead: ticket page → "Send to an engineer" → offer
+   │  also searches past repairs and the knowledge base and records a recommendation
    ▼
 Engineer accepts the offer
    ▼
 Copilot graph
    │  reads the same job: customer's description, fault, causes, parts, stock, past repairs
    │  plus knowledge-base passages the engineer is allowed to read
+   │  proposes "Start the visit" / "Finish the job"; the engineer confirms
    ▼
 Engineer: visit, notes, visit log (Finish-and-Settle graph), finish
    ▼
 Customer: rate and close  → job settle_work_order: stock, parts, repair history, learning
+                              → candidate case → automatic gates → searchable for the next job
          "Fix didn't work" → job reflect_failure, ticket goes back
 ```
 
@@ -215,4 +269,6 @@ With your own `DATABASE_URL` the backend starts no database: run `scripts/db_ini
 - PDF upload in the app is refused; PDFs go through the ingestion repository.
 - The model does not look at photos. Replies are in English only.
 - The data-retention job only writes a log line.
+- The nightly regression test for new knowledge cases is not built.
+- After switching to Azure embeddings the knowledge base must be embedded again.
 - One port for both (backend serving the built frontend) and Azure deployment are later steps.

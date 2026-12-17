@@ -8,7 +8,7 @@ from sqlalchemy import Engine, text
 from app.core.ids import sortable_id
 from app.core.security import Claims
 from app.db.rls import RlsContext, rls_transaction
-from app.modules.agents import facts, registry
+from app.modules.agents import actions, facts, registry
 from app.modules.agents.tracing import PostgresAgentTracer, run_graph
 from app.modules.retrieval.service import search
 from app.providers import registry as providers
@@ -62,7 +62,9 @@ def last_answer(engine: Engine, claims: Claims, session_id: str) -> dict | None:
         _session(conn, session_id, claims.sub)
         row = conn.execute(text("SELECT * FROM app.copilot_messages WHERE session_id = :s "
                                 "ORDER BY created_at DESC, message_id DESC LIMIT 1"), {"s": session_id}).first()
-    return _message(row) if row and row.role == "assistant" else None
+    if not row or row.role != "assistant":
+        return None
+    return {**_message(row), "actions": actions.for_message(engine, row.message_id)}
 
 
 def _sections(engine: Engine, claims: Claims, question: str) -> list[dict]:
@@ -93,9 +95,12 @@ def post_message(engine: Engine, claims: Claims, session_id: str, question: str)
         "use_model": not providers.is_fake("llm", providers.selected()["llm"])}, tracer=PostgresAgentTracer(engine))
     cites = facts.citations(found) + [{**{k: s[k] for k in ("chunk_id", "doc_id", "section_ref", "doc_type", "title")},
                                        "quote": s["text"][:400]} for s in sections]
+    cites = list({x["chunk_id"]: x for x in cites}.values())
     answer, verbatim = state["output"], state.get("safety_verbatim", False)
     if not guard.check(answer, direction="output").allowed:
         answer, cites, verbatim = UNSAFE, [], False
     with rls_transaction(engine, RlsContext.from_claims(claims)) as conn:
-        _add(conn, session_id, "assistant", answer, cites, verbatim)
+        reply = _add(conn, session_id, "assistant", answer, cites, verbatim)
+    if job and answer not in (BLOCKED, UNSAFE):
+        actions.propose(engine, reply["message_id"], claims.sub, job)
     return mine
