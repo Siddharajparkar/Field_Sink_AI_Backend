@@ -31,6 +31,16 @@ Task statuses of the team tracker are in `team/SSOT.md`; this page describes the
 | Fixture code for running without a database | unreachable in the running app, still used by tests |
 | Test on a real phone | not done |
 
+## Also open (from the team guides)
+| Item | Tasks |
+|---|---|
+| Safety check refuses only 2 of 10 unsafe test prompts, including none for bypassing safety devices | 181, 665 |
+| Consent, erasure, retention, log redaction | 655, 656, 343 |
+| Fast path and image cases not connected | 630-634, 643, 644 |
+| Policy engine, cost guard, nightly checks | 626, 670, 702, 671 |
+| Photo proof checks, offline app | 641, 642, 660 |
+| Evaluation sets, harness, acceptance report | 157, 221, 222, 677 |
+
 ## Remaining: Azure
 See [AZURE_CONNECT.md](AZURE_CONNECT.md). Hosted database, chat model, embeddings, content safety, blob storage,
 hosting. The notifier and service-system Azure adapters are not written.
