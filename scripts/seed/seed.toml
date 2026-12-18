@@ -1,0 +1,133 @@
+# Seed and fixture configuration (owner: M5). Business values live here or in config/registry.yaml (C5),
+# never in the seed code. Paths are relative to the backend repo root.
+
+[source]
+# Only build_fixtures reads the raw dataset. Point this env var (or --source) at fieldserve_synthetic_data_v3/.
+dir_env = "FIELDSERVE_DATASET_DIR"
+name = "fieldserve_synthetic_data_v3"
+# The dataset generator is seeded (generator/generate.py); recorded here so the fixtures can be traced and rebuilt.
+generator_seed = 20261204
+# Shift times in the dataset are local (IST). Used to write starts_at / ends_at for svc.engineer_availability.
+timezone_offset = "+05:30"
+
+[fixtures]
+dir = "fixtures/seed"
+contract = "C7"
+version = "1.0.0"                    # same as contracts/VERSION; files under fixtures/seed/ are additive
+eval_dir = "eval"            # held out: never served by mock mode, never loaded into the agent's schemas
+attachments_dir = "fixtures/seed/attachments"
+
+[database]
+url_env = "DATABASE_URL"              # run as the migrator role (table owner)
+statement_timeout_ms = 120000
+# false: fixture columns the migration does not have are skipped and listed as warnings.
+# true: any such column stops the seed (use once the migration matches the fixtures).
+strict_columns = false
+
+[uploads]
+# Blob layout for customer photos (task 641: private Blob storage by ticket).
+blob_prefix = "tickets"
+kind = "customer"
+
+[demo_users]
+password_env = "SEED_DEMO_PASSWORD"   # staff demo password; never committed
+# "module:function" that hashes a password the way the auth module verifies it (M2).
+# Empty = built-in scrypt fallback ("scrypt$n$r$p$salt$hash").
+password_hasher = ""
+password_column = "password_hash"
+staff_roles = ["engineer", "lead"]
+# The Phase 0 role list (shared C7 file). Its roles are seeded into app.roles before app.users.
+roles_fixture = "fixtures/roles.json"
+scrypt_n = 16384
+scrypt_r = 8
+scrypt_p = 1
+
+# Extra demo accounts beyond the dataset (which already has 17 engineers, 1 lead, 42 customers; the dataset's admin is dropped).
+# Add [[demo_users.extra]] tables with user_id, email, display_name, role, active.
+extra = []
+
+# Seed steps, in the order they must run. Tables load in the order listed (parents before children).
+# required = master plan Part 3.2 tables (missing table stops the seed); optional = extra detail tables,
+# loaded when the migration has them and skipped with a warning when it does not.
+[steps.catalogue]
+task = "151"
+file = "catalogue.json"
+required = ["svc.product_models", "svc.fault_codes", "svc.parts", "svc.root_causes", "svc.fault_parts"]
+optional = ["svc.service_bulletins", "svc.part_model_compat", "svc.root_cause_parts", "svc.root_cause_procedures"]
+order = ["svc.product_models", "svc.service_bulletins", "svc.fault_codes", "svc.parts", "svc.part_model_compat",
+         "svc.root_causes", "svc.root_cause_parts", "svc.root_cause_procedures", "svc.fault_parts"]
+
+[steps.installed_base]
+task = "152"
+file = "installed_base.json"
+required = ["svc.depots", "svc.customers", "svc.customer_contacts", "svc.sites", "svc.assets", "svc.contracts", "svc.stock"]
+optional = ["svc.site_contacts", "svc.site_depot_distances", "svc.asset_bulletin_status"]
+order = ["svc.depots", "svc.customers", "svc.customer_contacts", "svc.sites", "svc.site_contacts",
+         "svc.site_depot_distances", "svc.assets", "svc.contracts", "svc.asset_bulletin_status", "svc.stock"]
+
+[steps.engineers_users]
+task = "153"
+file = "engineers.json"
+required = ["app.roles", "svc.engineers", "svc.engineer_skills", "svc.engineer_availability", "app.users"]
+optional = ["svc.certifications", "svc.engineer_certifications"]
+order = ["app.roles", "svc.certifications", "svc.engineers", "svc.engineer_skills", "svc.engineer_certifications",
+         "svc.engineer_availability", "app.users"]
+
+[steps.work_orders_history]
+task = "154"
+file = "work_orders_history.json"
+required = ["svc.work_orders_history"]
+optional = []
+order = ["svc.work_orders_history"]
+
+[steps.labelled_tickets]
+task = "156"
+file = "tickets_labelled.json"
+required = ["svc.tickets", "svc.ticket_events", "app.uploads"]
+optional = []
+order = ["svc.tickets", "svc.ticket_events", "app.uploads"]
+
+# A new database: how many sample tickets are moved to each state (scripts/seed/sample_states.py).
+# The rest of the 60 stay "new" (shown as Reported).
+[sample_states]
+awaiting_approval = 6
+offered = 8
+scheduled = 10
+in_progress = 6
+awaiting_review = 4
+closed = 16
+escalated = 2
+
+# Counts the tests check (a table is checked once its step is in this file). The brief's targets are in the comments; where the dataset differs, the user's
+# dataset (v3) is the agreed source.
+[expected_counts]
+"svc.product_models" = 8          # brief: 5 (dataset has 4 families x 2 versions)
+"svc.fault_codes" = 115           # brief: ~50; only codes used by the 300 WOs (154) and 60 new tickets (156)
+"svc.root_causes" = 215           # over the 115 fault codes
+"svc.parts" = 168                 # full parts list: stock (152) holds every part at every depot
+"svc.fault_parts" = 136          # unique (fault_id, part_id) pairs
+"svc.service_bulletins" = 8
+"svc.depots" = 3                  # brief: 3
+"svc.customers" = 28
+"svc.sites" = 30                  # brief: 30
+"svc.assets" = 120                # brief: 120
+"svc.contracts" = 120
+"svc.customer_contacts" = 42
+"svc.site_contacts" = 60
+"svc.stock" = 504                 # 3 depots x 168 parts
+"svc.engineers" = 17              # brief: ~15
+"svc.certifications" = 5
+"svc.engineer_certifications" = 52
+"app.users" = 60                  # 17 engineers + 1 lead + 42 customers
+"svc.work_orders_history" = 300   # brief: 300
+"svc.tickets" = 60                # brief: 60
+"app.uploads" = 10                # brief: ~10 error-screen photos
+
+[expected_scenarios]
+fault_codes_with_root_causes = 115
+tickets_above_cost_threshold = 8  # brief: 8 above threshold
+test_split_tickets = 12
+min_uncertified_engineers = 2     # task 153 done-when
+demo_roles = ["customer", "engineer", "lead"]
+corrective_work_orders = 262      # each has fault code, root cause, hours; PM and bulletin WOs have none
+copied_text_min_chars = 40        # task 156: no ticket sentence this long may appear in a historical WO

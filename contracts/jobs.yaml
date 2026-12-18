@@ -1,0 +1,78 @@
+contract_id: C9
+version: 2.1.0
+owner: M3
+status: DRAFT-M1   # Plan names the ticket.created webhook and these handlers; payloads are proposed.
+jobs:
+  triage_ticket:
+    description: Run the Triage graph for a new ticket (enqueued by the ticket.created webhook).
+    payload:
+      type: object
+      required: [ticket_id]
+      properties: {ticket_id: {type: string}}
+  settle_work_order:
+    description: Finish-and-Settle after customer sign-off.
+    payload:
+      type: object
+      required: [wo_id]
+      properties: {wo_id: {type: string}}
+  learn_case:
+    description: Turn a closed work order into a candidate resolved case.
+    payload:
+      type: object
+      required: [wo_id]
+      properties: {wo_id: {type: string}}
+  reflect_failure:
+    description: Build a lesson from a failed fix.
+    payload:
+      type: object
+      required: [ticket_id]
+      properties: {ticket_id: {type: string}, reason: {type: string}}
+  retention:
+    description: Delete data older than retention.months and process erasure requests.
+    payload:
+      type: object
+      properties: {}
+  review_deadline:
+    description: Close and flag a work order when its customer review deadline expires.
+    payload:
+      type: object
+      required: [wo_id]
+      properties: {wo_id: {type: string}}
+  ticket_timers:
+    description: Sweep the timers - escalate approvals past their due time, expire unanswered offers, close jobs with no review by the deadline.
+    payload:
+      type: object
+      properties: {}
+  ingest_run:
+    description: Ingest an uploaded knowledge document. The worker registers it in kb.documents and writes its kb.chunks.
+    payload:
+      type: object
+      required: [doc_id]
+      properties:
+        doc_id: {type: string}
+        doc_type: {type: string}
+        title: {type: string}
+        product_id: {type: string}
+        acl_role: {type: string, enum: [public, engineer, restricted, lead]}
+        required_certs: {type: array, items: {type: string}}  # restricted only: certificates needed to read it
+        version: {type: string}
+        blob_path: {type: string}      # where the uploaded file is in Blob
+        file_name: {type: string}
+        content_hash: {type: string}   # sha256 of the file
+        uploaded_by: {type: string}
+webhooks:
+  ticket.created:
+    description: Sent by the service system when a ticket is created.
+    method: POST
+    signature:
+      algorithm: HMAC-SHA256
+      header: X-FieldServe-Signature   # hex of HMAC-SHA256(secret, raw request body), prefixed "sha256="
+      timestamp_header: X-FieldServe-Timestamp
+      secret_source: environment variable TICKET_WEBHOOK_SECRET (name only; value never in the repo)
+    payload:
+      type: object
+      required: [event, ticket_id, created_at]
+      properties:
+        event: {type: string, enum: [ticket.created]}
+        ticket_id: {type: string}
+        created_at: {type: string, format: date-time}

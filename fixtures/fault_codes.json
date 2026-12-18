@@ -1,0 +1,2477 @@
+[
+  {
+    "fault_id": "f-01",
+    "model_id": "m-x100",
+    "code": "E01",
+    "title": "Sample fault 1",
+    "severity": "medium",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-01",
+        "description": "Worn compressor bearing",
+        "typical_fix": "Replace bearing set",
+        "typical_hours": 3.0
+      }
+    ]
+  },
+  {
+    "fault_id": "f-02",
+    "model_id": "m-x100",
+    "code": "E02",
+    "title": "Sample fault 2",
+    "severity": "high",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-02",
+        "description": "Blocked condenser coil",
+        "typical_fix": "Clean coil",
+        "typical_hours": 1.5
+      }
+    ]
+  },
+  {
+    "fault_id": "f-03",
+    "model_id": "m-x100",
+    "code": "E03",
+    "title": "Sample fault 3",
+    "severity": "low",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-03",
+        "description": "Failed pressure sensor",
+        "typical_fix": "Replace sensor",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "f-04",
+    "model_id": "m-x100",
+    "code": "E04",
+    "title": "Sample fault 4",
+    "severity": "medium",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-04",
+        "description": "Low refrigerant",
+        "typical_fix": "Leak test and recharge",
+        "typical_hours": 2.5
+      }
+    ]
+  },
+  {
+    "fault_id": "f-05",
+    "model_id": "m-x100",
+    "code": "E05",
+    "title": "Sample fault 5",
+    "severity": "high",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-05",
+        "description": "Loose power wiring",
+        "typical_fix": "Reseat and torque terminals",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "f-06",
+    "model_id": "m-p200",
+    "code": "E06",
+    "title": "Sample fault 6",
+    "severity": "low",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-06",
+        "description": "Worn compressor bearing",
+        "typical_fix": "Replace bearing set",
+        "typical_hours": 3.0
+      }
+    ]
+  },
+  {
+    "fault_id": "f-07",
+    "model_id": "m-p200",
+    "code": "E07",
+    "title": "Sample fault 7",
+    "severity": "medium",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-07",
+        "description": "Blocked condenser coil",
+        "typical_fix": "Clean coil",
+        "typical_hours": 1.5
+      }
+    ]
+  },
+  {
+    "fault_id": "f-08",
+    "model_id": "m-p200",
+    "code": "E08",
+    "title": "Sample fault 8",
+    "severity": "high",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-08",
+        "description": "Failed pressure sensor",
+        "typical_fix": "Replace sensor",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "f-09",
+    "model_id": "m-p200",
+    "code": "E09",
+    "title": "Sample fault 9",
+    "severity": "low",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-09",
+        "description": "Low refrigerant",
+        "typical_fix": "Leak test and recharge",
+        "typical_hours": 2.5
+      }
+    ]
+  },
+  {
+    "fault_id": "f-10",
+    "model_id": "m-p200",
+    "code": "E10",
+    "title": "Sample fault 10",
+    "severity": "medium",
+    "root_causes": [
+      {
+        "root_cause_id": "rc-10",
+        "description": "Loose power wiring",
+        "typical_fix": "Reseat and torque terminals",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E104",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E104",
+    "title": "Generator 1 kV overvoltage",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E104-1",
+        "description": "GCB-1 regulation fault",
+        "typical_fix": "Replaced GCB-1 and verified kV/mA per Service Manual 10.5.",
+        "typical_hours": 2.0
+      },
+      {
+        "root_cause_id": "RC-HSHR-E104-2",
+        "description": "kV feedback divider open",
+        "typical_fix": "Feedback divider open inside the generator tank; replaced X-ray generator 1 (vertical) and verified kV/mA.",
+        "typical_hours": 3.0
+      },
+      {
+        "root_cause_id": "RC-HSHR-E104-3",
+        "description": "Wrong generator parameter set loaded",
+        "typical_fix": "Reloaded the correct generator parameter set (gen1.cfg) and re-ran generator conditioning.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E108",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E108",
+    "title": "Generator 1 arc detected",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E108-1",
+        "description": "Generator not conditioned after long idle",
+        "typical_fix": "Ran full generator conditioning programme; arc counter stable for 1 h.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-HSHR-E108-2",
+        "description": "HV connector moisture / insufficient flange torque",
+        "typical_fix": "Applied SB-6040-2026-014: inspected HV feedthrough flange, re-torqued 6 screws to 4.5 Nm in star pattern, fitted gasket kit, conditioned and surveyed leakage.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-HSHR-E108-3",
+        "description": "Oil contamination / gas bubbles",
+        "typical_fix": "Generator tank oil contaminated; replaced X-ray generator 1 (vertical) and verified kV/mA.",
+        "typical_hours": 3.0
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E109",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E109",
+    "title": "Generator 2 arc detected",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E109-1",
+        "description": "Generator not conditioned after long idle",
+        "typical_fix": "Ran full generator conditioning programme on generator 2; arc counter stable for 1 h.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-HSHR-E109-2",
+        "description": "HV connector moisture / insufficient flange torque",
+        "typical_fix": "Applied SB-6040-2026-014 on generator 2: re-torqued HV flange screws to 4.5 Nm, fitted gasket kit, conditioned and surveyed leakage.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-HSHR-E109-3",
+        "description": "Oil contamination / gas bubbles",
+        "typical_fix": "Replaced X-ray generator 2 (horizontal) and verified kV/mA.",
+        "typical_hours": 3.0
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E126",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E126",
+    "title": "X-ray on time-out (no confirmation)",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E126-1",
+        "description": "SCU output relay K3 fault",
+        "typical_fix": "Replaced system control unit (relay K3 output stuck) and restored configuration backup.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-HSHR-E126-2",
+        "description": "X-ray enable line interrupted",
+        "typical_fix": "Repaired X-ray enable wiring at SCU connector; verified enable signal on both GCBs.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E202",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E202",
+    "title": "Detector V2-A (view 2 vertical arm) no data",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E202-1",
+        "description": "Data cable J33 disconnected",
+        "typical_fix": "Re-seated data cable J33 at the V2-A arm and secured strain relief.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-HSHR-E202-2",
+        "description": "First board of the chain defective",
+        "typical_fix": "Replaced first detector board of arm V2-A and ran offset/gain calibration.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-HSHR-E202-3",
+        "description": "Detector interface (DIF) channel fault",
+        "typical_fix": "Replaced detector interface board and recalibrated detectors.",
+        "typical_hours": 1.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E206",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E206",
+    "title": "Detector V2-A board offset out of range",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E206-1",
+        "description": "Calibration out of date",
+        "typical_fix": "Performed detector offset and gain calibration (10.1).",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-HSHR-E206-2",
+        "description": "Defective photodiode array",
+        "typical_fix": "Replaced detector board with defective photodiode array; recalibrated.",
+        "typical_hours": 1.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E210",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E210",
+    "title": "Detector V2-A gain deviation",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E210-1",
+        "description": "Gain calibration not performed after generator replacement",
+        "typical_fix": "Ran offset/gain and step-wedge calibration after generator change.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-HSHR-E210-2",
+        "description": "Scintillator ageing",
+        "typical_fix": "Replaced two aged detector boards on arm V2-A; recalibrated.",
+        "typical_hours": 2.0
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E300",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E300",
+    "title": "Conveyor motor overload",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E300-1",
+        "description": "Belt jammed / object trapped",
+        "typical_fix": "Removed trapped object from under belt, checked rollers turn freely and belt tension 10-15 mm at 50 N.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-HSHR-E300-2",
+        "description": "Drum motor bearing failure",
+        "typical_fix": "Replaced drum motor 0.37 kW and recalibrated conveyor speed.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-HSHR-E300-3",
+        "description": "Belt over-tensioned",
+        "typical_fix": "Reset belt tension to 10-15 mm deflection at 50 N per SD-SOP-6040HR-01 step 10.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E301",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E301",
+    "title": "Conveyor inverter fault",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E301-1",
+        "description": "VFD tripped (overcurrent, overvoltage, earth fault)",
+        "typical_fix": "VFD fault code indicated internal failure; replaced frequency inverter and loaded parameters.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-HSHR-E301-2",
+        "description": "Control signal missing from SCU",
+        "typical_fix": "Repaired loose run/direction signal wire between SCU and VFD.",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E302",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E302",
+    "title": "Conveyor speed deviation",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E302-1",
+        "description": "Belt slip on drive drum",
+        "typical_fix": "Cleaned drive drum, adjusted belt tension and performed speed calibration (0.20 m/s +/-2 %).",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-HSHR-E302-2",
+        "description": "Encoder fault",
+        "typical_fix": "Replaced conveyor encoder and recalibrated speed/encoder.",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E303",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E303",
+    "title": "Belt tracking sensor activated",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E303-1",
+        "description": "Tracking misadjusted",
+        "typical_fix": "Re-tracked belt with 1/4-turn adjustments on tail-roller screws per SOP section 6-D; tracking within +/-3 mm.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-HSHR-E303-2",
+        "description": "Damaged belt edge",
+        "typical_fix": "Replaced conveyor belt per SD-SOP-6040HR-01, tracked and calibrated speed.",
+        "typical_hours": 2.0
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E308",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E308",
+    "title": "Light barrier LB1 no signal",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E308-1",
+        "description": "Cable to LB1 disconnected",
+        "typical_fix": "Reconnected M8 connector at LB1 and realigned.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSHR-E308-2",
+        "description": "Sensor defective",
+        "typical_fix": "Replaced light barrier LB1 and aligned (10.4).",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E317",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E317",
+    "title": "Conveyor encoder no pulses",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E317-1",
+        "description": "Encoder coupling loose",
+        "typical_fix": "Tightened encoder coupling set screws; pulses verified in diagnostics.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-HSHR-E317-2",
+        "description": "Encoder cable defective",
+        "typical_fix": "Replaced encoder assembly with integral cable; recalibrated.",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E409",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E409",
+    "title": "PDU fuse F6 open",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E409-1",
+        "description": "Fuse ageing",
+        "typical_fix": "Replaced PDU fuse F6 from fuse kit after insulation check (>1 Mohm).",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSHR-E409-2",
+        "description": "Short circuit downstream of F6",
+        "typical_fix": "Located chafed cable downstream of F6, repaired insulation and replaced fuse.",
+        "typical_hours": 2.0
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E500",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E500",
+    "title": "Emergency stop ES1 activated",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E500-1",
+        "description": "E-stop at tunnel entrance pressed",
+        "typical_fix": "E-stop ES1 found latched; released and reset safety circuit, instructed operator.",
+        "typical_hours": 0.3
+      },
+      {
+        "root_cause_id": "RC-HSHR-E500-2",
+        "description": "Contact block faulty",
+        "typical_fix": "Replaced E-stop contact block ES1 and tested both channels.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E508",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E508",
+    "title": "Cover interlock SW-C6 open",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E508-1",
+        "description": "Interlock switch misaligned",
+        "typical_fix": "Realigned SW-C6 actuator on exit curtain frame; tested interlock.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSHR-E508-2",
+        "description": "Switch defective",
+        "typical_fix": "Replaced cover interlock switch SW-C6 and verified dual-channel operation.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E516",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E516",
+    "title": "Lead curtain missing / damaged",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E516-1",
+        "description": "Curtain strips torn",
+        "typical_fix": "Replaced lead curtain set and verified curtain sensor; leakage survey done.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSHR-E516-2",
+        "description": "Sensor misaligned",
+        "typical_fix": "Realigned curtain presence sensor.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E607",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E607",
+    "title": "SCU I/O module 3 fault",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E607-1",
+        "description": "I/O module 3 failed",
+        "typical_fix": "Replaced SCU I/O module 3 and tested I/O.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-HSHR-E607-2",
+        "description": "Bus connector",
+        "typical_fix": "Re-seated I/O bus connector and cleaned contacts.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSHR-E705",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "code": "E705",
+    "title": "Monitor 1 not detected",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSHR-E705-1",
+        "description": "Monitor power",
+        "typical_fix": "Restored monitor power lead; image displayed.",
+        "typical_hours": 0.3
+      },
+      {
+        "root_cause_id": "RC-HSHR-E705-2",
+        "description": "DisplayPort cable / monitor failure",
+        "typical_fix": "Replaced 24 in image monitor.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E100",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E100",
+    "title": "Generator 1 (vertical view) no communication",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E100-1",
+        "description": "RS-485 cable J21 disconnected or damaged",
+        "typical_fix": "Re-seated RS-485 cable J21 at GCB-1; checked continuity.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-HSDV-E100-2",
+        "description": "GCB-1 defective",
+        "typical_fix": "Replaced generator control board GCB-1 and ran generator conditioning.",
+        "typical_hours": 2.0
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E108",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E108",
+    "title": "Generator 1 arc detected",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E108-1",
+        "description": "Generator not conditioned after long idle",
+        "typical_fix": "Ran full generator conditioning programme.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-HSDV-E108-2",
+        "description": "Oil contamination / gas bubbles",
+        "typical_fix": "Replaced X-ray generator 1 (vertical, 160 kV) and verified kV/mA.",
+        "typical_hours": 3.0
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E114",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E114",
+    "title": "Generator 1 filament open",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E114-1",
+        "description": "Tube filament broken",
+        "typical_fix": "Replaced X-ray generator 1 (vertical, 160 kV); conditioned and verified kV/mA.",
+        "typical_hours": 3.0
+      },
+      {
+        "root_cause_id": "RC-HSDV-E114-2",
+        "description": "Filament supply fault",
+        "typical_fix": "Replaced GCB-1 (filament drive).",
+        "typical_hours": 2.0
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E118",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E118",
+    "title": "Generator 1 conditioning failed",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E118-1",
+        "description": "Excessive arcing during ramp",
+        "typical_fix": "Repeated slow conditioning ramp; arcing settled.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-HSDV-E118-2",
+        "description": "Tube vacuum degradation",
+        "typical_fix": "Tube vacuum degraded; replaced generator 1.",
+        "typical_hours": 3.0
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E202",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E202",
+    "title": "Detector V2-A (view 2 vertical arm) no data",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E202-1",
+        "description": "Data cable J33 disconnected",
+        "typical_fix": "Re-seated data cable J33.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-HSDV-E202-2",
+        "description": "First board of the chain defective",
+        "typical_fix": "Replaced first detector board of arm V2-A and recalibrated.",
+        "typical_hours": 1.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E230",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E230",
+    "title": "Detector V2-A supply voltage low",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E230-1",
+        "description": "PSU-DET output low",
+        "typical_fix": "Replaced detector power supply PSU-DET; arm voltage restored.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-HSDV-E230-2",
+        "description": "Corroded supply connector",
+        "typical_fix": "Cleaned and re-terminated corroded supply connector on arm V2-A.",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E304",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E304",
+    "title": "Light barrier LB1 blocked permanently",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E304-1",
+        "description": "Dirty optics",
+        "typical_fix": "Cleaned LB1 optics; signal LED steady green.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSDV-E304-2",
+        "description": "Misaligned emitter/receiver",
+        "typical_fix": "Realigned LB1 emitter/receiver per SD-SOP-6040DV-01.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSDV-E304-3",
+        "description": "Sensor defective",
+        "typical_fix": "Replaced light barrier set LB1 per SD-SOP-6040DV-01 and aligned.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E305",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E305",
+    "title": "Light barrier LB2 blocked permanently",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E305-1",
+        "description": "Dirty optics",
+        "typical_fix": "Cleaned LB2 optics.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSDV-E305-2",
+        "description": "Sensor defective",
+        "typical_fix": "Replaced light barrier set LB2 per SOP and aligned.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E308",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E308",
+    "title": "Light barrier LB1 no signal",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E308-1",
+        "description": "Cable to LB1 disconnected",
+        "typical_fix": "Reconnected LB1 cable and checked supply.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSDV-E308-2",
+        "description": "Sensor defective",
+        "typical_fix": "Replaced light barrier set LB1 per SOP.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E309",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E309",
+    "title": "Light barrier LB2 no signal",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E309-1",
+        "description": "Sensor defective",
+        "typical_fix": "Replaced light barrier set LB2 per SOP.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSDV-E309-2",
+        "description": "Cable to LB2 disconnected",
+        "typical_fix": "Reconnected LB2 cable.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E312",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E312",
+    "title": "Light barrier LB1 intermittent",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E312-1",
+        "description": "Loose bracket at entrance (start of tunnel)",
+        "typical_fix": "Tightened LB1 bracket and realigned.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSDV-E312-2",
+        "description": "Cable flexing",
+        "typical_fix": "Replaced LB1 set (integral cable damaged by flexing).",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E405",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E405",
+    "title": "PDU fuse F2 open",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E405-1",
+        "description": "Fuse ageing",
+        "typical_fix": "Replaced PDU fuse F2.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSDV-E405-2",
+        "description": "Short circuit downstream of F2",
+        "typical_fix": "Repaired short on generator 2 24 V feed and replaced fuse F2.",
+        "typical_hours": 2.0
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E504",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E504",
+    "title": "Cover interlock SW-C2 open",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E504-1",
+        "description": "right side panel not closed",
+        "typical_fix": "Closed and secured right side panel; interlock restored.",
+        "typical_hours": 0.3
+      },
+      {
+        "root_cause_id": "RC-HSDV-E504-2",
+        "description": "Interlock switch misaligned",
+        "typical_fix": "Realigned SW-C2 actuator.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSDV-E504-3",
+        "description": "Switch defective",
+        "typical_fix": "Replaced cover interlock switch SW-C2.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E508",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E508",
+    "title": "Cover interlock SW-C6 open",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E508-1",
+        "description": "Switch defective",
+        "typical_fix": "Replaced cover interlock switch SW-C6.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSDV-E508-2",
+        "description": "Interlock switch misaligned",
+        "typical_fix": "Realigned SW-C6 actuator.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E516",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E516",
+    "title": "Lead curtain missing / damaged",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E516-1",
+        "description": "Curtain strips torn",
+        "typical_fix": "Replaced lead curtain set; radiation survey done.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E601",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E601",
+    "title": "SCU to IPC communication lost",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E601-1",
+        "description": "IPC service crashed",
+        "typical_fix": "Restarted IPC acquisition service, cleared log; communication restored.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSDV-E601-2",
+        "description": "Ethernet cable",
+        "typical_fix": "Replaced SCU-IPC Ethernet cable.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E707",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E707",
+    "title": "Licence file invalid",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E707-1",
+        "description": "Hardware ID changed after IPC replacement",
+        "typical_fix": "Requested and installed new licence file bound to replacement IPC hardware ID.",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E805",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E805",
+    "title": "iCMORE Weapons module not loaded",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E805-1",
+        "description": "Licence",
+        "typical_fix": "Installed iCMORE Weapons licence and restarted detection service.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-HSDV-E805-2",
+        "description": "GPU memory",
+        "typical_fix": "Replaced IPC graphics card (GPU memory errors).",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "HSDV-E807",
+    "model_id": "HI-SCAN-6040-DV",
+    "code": "E807",
+    "title": "iCMORE inference latency high",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-HSDV-E807-1",
+        "description": "GPU thermal throttling",
+        "typical_fix": "Cleaned IPC filters and GPU heatsink; inference latency normal.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-HSDV-E807-2",
+        "description": "Outdated iCMORE model",
+        "typical_fix": "Updated to platform software 3.6.1 / iCMORE Weapons 1.9 per SB-6040-2026-021.",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "EG60-LN-105",
+    "model_id": "EAGLE-G60",
+    "code": "LN-105",
+    "title": "AFC frequency error",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EG60-LN-105-1",
+        "description": "AFC motor stuck",
+        "typical_fix": "Replaced AFC tuner motor.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-EG60-LN-105-2",
+        "description": "Waveguide temperature unstable",
+        "typical_fix": "Restored chiller set-point; waveguide temperature stable.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "EG60-LN-117",
+    "model_id": "EAGLE-G60",
+    "code": "LN-117",
+    "title": "Pulse repetition rate error",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EG60-LN-117-1",
+        "description": "Fibre trigger link",
+        "typical_fix": "Cleaned trigger fibre connectors; PRF stable.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-EG60-LN-117-2",
+        "description": "Trigger generator",
+        "typical_fix": "Replaced trigger board.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "EG60-CL-204",
+    "model_id": "EAGLE-G60",
+    "code": "CL-204",
+    "title": "Coolant level low",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EG60-CL-204-1",
+        "description": "Leak",
+        "typical_fix": "Pump seal leaking; replaced chiller pump and topped up glycol.",
+        "typical_hours": 2.0
+      },
+      {
+        "root_cause_id": "RC-EG60-CL-204-2",
+        "description": "Evaporation",
+        "typical_fix": "Topped up coolant with glycol mix.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "EG60-DT-301",
+    "model_id": "EAGLE-G60",
+    "code": "DT-301",
+    "title": "Detector section V2 no data",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EG60-DT-301-1",
+        "description": "Section data link",
+        "typical_fix": "Replaced LC fibre patch on section V2 data link.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-EG60-DT-301-2",
+        "description": "First cassette of section",
+        "typical_fix": "Replaced first detector cassette of section V2 per RS-SOP-EG60-01 and ran dark/bright calibration.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-EG60-DT-301-3",
+        "description": "Section power supply",
+        "typical_fix": "Replaced section V2 power supply.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "EG60-DT-305",
+    "model_id": "EAGLE-G60",
+    "code": "DT-305",
+    "title": "Detector section H2 no data",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EG60-DT-305-1",
+        "description": "First cassette of section",
+        "typical_fix": "Replaced first cassette of section H2 per RS-SOP-EG60-01; calibrated.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-EG60-DT-305-2",
+        "description": "Section data link",
+        "typical_fix": "Replaced LC fibre patch on section H2.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "EG60-DT-332",
+    "model_id": "EAGLE-G60",
+    "code": "DT-332",
+    "title": "Detector section H3 overtemperature",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EG60-DT-332-1",
+        "description": "Enclosure fan failure",
+        "typical_fix": "Replaced detector enclosure fan.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-EG60-DT-332-2",
+        "description": "Heater stuck on",
+        "typical_fix": "Heater control relay freed/replaced on DAQ; temperature normal.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "EG60-MO-408",
+    "model_id": "EAGLE-G60",
+    "code": "MO-408",
+    "title": "End-of-travel limit south activated",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EG60-MO-408-1",
+        "description": "Limit switch fault",
+        "typical_fix": "Replaced end-of-travel limit switch south.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-EG60-MO-408-2",
+        "description": "Overtravel",
+        "typical_fix": "Reset overtravel and re-referenced position.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "EG60-TR-501",
+    "model_id": "EAGLE-G60",
+    "code": "TR-501",
+    "title": "Barrier exit not in position",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EG60-TR-501-1",
+        "description": "Boom broken",
+        "typical_fix": "Replaced exit barrier drive/boom.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-EG60-TR-501-2",
+        "description": "Position switch",
+        "typical_fix": "Adjusted barrier position switch.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "EM60-LN-122",
+    "model_id": "EAGLE-M60",
+    "code": "LN-122",
+    "title": "Waveguide window arc",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EM60-LN-122-1",
+        "description": "Contamination",
+        "typical_fix": "Cleaned waveguide window.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-EM60-LN-122-2",
+        "description": "Window crack",
+        "typical_fix": "Replaced cracked window gasket set and refilled SF6.",
+        "typical_hours": 3.0
+      }
+    ]
+  },
+  {
+    "fault_id": "EM60-DT-305",
+    "model_id": "EAGLE-M60",
+    "code": "DT-305",
+    "title": "Detector section B3 no data",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EM60-DT-305-1",
+        "description": "First cassette of section",
+        "typical_fix": "Replaced first detector cassette of section B3 and calibrated.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-EM60-DT-305-2",
+        "description": "Section power supply",
+        "typical_fix": "Replaced section power supply.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "EM60-HY-400",
+    "model_id": "EAGLE-M60",
+    "code": "HY-400",
+    "title": "Hydraulic pressure low",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EM60-HY-400-1",
+        "description": "Oil level low",
+        "typical_fix": "Located leaking hose fitting, topped up hydraulic oil and leak-tested per RS-SOP-EM60-01.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-EM60-HY-400-2",
+        "description": "Burst hydraulic hose",
+        "typical_fix": "Replaced burst boom hydraulic hose per RS-SOP-EM60-01; leak test passed.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-EM60-HY-400-3",
+        "description": "Relief valve",
+        "typical_fix": "Reset relief valve pressure.",
+        "typical_hours": 1.5
+      }
+    ]
+  },
+  {
+    "fault_id": "EM60-HY-401",
+    "model_id": "EAGLE-M60",
+    "code": "HY-401",
+    "title": "Hydraulic oil temperature high",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EM60-HY-401-1",
+        "description": "Cooler blocked",
+        "typical_fix": "Cleaned hydraulic oil cooler.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "EM60-HY-402",
+    "model_id": "EAGLE-M60",
+    "code": "HY-402",
+    "title": "Hydraulic filter clogged",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EM60-HY-402-1",
+        "description": "Filter element",
+        "typical_fix": "Replaced hydraulic filter element.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "EM60-HY-404",
+    "model_id": "EAGLE-M60",
+    "code": "HY-404",
+    "title": "Boom slew position sensor fault",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EM60-HY-404-1",
+        "description": "slew sensor",
+        "typical_fix": "Replaced boom slew position sensor.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-EM60-HY-404-2",
+        "description": "Slew bearing bolt preload loss",
+        "typical_fix": "Inspected slew bearing bolts per SB-EM60-2026-011; replaced 4 bolts and re-torqued set.",
+        "typical_hours": 3.0
+      },
+      {
+        "root_cause_id": "RC-EM60-HY-404-3",
+        "description": "Cable",
+        "typical_fix": "Repaired slew sensor cable.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "EM60-HY-407",
+    "model_id": "EAGLE-M60",
+    "code": "HY-407",
+    "title": "Boom mast motion time-out",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EM60-HY-407-1",
+        "description": "Valve coil",
+        "typical_fix": "Replaced proportional valve coil (mast).",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-EM60-HY-407-2",
+        "description": "Cylinder leakage",
+        "typical_fix": "Replaced mast cylinder.",
+        "typical_hours": 3.0
+      }
+    ]
+  },
+  {
+    "fault_id": "EM60-HY-408",
+    "model_id": "EAGLE-M60",
+    "code": "HY-408",
+    "title": "Boom slew motion time-out",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EM60-HY-408-1",
+        "description": "Valve coil",
+        "typical_fix": "Replaced proportional valve coil (slew).",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-EM60-HY-408-2",
+        "description": "Slew bearing bolt preload loss",
+        "typical_fix": "Applied SB-EM60-2026-011 slew bolt inspection and re-torque.",
+        "typical_hours": 3.0
+      }
+    ]
+  },
+  {
+    "fault_id": "EM60-HY-413",
+    "model_id": "EAGLE-M60",
+    "code": "HY-413",
+    "title": "Stabiliser 1 not down",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EM60-HY-413-1",
+        "description": "Stabiliser 1 sensor",
+        "typical_fix": "Replaced stabiliser 1 sensor.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-EM60-HY-413-2",
+        "description": "Soft ground",
+        "typical_fix": "Relocated vehicle to firm ground, fitted load pads.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "EM60-PW-707",
+    "model_id": "EAGLE-M60",
+    "code": "PW-707",
+    "title": "UPS battery fault",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-EM60-PW-707-1",
+        "description": "Battery",
+        "typical_fix": "Replaced UPS battery set.",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-100",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-100",
+    "title": "Processor watchdog reset",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-100-1",
+        "description": "Software exception",
+        "typical_fix": "Updated monitor software and cleared error log; no recurrence in 30 min.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-IVX3-PH-100-2",
+        "description": "Hardware fault on main board",
+        "typical_fix": "Replaced main board and restored configuration.",
+        "typical_hours": 1.5
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-102",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-102",
+    "title": "NVRAM checksum error",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-102-1",
+        "description": "NVRAM corruption",
+        "typical_fix": "Restored configuration from backup and re-saved NVRAM.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-IVX3-PH-102-2",
+        "description": "Battery (RTC) flat",
+        "typical_fix": "Replaced RTC battery CR2032 and restored configuration.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-201",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-201",
+    "title": "Display controller fault",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-201-1",
+        "description": "Display cable",
+        "typical_fix": "Re-seated display cable.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-IVX3-PH-201-2",
+        "description": "Display board",
+        "typical_fix": "Replaced display assembly.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-300",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-300",
+    "title": "AC power loss",
+    "severity": "Info",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-300-1",
+        "description": "AC adapter",
+        "typical_fix": "Replaced AC adapter M8003A.",
+        "typical_hours": 0.3
+      },
+      {
+        "root_cause_id": "RC-IVX3-PH-300-2",
+        "description": "Mains",
+        "typical_fix": "Mains outlet faulty; moved to working outlet and informed biomed.",
+        "typical_hours": 0.2
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-301",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-301",
+    "title": "Battery low",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-301-1",
+        "description": "Battery aged",
+        "typical_fix": "Replaced Li-ion battery M4607A per PH-SOP-IVX3-01 and verified capacity.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-IVX3-PH-301-2",
+        "description": "Battery near empty",
+        "typical_fix": "Battery fully charged; capacity test passed, user advised on charging.",
+        "typical_hours": 0.3
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-302",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-302",
+    "title": "Battery critically low",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-302-1",
+        "description": "Battery depleted",
+        "typical_fix": "Battery would not hold charge; replaced M4607A per SOP.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-IVX3-PH-302-2",
+        "description": "Battery unseated (weak latch spring)",
+        "typical_fix": "Battery latch spring weak; replaced battery latch assembly per SB-IVX3-2026-003.",
+        "typical_hours": 0.4
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-303",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-303",
+    "title": "Battery not charging",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-303-1",
+        "description": "Charger circuit",
+        "typical_fix": "Charger circuit on main board failed; replaced main board.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-IVX3-PH-303-2",
+        "description": "Battery end of life",
+        "typical_fix": "Battery refused charge; replaced M4607A.",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-308",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-308",
+    "title": "Battery capacity < 50 %",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-308-1",
+        "description": "Battery aged",
+        "typical_fix": "Capacity < 50 %; replaced battery M4607A per SOP and recorded capacity.",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-400",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-400",
+    "title": "ECG leads off",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-400-1",
+        "description": "Lead wire broken",
+        "typical_fix": "Replaced ECG trunk cable (5-lead).",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-IVX3-PH-400-2",
+        "description": "Electrode dry",
+        "typical_fix": "Replaced dry electrodes; trained staff on skin prep.",
+        "typical_hours": 0.3
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-402",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-402",
+    "title": "ECG arrhythmia algorithm fault",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-402-1",
+        "description": "Software error",
+        "typical_fix": "Updated software; arrhythmia algorithm restarted.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-500",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-500",
+    "title": "Ethernet link down",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-500-1",
+        "description": "Cable",
+        "typical_fix": "Replaced Ethernet cable 3 m.",
+        "typical_hours": 0.3
+      },
+      {
+        "root_cause_id": "RC-IVX3-PH-500-2",
+        "description": "PHY fault",
+        "typical_fix": "Replaced main board (PHY).",
+        "typical_hours": 1.5
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-600",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-600",
+    "title": "Alarm tone generator fault",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-600-1",
+        "description": "Speaker",
+        "typical_fix": "Replaced speaker and verified alarm audio level.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-IVX3-PH-600-2",
+        "description": "Audio IC",
+        "typical_fix": "Replaced main board (audio IC).",
+        "typical_hours": 1.5
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-601",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-601",
+    "title": "Alarm volume below minimum",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-601-1",
+        "description": "Setting",
+        "typical_fix": "Restored minimum alarm volume setting per hospital policy.",
+        "typical_hours": 0.3
+      },
+      {
+        "root_cause_id": "RC-IVX3-PH-601-2",
+        "description": "Speaker damage",
+        "typical_fix": "Replaced damaged speaker.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-701",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-701",
+    "title": "Dock latch not engaged",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-701-1",
+        "description": "Latch mechanism",
+        "typical_fix": "Replaced dock connector assembly (latch).",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "IVX3-PH-702",
+    "model_id": "INTELLIVUE-X3",
+    "code": "PH-702",
+    "title": "MMS handover failed",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVX3-PH-702-1",
+        "description": "Firmware mismatch",
+        "typical_fix": "Aligned X3 and host firmware versions.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-IVX3-PH-702-2",
+        "description": "Dock signal",
+        "typical_fix": "Replaced dock connector assembly.",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-100",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-100",
+    "title": "Processor watchdog reset",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-100-1",
+        "description": "Software exception",
+        "typical_fix": "Updated monitor software; no recurrence.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-IVMX-PH-100-2",
+        "description": "Hardware fault on main board",
+        "typical_fix": "Replaced main board.",
+        "typical_hours": 2.0
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-102",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-102",
+    "title": "NVRAM checksum error",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-102-1",
+        "description": "NVRAM corruption",
+        "typical_fix": "Restored configuration from backup.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-IVMX-PH-102-2",
+        "description": "Battery (RTC) flat",
+        "typical_fix": "Replaced RTC battery CR2032.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-110",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-110",
+    "title": "Thermal shutdown (CPU)",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-110-1",
+        "description": "Fan failure (MX750)",
+        "typical_fix": "Replaced chassis fan; CPU temperature normal.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-200",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-200",
+    "title": "Display backlight failure",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-200-1",
+        "description": "Backlight LED strip",
+        "typical_fix": "Replaced display assembly.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-201",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-201",
+    "title": "Display controller fault",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-201-1",
+        "description": "Display cable",
+        "typical_fix": "Re-seated display cable.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-IVMX-PH-201-2",
+        "description": "Display board",
+        "typical_fix": "Replaced display assembly.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-210",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-210",
+    "title": "Touchscreen not responding",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-210-1",
+        "description": "Touch firmware below v2.3 (humidity)",
+        "typical_fix": "Updated touch firmware to v2.3 per SB-IVMX750-2026-005.",
+        "typical_hours": 0.3
+      },
+      {
+        "root_cause_id": "RC-IVMX-PH-210-2",
+        "description": "pCAP controller",
+        "typical_fix": "Touch controller failed; replaced display assembly.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-211",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-211",
+    "title": "Touchscreen calibration error",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-211-1",
+        "description": "Calibration lost",
+        "typical_fix": "Ran touchscreen calibration.",
+        "typical_hours": 0.3
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-300",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-300",
+    "title": "AC power loss",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-300-1",
+        "description": "AC power input / PSU",
+        "typical_fix": "Replaced power supply board per PH-SOP-IVMX750-01.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-IVMX-PH-300-2",
+        "description": "Mains",
+        "typical_fix": "Mains outlet fault; moved to working outlet.",
+        "typical_hours": 0.2
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-301",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-301",
+    "title": "Battery low",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-301-1",
+        "description": "Battery aged",
+        "typical_fix": "Replaced bridge battery M4605A.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-302",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-302",
+    "title": "Battery critically low",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-302-1",
+        "description": "Battery depleted",
+        "typical_fix": "Replaced bridge battery M4605A.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-306",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-306",
+    "title": "Power supply fan failure",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-306-1",
+        "description": "PSU fan worn",
+        "typical_fix": "Replaced PSU fan per PH-SOP-IVMX750-01.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-307",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-307",
+    "title": "Power supply over-temperature",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-307-1",
+        "description": "PSU fan failed, PSU overheated",
+        "typical_fix": "Replaced power supply board and PSU fan per PH-SOP-IVMX750-01.",
+        "typical_hours": 1.5
+      },
+      {
+        "root_cause_id": "RC-IVMX-PH-307-2",
+        "description": "Air inlet blocked",
+        "typical_fix": "Cleared blocked air inlet and dust; PSU temperature normal.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-400",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-400",
+    "title": "ECG leads off",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-400-1",
+        "description": "Lead wire broken",
+        "typical_fix": "Replaced ECG trunk cable.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-IVMX-PH-400-2",
+        "description": "Electrode dry",
+        "typical_fix": "Replaced electrodes; trained staff.",
+        "typical_hours": 0.3
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-402",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-402",
+    "title": "ECG arrhythmia algorithm fault",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-402-1",
+        "description": "Software error",
+        "typical_fix": "Updated software.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-500",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-500",
+    "title": "Ethernet link down",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-500-1",
+        "description": "Cable",
+        "typical_fix": "Replaced Ethernet cable.",
+        "typical_hours": 0.3
+      },
+      {
+        "root_cause_id": "RC-IVMX-PH-500-2",
+        "description": "Switch port",
+        "typical_fix": "Hospital IT re-enabled switch port.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-600",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-600",
+    "title": "Alarm tone generator fault",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-600-1",
+        "description": "Speaker",
+        "typical_fix": "Replaced speaker; alarm audio verified.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "IVMX-PH-601",
+    "model_id": "INTELLIVUE-MX750",
+    "code": "PH-601",
+    "title": "Alarm volume below minimum",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-IVMX-PH-601-1",
+        "description": "Setting",
+        "typical_fix": "Restored minimum alarm volume.",
+        "typical_hours": 0.3
+      },
+      {
+        "root_cause_id": "RC-IVMX-PH-601-2",
+        "description": "Speaker damage",
+        "typical_fix": "Replaced speaker.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-100",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-100",
+    "title": "Corona discharge failure",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-100-1",
+        "description": "Corona needle worn",
+        "typical_fix": "Replaced corona needle assembly; verification test passed.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-I4DX-RS-100-2",
+        "description": "HV supply fault",
+        "typical_fix": "Replaced power board (HV supply) and verified HV.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-I4DX-RS-100-3",
+        "description": "Corona assembly contaminated",
+        "typical_fix": "Cleaned corona assembly.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-101",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-101",
+    "title": "IMS cell temperature out of range",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-101-1",
+        "description": "Heater element",
+        "typical_fix": "Replaced IMS cell assembly; cell temperature verified.",
+        "typical_hours": 2.0
+      },
+      {
+        "root_cause_id": "RC-I4DX-RS-101-2",
+        "description": "Temperature sensor",
+        "typical_fix": "Replaced IMS cell assembly (sensor integral).",
+        "typical_hours": 2.0
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-105",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-105",
+    "title": "Drift gas flow low",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-105-1",
+        "description": "Dryer cartridge exhausted",
+        "typical_fix": "Replaced dryer cartridge per RS-SOP-ITM4DX-01; flow restored.",
+        "typical_hours": 0.3
+      },
+      {
+        "root_cause_id": "RC-I4DX-RS-105-2",
+        "description": "Pump fault",
+        "typical_fix": "Replaced diaphragm pump and verified flow rate.",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-140",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-140",
+    "title": "Desorber temperature low",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-140-1",
+        "description": "Desorber heater thermal fuse (affected lot)",
+        "typical_fix": "Replaced desorber heater thermal fuse per SB-ITM4DX-2026-004; desorber temperature verified.",
+        "typical_hours": 0.5
+      },
+      {
+        "root_cause_id": "RC-I4DX-RS-140-2",
+        "description": "Heater element open",
+        "typical_fix": "Replaced desorber assembly.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-141",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-141",
+    "title": "Desorber temperature high",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-141-1",
+        "description": "Temperature sensor",
+        "typical_fix": "Replaced desorber assembly (sensor integral).",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-I4DX-RS-141-2",
+        "description": "Control relay stuck",
+        "typical_fix": "Replaced power board (heater relay).",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-160",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-160",
+    "title": "Dryer cartridge exhausted",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-160-1",
+        "description": "Cartridge saturated",
+        "typical_fix": "Replaced dryer cartridge per RS-SOP-ITM4DX-01.",
+        "typical_hours": 0.3
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-161",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-161",
+    "title": "Drift gas humidity high",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-161-1",
+        "description": "Dryer exhausted",
+        "typical_fix": "Replaced dryer cartridge per RS-SOP-ITM4DX-01; humidity normal.",
+        "typical_hours": 0.3
+      },
+      {
+        "root_cause_id": "RC-I4DX-RS-161-2",
+        "description": "Seal leak",
+        "typical_fix": "Desorber seal leaking; replaced desorber assembly.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-201",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-201",
+    "title": "Touchscreen not responding",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-201-1",
+        "description": "Controller fault",
+        "typical_fix": "Replaced display assembly and calibrated touch.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-I4DX-RS-201-2",
+        "description": "Cable",
+        "typical_fix": "Re-seated display cable.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-300",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-300",
+    "title": "AC power loss",
+    "severity": "Info",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-300-1",
+        "description": "AC cable",
+        "typical_fix": "Replaced customer AC cable (customer stock).",
+        "typical_hours": 0.2
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-301",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-301",
+    "title": "Battery low",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-301-1",
+        "description": "Battery depleted",
+        "typical_fix": "Replaced battery and ran capacity test.",
+        "typical_hours": 0.3
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-400",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-400",
+    "title": "Calibration expired",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-400-1",
+        "description": "Interval exceeded",
+        "typical_fix": "Performed standard calibration and verification test.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-401",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-401",
+    "title": "Calibration failed",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-401-1",
+        "description": "Cell contaminated",
+        "typical_fix": "Ran bake-out/clean-down cycle and recalibrated.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-I4DX-RS-401-2",
+        "description": "Wrong calibrant",
+        "typical_fix": "Recalibrated with correct calibrant swab.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-500",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-500",
+    "title": "Lid switch fault",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-500-1",
+        "description": "Switch",
+        "typical_fix": "Replaced handle/lid assembly with switch.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "I4DX-RS-501",
+    "model_id": "ITEMISER-4DX",
+    "code": "RS-501",
+    "title": "Lid hinge stiff",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I4DX-RS-501-1",
+        "description": "Hinge wear",
+        "typical_fix": "Replaced handle/lid assembly.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "I5X-RS-100",
+    "model_id": "ITEMISER-5X",
+    "code": "RS-100",
+    "title": "Corona discharge failure",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I5X-RS-100-1",
+        "description": "Corona needle worn",
+        "typical_fix": "Replaced corona needle assembly.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-I5X-RS-100-2",
+        "description": "HV supply fault",
+        "typical_fix": "Replaced power board (HV supply).",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "I5X-RS-101",
+    "model_id": "ITEMISER-5X",
+    "code": "RS-101",
+    "title": "IMS cell temperature out of range",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I5X-RS-101-1",
+        "description": "Heater element",
+        "typical_fix": "Replaced IMS cell assembly.",
+        "typical_hours": 2.0
+      }
+    ]
+  },
+  {
+    "fault_id": "I5X-RS-140",
+    "model_id": "ITEMISER-5X",
+    "code": "RS-140",
+    "title": "Desorber temperature low",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I5X-RS-140-1",
+        "description": "Temperature sensor",
+        "typical_fix": "Replaced desorber assembly.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-I5X-RS-140-2",
+        "description": "Contaminated anvil (poor contact)",
+        "typical_fix": "Cleaned desorber and replaced anvil pad per RS-SOP-ITM5X-01.",
+        "typical_hours": 0.4
+      }
+    ]
+  },
+  {
+    "fault_id": "I5X-RS-141",
+    "model_id": "ITEMISER-5X",
+    "code": "RS-141",
+    "title": "Desorber temperature high",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I5X-RS-141-1",
+        "description": "Temperature sensor",
+        "typical_fix": "Replaced desorber assembly.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-I5X-RS-141-2",
+        "description": "Control relay stuck",
+        "typical_fix": "Replaced power board.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "I5X-RS-142",
+    "model_id": "ITEMISER-5X",
+    "code": "RS-142",
+    "title": "Desorber anvil worn",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I5X-RS-142-1",
+        "description": "Wear > 20,000 cycles",
+        "typical_fix": "Replaced anvil pad per RS-SOP-ITM5X-01; verification passed.",
+        "typical_hours": 0.4
+      }
+    ]
+  },
+  {
+    "fault_id": "I5X-RS-160",
+    "model_id": "ITEMISER-5X",
+    "code": "RS-160",
+    "title": "Dryer regeneration failed",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I5X-RS-160-1",
+        "description": "Valve stuck",
+        "typical_fix": "Updated firmware to 5.1.0, replaced dryer solenoid valve and leak-checked per SB-ITM5X-2026-006.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-I5X-RS-160-2",
+        "description": "Heater element",
+        "typical_fix": "Replaced regenerative dryer assembly.",
+        "typical_hours": 1.0
+      }
+    ]
+  },
+  {
+    "fault_id": "I5X-RS-161",
+    "model_id": "ITEMISER-5X",
+    "code": "RS-161",
+    "title": "Drift gas humidity high",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I5X-RS-161-1",
+        "description": "Dryer valve not closing (firmware < 5.1.0)",
+        "typical_fix": "Updated firmware to 5.1.0 and leak-checked dryer per SB-ITM5X-2026-006.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-I5X-RS-161-2",
+        "description": "Dryer exhausted",
+        "typical_fix": "Replaced regenerative dryer assembly.",
+        "typical_hours": 1.0
+      },
+      {
+        "root_cause_id": "RC-I5X-RS-161-3",
+        "description": "High ambient humidity",
+        "typical_fix": "Ambient > 80 % RH; relocated unit away from door and ran regeneration.",
+        "typical_hours": 0.3
+      }
+    ]
+  },
+  {
+    "fault_id": "I5X-RS-172",
+    "model_id": "ITEMISER-5X",
+    "code": "RS-172",
+    "title": "Dryer valve stuck open",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I5X-RS-172-1",
+        "description": "Solenoid fault",
+        "typical_fix": "Replaced dryer solenoid valve assembly and leak-checked per SB-ITM5X-2026-006.",
+        "typical_hours": 0.8
+      }
+    ]
+  },
+  {
+    "fault_id": "I5X-RS-200",
+    "model_id": "ITEMISER-5X",
+    "code": "RS-200",
+    "title": "Main CPU fault",
+    "severity": "Critical",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I5X-RS-200-1",
+        "description": "Software exception",
+        "typical_fix": "Reinstalled firmware 5.1.0.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-I5X-RS-200-2",
+        "description": "Hardware fault",
+        "typical_fix": "Replaced CPU board.",
+        "typical_hours": 1.5
+      }
+    ]
+  },
+  {
+    "fault_id": "I5X-RS-201",
+    "model_id": "ITEMISER-5X",
+    "code": "RS-201",
+    "title": "Touchscreen not responding",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I5X-RS-201-1",
+        "description": "Controller fault",
+        "typical_fix": "Replaced display assembly.",
+        "typical_hours": 0.8
+      },
+      {
+        "root_cause_id": "RC-I5X-RS-201-2",
+        "description": "ESD",
+        "typical_fix": "Power-cycled after ESD event; touch recovered.",
+        "typical_hours": 0.3
+      }
+    ]
+  },
+  {
+    "fault_id": "I5X-RS-301",
+    "model_id": "ITEMISER-5X",
+    "code": "RS-301",
+    "title": "Battery low",
+    "severity": "Major",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I5X-RS-301-1",
+        "description": "Battery depleted",
+        "typical_fix": "Replaced battery.",
+        "typical_hours": 0.3
+      }
+    ]
+  },
+  {
+    "fault_id": "I5X-RS-500",
+    "model_id": "ITEMISER-5X",
+    "code": "RS-500",
+    "title": "Lid switch fault",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I5X-RS-500-1",
+        "description": "Magnet",
+        "typical_fix": "Repositioned lid magnet.",
+        "typical_hours": 0.3
+      },
+      {
+        "root_cause_id": "RC-I5X-RS-500-2",
+        "description": "Switch",
+        "typical_fix": "Replaced handle/lid assembly.",
+        "typical_hours": 0.5
+      }
+    ]
+  },
+  {
+    "fault_id": "I5X-RS-501",
+    "model_id": "ITEMISER-5X",
+    "code": "RS-501",
+    "title": "Lid hinge stiff",
+    "severity": "Minor",
+    "root_causes": [
+      {
+        "root_cause_id": "RC-I5X-RS-501-1",
+        "description": "Hinge wear",
+        "typical_fix": "Replaced handle/lid assembly.",
+        "typical_hours": 0.5
+      }
+    ]
+  }
+]

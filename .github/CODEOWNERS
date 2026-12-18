@@ -1,0 +1,50 @@
+# Owners from team/SSOT.md section 2. The LAST matching line wins.
+# M1 = @SiddharajShirke  M2 = @toharegauri  M3 = @fatemaparkar  M4 = @priyanshu-parkar  M5 = @deepali-parkar
+# M4 also co-owns the contracts the frontend builds on: C1 (API) and C4 (states). Master plan Part 6.1 needs M4 to approve changes to them.
+
+# Everything not listed below falls back to M4 as well (the foundation lines further down override this).
+*                                      @priyanshu-parkar
+
+# ---- domain: owners per SSOT ----
+/app/modules/auth/                     @toharegauri @priyanshu-parkar
+/app/modules/core/                     @toharegauri @priyanshu-parkar
+/app/modules/mock_sms/                 @toharegauri @priyanshu-parkar
+/app/modules/tool_gateway/             @toharegauri @priyanshu-parkar
+/app/modules/sync/                     @toharegauri @priyanshu-parkar
+/app/modules/mcp/                      @toharegauri @priyanshu-parkar
+/app/modules/mcp/servers/knowledge/    @SiddharajShirke @priyanshu-parkar
+/app/modules/tickets/                  @fatemaparkar @priyanshu-parkar
+/app/modules/notifications/            @fatemaparkar @priyanshu-parkar
+/app/modules/agents/                   @fatemaparkar @priyanshu-parkar
+/app/modules/agents/graphs/intake/     @deepali-parkar @priyanshu-parkar
+/app/modules/images/                   @deepali-parkar @priyanshu-parkar
+/app/modules/retrieval/                @SiddharajShirke @priyanshu-parkar
+/app/modules/learning/                 @SiddharajShirke @priyanshu-parkar
+/app/modules/feedback/                 @SiddharajShirke @priyanshu-parkar
+/app/jobs/handlers/                    @fatemaparkar @priyanshu-parkar
+/prompts/                              @fatemaparkar @priyanshu-parkar
+/spec/states.yaml                      @fatemaparkar @priyanshu-parkar
+/config/registry.yaml                  @toharegauri @priyanshu-parkar
+/contracts/openapi/                    @SiddharajShirke @priyanshu-parkar
+/contracts/mcp/sms-mcp.json            @toharegauri @priyanshu-parkar
+/contracts/mcp/knowledge-mcp.json      @SiddharajShirke @priyanshu-parkar
+/contracts/index_schema.json           @SiddharajShirke @priyanshu-parkar
+/contracts/jobs.yaml                   @fatemaparkar @priyanshu-parkar
+/fixtures/                             @deepali-parkar @priyanshu-parkar
+/scripts/seed/                         @deepali-parkar @priyanshu-parkar
+/eval/                                 @deepali-parkar @priyanshu-parkar
+/infra/                                @deepali-parkar @priyanshu-parkar
+/app/db/migrations/versions/           @SiddharajShirke @priyanshu-parkar
+/team/                                 @SiddharajShirke @priyanshu-parkar
+
+# ---- foundation (docs/FOUNDATION.md): M1 only. These lines come last so they win. ----
+/app/main.py                           @SiddharajShirke
+/app/core/                             @SiddharajShirke
+/app/db/                               @SiddharajShirke
+/app/providers/                        @SiddharajShirke
+/app/jobs/runner.py                    @SiddharajShirke
+/app/jobs/registry.py                  @SiddharajShirke
+/scripts/db_init.py                    @SiddharajShirke
+/scripts/check_contract_versions.py    @SiddharajShirke
+/.github/                              @SiddharajShirke
+/docs/FOUNDATION.md                    @SiddharajShirke

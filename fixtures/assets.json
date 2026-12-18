@@ -1,0 +1,1010 @@
+[
+  {
+    "asset_id": "a-1",
+    "site_id": "s-1",
+    "model_id": "m-x100",
+    "serial_no": "SN-SAMPLE-0001",
+    "qr_code": "QR-SAMPLE-0001",
+    "install_date": "2025-01-15"
+  },
+  {
+    "asset_id": "a-2",
+    "site_id": "s-2",
+    "model_id": "m-p200",
+    "serial_no": "SN-SAMPLE-0002",
+    "qr_code": "QR-SAMPLE-0002",
+    "install_date": "2025-01-15"
+  },
+  {
+    "asset_id": "a-3",
+    "site_id": "s-3",
+    "model_id": "m-x100",
+    "serial_no": "SN-SAMPLE-0003",
+    "qr_code": "QR-SAMPLE-0003",
+    "install_date": "2025-01-15"
+  },
+  {
+    "asset_id": "a-4",
+    "site_id": "s-1",
+    "model_id": "m-p200",
+    "serial_no": "SN-SAMPLE-0004",
+    "qr_code": "QR-SAMPLE-0004",
+    "install_date": "2025-01-15"
+  },
+  {
+    "asset_id": "a-5",
+    "site_id": "s-2",
+    "model_id": "m-x100",
+    "serial_no": "SN-SAMPLE-0005",
+    "qr_code": "QR-SAMPLE-0005",
+    "install_date": "2025-01-15"
+  },
+  {
+    "asset_id": "a-6",
+    "site_id": "s-3",
+    "model_id": "m-p200",
+    "serial_no": "SN-SAMPLE-0006",
+    "qr_code": "QR-SAMPLE-0006",
+    "install_date": "2025-01-15"
+  },
+  {
+    "asset_id": "AST-0001",
+    "site_id": "SITE-001",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2142",
+    "qr_code": "QR-AST-0001-64HR-2142",
+    "install_date": "2020-04-26"
+  },
+  {
+    "asset_id": "AST-0002",
+    "site_id": "SITE-001",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2165",
+    "qr_code": "QR-AST-0002-64HR-2165",
+    "install_date": "2025-05-26"
+  },
+  {
+    "asset_id": "AST-0003",
+    "site_id": "SITE-001",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-0825",
+    "qr_code": "QR-AST-0003-64DV-0825",
+    "install_date": "2020-12-07"
+  },
+  {
+    "asset_id": "AST-0004",
+    "site_id": "SITE-001",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-0884",
+    "qr_code": "QR-AST-0004-64DV-0884",
+    "install_date": "2022-11-07"
+  },
+  {
+    "asset_id": "AST-0005",
+    "site_id": "SITE-001",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5026",
+    "qr_code": "QR-AST-0005-ITM4-5026",
+    "install_date": "2020-10-04"
+  },
+  {
+    "asset_id": "AST-0006",
+    "site_id": "SITE-001",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3025",
+    "qr_code": "QR-AST-0006-ITM5-3025",
+    "install_date": "2025-04-10"
+  },
+  {
+    "asset_id": "AST-0007",
+    "site_id": "SITE-002",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2196",
+    "qr_code": "QR-AST-0007-64HR-2196",
+    "install_date": "2023-10-10"
+  },
+  {
+    "asset_id": "AST-0008",
+    "site_id": "SITE-002",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2215",
+    "qr_code": "QR-AST-0008-64HR-2215",
+    "install_date": "2022-12-24"
+  },
+  {
+    "asset_id": "AST-0009",
+    "site_id": "SITE-002",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-0925",
+    "qr_code": "QR-AST-0009-64DV-0925",
+    "install_date": "2022-03-20"
+  },
+  {
+    "asset_id": "AST-0010",
+    "site_id": "SITE-002",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-0949",
+    "qr_code": "QR-AST-0010-64DV-0949",
+    "install_date": "2021-11-26"
+  },
+  {
+    "asset_id": "AST-0011",
+    "site_id": "SITE-002",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5045",
+    "qr_code": "QR-AST-0011-ITM4-5045",
+    "install_date": "2019-07-16"
+  },
+  {
+    "asset_id": "AST-0012",
+    "site_id": "SITE-002",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3047",
+    "qr_code": "QR-AST-0012-ITM5-3047",
+    "install_date": "2021-07-02"
+  },
+  {
+    "asset_id": "AST-0013",
+    "site_id": "SITE-003",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2235",
+    "qr_code": "QR-AST-0013-64HR-2235",
+    "install_date": "2019-06-27"
+  },
+  {
+    "asset_id": "AST-0014",
+    "site_id": "SITE-003",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2261",
+    "qr_code": "QR-AST-0014-64HR-2261",
+    "install_date": "2023-09-12"
+  },
+  {
+    "asset_id": "AST-0015",
+    "site_id": "SITE-003",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2284",
+    "qr_code": "QR-AST-0015-64HR-2284",
+    "install_date": "2020-02-25"
+  },
+  {
+    "asset_id": "AST-0016",
+    "site_id": "SITE-003",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-0966",
+    "qr_code": "QR-AST-0016-64DV-0966",
+    "install_date": "2023-10-16"
+  },
+  {
+    "asset_id": "AST-0017",
+    "site_id": "SITE-003",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5069",
+    "qr_code": "QR-AST-0017-ITM4-5069",
+    "install_date": "2023-05-12"
+  },
+  {
+    "asset_id": "AST-0018",
+    "site_id": "SITE-003",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3082",
+    "qr_code": "QR-AST-0018-ITM5-3082",
+    "install_date": "2023-02-13"
+  },
+  {
+    "asset_id": "AST-0019",
+    "site_id": "SITE-004",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2337",
+    "qr_code": "QR-AST-0019-64HR-2337",
+    "install_date": "2024-07-14"
+  },
+  {
+    "asset_id": "AST-0020",
+    "site_id": "SITE-004",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2391",
+    "qr_code": "QR-AST-0020-64HR-2391",
+    "install_date": "2019-08-30"
+  },
+  {
+    "asset_id": "AST-0021",
+    "site_id": "SITE-004",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5087",
+    "qr_code": "QR-AST-0021-ITM4-5087",
+    "install_date": "2020-07-31"
+  },
+  {
+    "asset_id": "AST-0022",
+    "site_id": "SITE-004",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3114",
+    "qr_code": "QR-AST-0022-ITM5-3114",
+    "install_date": "2022-02-23"
+  },
+  {
+    "asset_id": "AST-0023",
+    "site_id": "SITE-005",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2407",
+    "qr_code": "QR-AST-0023-64HR-2407",
+    "install_date": "2020-11-27"
+  },
+  {
+    "asset_id": "AST-0024",
+    "site_id": "SITE-005",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2466",
+    "qr_code": "QR-AST-0024-64HR-2466",
+    "install_date": "2019-06-29"
+  },
+  {
+    "asset_id": "AST-0025",
+    "site_id": "SITE-005",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5133",
+    "qr_code": "QR-AST-0025-ITM4-5133",
+    "install_date": "2023-06-30"
+  },
+  {
+    "asset_id": "AST-0026",
+    "site_id": "SITE-005",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3143",
+    "qr_code": "QR-AST-0026-ITM5-3143",
+    "install_date": "2023-04-14"
+  },
+  {
+    "asset_id": "AST-0027",
+    "site_id": "SITE-006",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2494",
+    "qr_code": "QR-AST-0027-64HR-2494",
+    "install_date": "2025-05-28"
+  },
+  {
+    "asset_id": "AST-0028",
+    "site_id": "SITE-006",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2518",
+    "qr_code": "QR-AST-0028-64HR-2518",
+    "install_date": "2023-09-23"
+  },
+  {
+    "asset_id": "AST-0029",
+    "site_id": "SITE-006",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5151",
+    "qr_code": "QR-AST-0029-ITM4-5151",
+    "install_date": "2020-03-08"
+  },
+  {
+    "asset_id": "AST-0030",
+    "site_id": "SITE-006",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3189",
+    "qr_code": "QR-AST-0030-ITM5-3189",
+    "install_date": "2019-08-25"
+  },
+  {
+    "asset_id": "AST-0031",
+    "site_id": "SITE-007",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2564",
+    "qr_code": "QR-AST-0031-64HR-2564",
+    "install_date": "2021-05-23"
+  },
+  {
+    "asset_id": "AST-0032",
+    "site_id": "SITE-007",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2601",
+    "qr_code": "QR-AST-0032-64HR-2601",
+    "install_date": "2020-11-27"
+  },
+  {
+    "asset_id": "AST-0033",
+    "site_id": "SITE-007",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5160",
+    "qr_code": "QR-AST-0033-ITM4-5160",
+    "install_date": "2019-06-06"
+  },
+  {
+    "asset_id": "AST-0034",
+    "site_id": "SITE-007",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3223",
+    "qr_code": "QR-AST-0034-ITM5-3223",
+    "install_date": "2023-03-05"
+  },
+  {
+    "asset_id": "AST-0035",
+    "site_id": "SITE-008",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2633",
+    "qr_code": "QR-AST-0035-64HR-2633",
+    "install_date": "2022-06-05"
+  },
+  {
+    "asset_id": "AST-0036",
+    "site_id": "SITE-008",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2666",
+    "qr_code": "QR-AST-0036-64HR-2666",
+    "install_date": "2024-09-17"
+  },
+  {
+    "asset_id": "AST-0037",
+    "site_id": "SITE-008",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5193",
+    "qr_code": "QR-AST-0037-ITM4-5193",
+    "install_date": "2020-10-16"
+  },
+  {
+    "asset_id": "AST-0038",
+    "site_id": "SITE-008",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3234",
+    "qr_code": "QR-AST-0038-ITM5-3234",
+    "install_date": "2023-08-10"
+  },
+  {
+    "asset_id": "AST-0039",
+    "site_id": "SITE-009",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2682",
+    "qr_code": "QR-AST-0039-64HR-2682",
+    "install_date": "2019-12-02"
+  },
+  {
+    "asset_id": "AST-0040",
+    "site_id": "SITE-009",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2710",
+    "qr_code": "QR-AST-0040-64HR-2710",
+    "install_date": "2024-12-28"
+  },
+  {
+    "asset_id": "AST-0041",
+    "site_id": "SITE-009",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5206",
+    "qr_code": "QR-AST-0041-ITM4-5206",
+    "install_date": "2020-06-02"
+  },
+  {
+    "asset_id": "AST-0042",
+    "site_id": "SITE-010",
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "serial_no": "64HR-2770",
+    "qr_code": "QR-AST-0042-64HR-2770",
+    "install_date": "2023-10-29"
+  },
+  {
+    "asset_id": "AST-0043",
+    "site_id": "SITE-010",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-1013",
+    "qr_code": "QR-AST-0043-64DV-1013",
+    "install_date": "2023-02-15"
+  },
+  {
+    "asset_id": "AST-0044",
+    "site_id": "SITE-010",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3248",
+    "qr_code": "QR-AST-0044-ITM5-3248",
+    "install_date": "2025-04-23"
+  },
+  {
+    "asset_id": "AST-0045",
+    "site_id": "SITE-011",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-1074",
+    "qr_code": "QR-AST-0045-64DV-1074",
+    "install_date": "2023-12-17"
+  },
+  {
+    "asset_id": "AST-0046",
+    "site_id": "SITE-011",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-1083",
+    "qr_code": "QR-AST-0046-64DV-1083",
+    "install_date": "2022-04-23"
+  },
+  {
+    "asset_id": "AST-0047",
+    "site_id": "SITE-011",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-1114",
+    "qr_code": "QR-AST-0047-64DV-1114",
+    "install_date": "2025-03-19"
+  },
+  {
+    "asset_id": "AST-0048",
+    "site_id": "SITE-011",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5251",
+    "qr_code": "QR-AST-0048-ITM4-5251",
+    "install_date": "2022-10-16"
+  },
+  {
+    "asset_id": "AST-0049",
+    "site_id": "SITE-011",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3270",
+    "qr_code": "QR-AST-0049-ITM5-3270",
+    "install_date": "2019-07-10"
+  },
+  {
+    "asset_id": "AST-0050",
+    "site_id": "SITE-012",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-1131",
+    "qr_code": "QR-AST-0050-64DV-1131",
+    "install_date": "2024-08-18"
+  },
+  {
+    "asset_id": "AST-0051",
+    "site_id": "SITE-012",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-1158",
+    "qr_code": "QR-AST-0051-64DV-1158",
+    "install_date": "2023-12-05"
+  },
+  {
+    "asset_id": "AST-0052",
+    "site_id": "SITE-012",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5273",
+    "qr_code": "QR-AST-0052-ITM4-5273",
+    "install_date": "2022-08-05"
+  },
+  {
+    "asset_id": "AST-0053",
+    "site_id": "SITE-013",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-1202",
+    "qr_code": "QR-AST-0053-64DV-1202",
+    "install_date": "2024-10-03"
+  },
+  {
+    "asset_id": "AST-0054",
+    "site_id": "SITE-013",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-1252",
+    "qr_code": "QR-AST-0054-64DV-1252",
+    "install_date": "2021-09-04"
+  },
+  {
+    "asset_id": "AST-0055",
+    "site_id": "SITE-013",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3321",
+    "qr_code": "QR-AST-0055-ITM5-3321",
+    "install_date": "2025-05-30"
+  },
+  {
+    "asset_id": "AST-0056",
+    "site_id": "SITE-014",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-1292",
+    "qr_code": "QR-AST-0056-64DV-1292",
+    "install_date": "2022-06-20"
+  },
+  {
+    "asset_id": "AST-0057",
+    "site_id": "SITE-014",
+    "model_id": "HI-SCAN-6040-DV",
+    "serial_no": "64DV-1345",
+    "qr_code": "QR-AST-0057-64DV-1345",
+    "install_date": "2022-09-27"
+  },
+  {
+    "asset_id": "AST-0058",
+    "site_id": "SITE-014",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5311",
+    "qr_code": "QR-AST-0058-ITM4-5311",
+    "install_date": "2021-05-28"
+  },
+  {
+    "asset_id": "AST-0059",
+    "site_id": "SITE-014",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3359",
+    "qr_code": "QR-AST-0059-ITM5-3359",
+    "install_date": "2022-10-06"
+  },
+  {
+    "asset_id": "AST-0060",
+    "site_id": "SITE-015",
+    "model_id": "EAGLE-G60",
+    "serial_no": "EG60-0414",
+    "qr_code": "QR-AST-0060-EG60-0414",
+    "install_date": "2023-05-30"
+  },
+  {
+    "asset_id": "AST-0061",
+    "site_id": "SITE-015",
+    "model_id": "EAGLE-G60",
+    "serial_no": "EG60-0465",
+    "qr_code": "QR-AST-0061-EG60-0465",
+    "install_date": "2021-07-11"
+  },
+  {
+    "asset_id": "AST-0062",
+    "site_id": "SITE-015",
+    "model_id": "EAGLE-M60",
+    "serial_no": "EM60-0300",
+    "qr_code": "QR-AST-0062-EM60-0300",
+    "install_date": "2021-04-13"
+  },
+  {
+    "asset_id": "AST-0063",
+    "site_id": "SITE-015",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5329",
+    "qr_code": "QR-AST-0063-ITM4-5329",
+    "install_date": "2019-06-12"
+  },
+  {
+    "asset_id": "AST-0064",
+    "site_id": "SITE-016",
+    "model_id": "EAGLE-G60",
+    "serial_no": "EG60-0479",
+    "qr_code": "QR-AST-0064-EG60-0479",
+    "install_date": "2020-02-04"
+  },
+  {
+    "asset_id": "AST-0065",
+    "site_id": "SITE-016",
+    "model_id": "EAGLE-G60",
+    "serial_no": "EG60-0501",
+    "qr_code": "QR-AST-0065-EG60-0501",
+    "install_date": "2024-11-07"
+  },
+  {
+    "asset_id": "AST-0066",
+    "site_id": "SITE-016",
+    "model_id": "EAGLE-M60",
+    "serial_no": "EM60-0336",
+    "qr_code": "QR-AST-0066-EM60-0336",
+    "install_date": "2020-06-13"
+  },
+  {
+    "asset_id": "AST-0067",
+    "site_id": "SITE-017",
+    "model_id": "EAGLE-G60",
+    "serial_no": "EG60-0519",
+    "qr_code": "QR-AST-0067-EG60-0519",
+    "install_date": "2021-10-22"
+  },
+  {
+    "asset_id": "AST-0068",
+    "site_id": "SITE-017",
+    "model_id": "EAGLE-M60",
+    "serial_no": "EM60-0373",
+    "qr_code": "QR-AST-0068-EM60-0373",
+    "install_date": "2024-06-12"
+  },
+  {
+    "asset_id": "AST-0069",
+    "site_id": "SITE-017",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3408",
+    "qr_code": "QR-AST-0069-ITM5-3408",
+    "install_date": "2024-12-10"
+  },
+  {
+    "asset_id": "AST-0070",
+    "site_id": "SITE-018",
+    "model_id": "EAGLE-G60",
+    "serial_no": "EG60-0529",
+    "qr_code": "QR-AST-0070-EG60-0529",
+    "install_date": "2021-12-18"
+  },
+  {
+    "asset_id": "AST-0071",
+    "site_id": "SITE-018",
+    "model_id": "EAGLE-M60",
+    "serial_no": "EM60-0392",
+    "qr_code": "QR-AST-0071-EM60-0392",
+    "install_date": "2024-07-28"
+  },
+  {
+    "asset_id": "AST-0072",
+    "site_id": "SITE-018",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5350",
+    "qr_code": "QR-AST-0072-ITM4-5350",
+    "install_date": "2021-02-11"
+  },
+  {
+    "asset_id": "AST-0073",
+    "site_id": "SITE-019",
+    "model_id": "EAGLE-G60",
+    "serial_no": "EG60-0558",
+    "qr_code": "QR-AST-0073-EG60-0558",
+    "install_date": "2025-03-24"
+  },
+  {
+    "asset_id": "AST-0074",
+    "site_id": "SITE-019",
+    "model_id": "EAGLE-M60",
+    "serial_no": "EM60-0414",
+    "qr_code": "QR-AST-0074-EM60-0414",
+    "install_date": "2021-01-03"
+  },
+  {
+    "asset_id": "AST-0075",
+    "site_id": "SITE-019",
+    "model_id": "EAGLE-M60",
+    "serial_no": "EM60-0433",
+    "qr_code": "QR-AST-0075-EM60-0433",
+    "install_date": "2020-01-03"
+  },
+  {
+    "asset_id": "AST-0076",
+    "site_id": "SITE-019",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3421",
+    "qr_code": "QR-AST-0076-ITM5-3421",
+    "install_date": "2019-09-23"
+  },
+  {
+    "asset_id": "AST-0077",
+    "site_id": "SITE-020",
+    "model_id": "EAGLE-M60",
+    "serial_no": "EM60-0442",
+    "qr_code": "QR-AST-0077-EM60-0442",
+    "install_date": "2019-11-03"
+  },
+  {
+    "asset_id": "AST-0078",
+    "site_id": "SITE-020",
+    "model_id": "EAGLE-M60",
+    "serial_no": "EM60-0499",
+    "qr_code": "QR-AST-0078-EM60-0499",
+    "install_date": "2021-10-02"
+  },
+  {
+    "asset_id": "AST-0079",
+    "site_id": "SITE-020",
+    "model_id": "ITEMISER-4DX",
+    "serial_no": "ITM4-5367",
+    "qr_code": "QR-AST-0079-ITM4-5367",
+    "install_date": "2024-03-15"
+  },
+  {
+    "asset_id": "AST-0080",
+    "site_id": "SITE-020",
+    "model_id": "ITEMISER-5X",
+    "serial_no": "ITM5-3477",
+    "qr_code": "QR-AST-0080-ITM5-3477",
+    "install_date": "2024-06-16"
+  },
+  {
+    "asset_id": "AST-0081",
+    "site_id": "SITE-021",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0137",
+    "qr_code": "QR-AST-0081-DE-5410-0137",
+    "install_date": "2022-05-02"
+  },
+  {
+    "asset_id": "AST-0082",
+    "site_id": "SITE-021",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0157",
+    "qr_code": "QR-AST-0082-DE-5410-0157",
+    "install_date": "2023-11-23"
+  },
+  {
+    "asset_id": "AST-0083",
+    "site_id": "SITE-021",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0225",
+    "qr_code": "QR-AST-0083-DE-8390-0225",
+    "install_date": "2021-01-07"
+  },
+  {
+    "asset_id": "AST-0084",
+    "site_id": "SITE-021",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0246",
+    "qr_code": "QR-AST-0084-DE-8390-0246",
+    "install_date": "2022-02-01"
+  },
+  {
+    "asset_id": "AST-0085",
+    "site_id": "SITE-022",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0195",
+    "qr_code": "QR-AST-0085-DE-5410-0195",
+    "install_date": "2025-02-28"
+  },
+  {
+    "asset_id": "AST-0086",
+    "site_id": "SITE-022",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0241",
+    "qr_code": "QR-AST-0086-DE-5410-0241",
+    "install_date": "2019-06-24"
+  },
+  {
+    "asset_id": "AST-0087",
+    "site_id": "SITE-022",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0296",
+    "qr_code": "QR-AST-0087-DE-8390-0296",
+    "install_date": "2019-07-17"
+  },
+  {
+    "asset_id": "AST-0088",
+    "site_id": "SITE-022",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0340",
+    "qr_code": "QR-AST-0088-DE-8390-0340",
+    "install_date": "2021-04-14"
+  },
+  {
+    "asset_id": "AST-0089",
+    "site_id": "SITE-023",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0280",
+    "qr_code": "QR-AST-0089-DE-5410-0280",
+    "install_date": "2025-05-09"
+  },
+  {
+    "asset_id": "AST-0090",
+    "site_id": "SITE-023",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0334",
+    "qr_code": "QR-AST-0090-DE-5410-0334",
+    "install_date": "2020-01-10"
+  },
+  {
+    "asset_id": "AST-0091",
+    "site_id": "SITE-023",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0373",
+    "qr_code": "QR-AST-0091-DE-8390-0373",
+    "install_date": "2021-06-16"
+  },
+  {
+    "asset_id": "AST-0092",
+    "site_id": "SITE-023",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0390",
+    "qr_code": "QR-AST-0092-DE-8390-0390",
+    "install_date": "2023-10-23"
+  },
+  {
+    "asset_id": "AST-0093",
+    "site_id": "SITE-024",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0353",
+    "qr_code": "QR-AST-0093-DE-5410-0353",
+    "install_date": "2021-03-12"
+  },
+  {
+    "asset_id": "AST-0094",
+    "site_id": "SITE-024",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0400",
+    "qr_code": "QR-AST-0094-DE-5410-0400",
+    "install_date": "2023-12-15"
+  },
+  {
+    "asset_id": "AST-0095",
+    "site_id": "SITE-024",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0420",
+    "qr_code": "QR-AST-0095-DE-8390-0420",
+    "install_date": "2024-04-23"
+  },
+  {
+    "asset_id": "AST-0096",
+    "site_id": "SITE-024",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0457",
+    "qr_code": "QR-AST-0096-DE-8390-0457",
+    "install_date": "2020-07-10"
+  },
+  {
+    "asset_id": "AST-0097",
+    "site_id": "SITE-025",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0460",
+    "qr_code": "QR-AST-0097-DE-5410-0460",
+    "install_date": "2020-01-12"
+  },
+  {
+    "asset_id": "AST-0098",
+    "site_id": "SITE-025",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0495",
+    "qr_code": "QR-AST-0098-DE-5410-0495",
+    "install_date": "2025-02-17"
+  },
+  {
+    "asset_id": "AST-0099",
+    "site_id": "SITE-025",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0493",
+    "qr_code": "QR-AST-0099-DE-8390-0493",
+    "install_date": "2022-09-27"
+  },
+  {
+    "asset_id": "AST-0100",
+    "site_id": "SITE-025",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0513",
+    "qr_code": "QR-AST-0100-DE-8390-0513",
+    "install_date": "2020-02-29"
+  },
+  {
+    "asset_id": "AST-0101",
+    "site_id": "SITE-026",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0540",
+    "qr_code": "QR-AST-0101-DE-5410-0540",
+    "install_date": "2023-04-24"
+  },
+  {
+    "asset_id": "AST-0102",
+    "site_id": "SITE-026",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0584",
+    "qr_code": "QR-AST-0102-DE-5410-0584",
+    "install_date": "2023-10-29"
+  },
+  {
+    "asset_id": "AST-0103",
+    "site_id": "SITE-026",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0554",
+    "qr_code": "QR-AST-0103-DE-8390-0554",
+    "install_date": "2020-03-16"
+  },
+  {
+    "asset_id": "AST-0104",
+    "site_id": "SITE-026",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0598",
+    "qr_code": "QR-AST-0104-DE-8390-0598",
+    "install_date": "2021-03-21"
+  },
+  {
+    "asset_id": "AST-0105",
+    "site_id": "SITE-027",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0624",
+    "qr_code": "QR-AST-0105-DE-5410-0624",
+    "install_date": "2022-04-26"
+  },
+  {
+    "asset_id": "AST-0106",
+    "site_id": "SITE-027",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0681",
+    "qr_code": "QR-AST-0106-DE-5410-0681",
+    "install_date": "2023-10-26"
+  },
+  {
+    "asset_id": "AST-0107",
+    "site_id": "SITE-027",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0632",
+    "qr_code": "QR-AST-0107-DE-8390-0632",
+    "install_date": "2025-01-05"
+  },
+  {
+    "asset_id": "AST-0108",
+    "site_id": "SITE-027",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0647",
+    "qr_code": "QR-AST-0108-DE-8390-0647",
+    "install_date": "2023-08-12"
+  },
+  {
+    "asset_id": "AST-0109",
+    "site_id": "SITE-028",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0698",
+    "qr_code": "QR-AST-0109-DE-5410-0698",
+    "install_date": "2024-08-08"
+  },
+  {
+    "asset_id": "AST-0110",
+    "site_id": "SITE-028",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0754",
+    "qr_code": "QR-AST-0110-DE-5410-0754",
+    "install_date": "2021-09-11"
+  },
+  {
+    "asset_id": "AST-0111",
+    "site_id": "SITE-028",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0660",
+    "qr_code": "QR-AST-0111-DE-8390-0660",
+    "install_date": "2025-05-12"
+  },
+  {
+    "asset_id": "AST-0112",
+    "site_id": "SITE-028",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0690",
+    "qr_code": "QR-AST-0112-DE-8390-0690",
+    "install_date": "2019-08-29"
+  },
+  {
+    "asset_id": "AST-0113",
+    "site_id": "SITE-029",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0807",
+    "qr_code": "QR-AST-0113-DE-5410-0807",
+    "install_date": "2024-09-12"
+  },
+  {
+    "asset_id": "AST-0114",
+    "site_id": "SITE-029",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0863",
+    "qr_code": "QR-AST-0114-DE-5410-0863",
+    "install_date": "2024-05-07"
+  },
+  {
+    "asset_id": "AST-0115",
+    "site_id": "SITE-029",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0727",
+    "qr_code": "QR-AST-0115-DE-8390-0727",
+    "install_date": "2021-05-08"
+  },
+  {
+    "asset_id": "AST-0116",
+    "site_id": "SITE-029",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0778",
+    "qr_code": "QR-AST-0116-DE-8390-0778",
+    "install_date": "2022-11-30"
+  },
+  {
+    "asset_id": "AST-0117",
+    "site_id": "SITE-030",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0886",
+    "qr_code": "QR-AST-0117-DE-5410-0886",
+    "install_date": "2019-07-12"
+  },
+  {
+    "asset_id": "AST-0118",
+    "site_id": "SITE-030",
+    "model_id": "INTELLIVUE-X3",
+    "serial_no": "DE-5410-0920",
+    "qr_code": "QR-AST-0118-DE-5410-0920",
+    "install_date": "2020-01-17"
+  },
+  {
+    "asset_id": "AST-0119",
+    "site_id": "SITE-030",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0815",
+    "qr_code": "QR-AST-0119-DE-8390-0815",
+    "install_date": "2022-09-11"
+  },
+  {
+    "asset_id": "AST-0120",
+    "site_id": "SITE-030",
+    "model_id": "INTELLIVUE-MX750",
+    "serial_no": "DE-8390-0839",
+    "qr_code": "QR-AST-0120-DE-8390-0839",
+    "install_date": "2019-08-21"
+  }
+]

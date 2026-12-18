@@ -1,0 +1,407 @@
+[
+  {
+    "contact_id": "ct-1",
+    "customer_id": "c-1",
+    "name": "Placeholder Contact 1",
+    "email": "placeholder1@example.invalid",
+    "phone": "PLACEHOLDER-PHONE-1",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "ct-2",
+    "customer_id": "c-2",
+    "name": "Placeholder Contact 2",
+    "email": "placeholder2@example.invalid",
+    "phone": "PLACEHOLDER-PHONE-2",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "ct-3",
+    "customer_id": "c-3",
+    "name": "Placeholder Contact 3",
+    "email": "placeholder3@example.invalid",
+    "phone": "PLACEHOLDER-PHONE-3",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-001",
+    "customer_id": "CUS-001",
+    "name": "Sunil Naidu",
+    "email": "sunil.naidu.westerngateway@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-74989",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-002",
+    "customer_id": "CUS-002",
+    "name": "Madhuri Gupta",
+    "email": "madhuri.gupta.capitalskyways@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-17873",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-003",
+    "customer_id": "CUS-003",
+    "name": "Sunil Agarwal",
+    "email": "sunil.agarwal.deccanaeroinfr@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-43832",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-004",
+    "customer_id": "CUS-004",
+    "name": "Ramesh Trivedi",
+    "email": "ramesh.trivedi.nizamaviationh@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-92546",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-005",
+    "customer_id": "CUS-004",
+    "name": "Tarun Agarwal",
+    "email": "tarun.agarwal.nizamaviationh@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-19783",
+    "is_signoff": false,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-006",
+    "customer_id": "CUS-005",
+    "name": "Vivek Menon",
+    "email": "vivek.menon.coromandelairp@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-43914",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-007",
+    "customer_id": "CUS-005",
+    "name": "Sunil Bhat",
+    "email": "sunil.bhat.coromandelairp@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-29631",
+    "is_signoff": false,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-008",
+    "customer_id": "CUS-006",
+    "name": "Shalini Ghosh",
+    "email": "shalini.ghosh.easternaerodro@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-98734",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-009",
+    "customer_id": "CUS-007",
+    "name": "Pallavi Ghosh",
+    "email": "pallavi.ghosh.sahyadriairpor@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-84644",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-010",
+    "customer_id": "CUS-008",
+    "name": "Prakash Menon",
+    "email": "prakash.menon.malabarinterna@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-73358",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-011",
+    "customer_id": "CUS-008",
+    "name": "Ashok Varghese",
+    "email": "ashok.varghese.malabarinterna@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-85994",
+    "is_signoff": false,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-012",
+    "customer_id": "CUS-009",
+    "name": "Sanjay Menon",
+    "email": "sanjay.menon.aravalliairpor@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-20888",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-013",
+    "customer_id": "CUS-009",
+    "name": "Bhavna Gupta",
+    "email": "bhavna.gupta.aravalliairpor@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-29726",
+    "is_signoff": false,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-014",
+    "customer_id": "CUS-010",
+    "name": "Dinesh Saxena",
+    "email": "dinesh.saxena.diplomaticencl@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-71164",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-015",
+    "customer_id": "CUS-010",
+    "name": "Seema Trivedi",
+    "email": "seema.trivedi.diplomaticencl@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-96167",
+    "is_signoff": false,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-016",
+    "customer_id": "CUS-011",
+    "name": "Rahul Bhat",
+    "email": "rahul.bhat.metrolinesecur@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-53919",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-017",
+    "customer_id": "CUS-011",
+    "name": "Deepa Kapoor",
+    "email": "deepa.kapoor.metrolinesecur@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-17519",
+    "is_signoff": false,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-018",
+    "customer_id": "CUS-012",
+    "name": "Tarun Varghese",
+    "email": "tarun.varghese.nammaconventio@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-80100",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-019",
+    "customer_id": "CUS-012",
+    "name": "Priya Das",
+    "email": "priya.das.nammaconventio@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-45541",
+    "is_signoff": false,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-020",
+    "customer_id": "CUS-013",
+    "name": "Ashok Chatterjee",
+    "email": "ashok.chatterjee.indraprasthaco@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-37378",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-021",
+    "customer_id": "CUS-014",
+    "name": "Manoj Pillai",
+    "email": "manoj.pillai.konkancontaine@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-92681",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-022",
+    "customer_id": "CUS-015",
+    "name": "Deepa Pillai",
+    "email": "deepa.pillai.kutchgatewaypo@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-14300",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-023",
+    "customer_id": "CUS-015",
+    "name": "Prakash Das",
+    "email": "prakash.das.kutchgatewaypo@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-70530",
+    "is_signoff": false,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-024",
+    "customer_id": "CUS-016",
+    "name": "Ritu Rao",
+    "email": "ritu.rao.bayofbengalter@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-43082",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-025",
+    "customer_id": "CUS-016",
+    "name": "Anjali Das",
+    "email": "anjali.das.bayofbengalter@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-69258",
+    "is_signoff": false,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-026",
+    "customer_id": "CUS-017",
+    "name": "Ganesh Banerjee",
+    "email": "ganesh.banerjee.vizagbulkconta@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-70310",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-027",
+    "customer_id": "CUS-018",
+    "name": "Bhavna Bhat",
+    "email": "bhavna.bhat.northerninland@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-56970",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-028",
+    "customer_id": "CUS-018",
+    "name": "Priya Gupta",
+    "email": "priya.gupta.northerninland@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-48343",
+    "is_signoff": false,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-029",
+    "customer_id": "CUS-019",
+    "name": "Anita Das",
+    "email": "anita.das.integratedchec@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-15077",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-030",
+    "customer_id": "CUS-020",
+    "name": "Nisha Jain",
+    "email": "nisha.jain.arogyahealthca@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-21143",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-031",
+    "customer_id": "CUS-021",
+    "name": "Seema Trivedi",
+    "email": "seema.trivedi.yamunasuperspe@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-74411",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-032",
+    "customer_id": "CUS-022",
+    "name": "Prakash Pillai",
+    "email": "prakash.pillai.aravalimedicit@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-76051",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-033",
+    "customer_id": "CUS-023",
+    "name": "Yogesh Jain",
+    "email": "yogesh.jain.kaveriinstitut@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-12342",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-034",
+    "customer_id": "CUS-024",
+    "name": "Rajesh Banerjee",
+    "email": "rajesh.banerjee.marinacardiact@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-90725",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-035",
+    "customer_id": "CUS-025",
+    "name": "Ramesh Kapoor",
+    "email": "ramesh.kapoor.golcondacritic@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-93847",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-036",
+    "customer_id": "CUS-025",
+    "name": "Sapna Menon",
+    "email": "sapna.menon.golcondacritic@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-15413",
+    "is_signoff": false,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-037",
+    "customer_id": "CUS-026",
+    "name": "Dinesh Mishra",
+    "email": "dinesh.mishra.awadhinstitute@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-33338",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-038",
+    "customer_id": "CUS-026",
+    "name": "Ajay Menon",
+    "email": "ajay.menon.awadhinstitute@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-30011",
+    "is_signoff": false,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-039",
+    "customer_id": "CUS-027",
+    "name": "Priya Pillai",
+    "email": "priya.pillai.narmadageneral@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-51506",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-040",
+    "customer_id": "CUS-027",
+    "name": "Seema Pillai",
+    "email": "seema.pillai.narmadageneral@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-84615",
+    "is_signoff": false,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-041",
+    "customer_id": "CUS-028",
+    "name": "Jyoti Mehta",
+    "email": "jyoti.mehta.chamundidistri@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-76474",
+    "is_signoff": true,
+    "x-placeholder": true
+  },
+  {
+    "contact_id": "CON-042",
+    "customer_id": "CUS-028",
+    "name": "Deepa Trivedi",
+    "email": "deepa.trivedi.chamundidistri@example.invalid",
+    "phone": "PLACEHOLDER-91-90000-64615",
+    "is_signoff": false,
+    "x-placeholder": true
+  }
+]

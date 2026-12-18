@@ -1,0 +1,140 @@
+"""Login, refresh tokens, lockout and admin users on a real PostgreSQL, using the restricted `app` login."""
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+
+from app.core import deps
+from app.core.fixtures import load
+from app.core.passwords import hash_password
+from app.core.settings import Settings, get_settings
+from app.db.session import make_engine
+from app.main import create_app
+from app.modules.auth import pg_store, service
+from tests.integration.test_database import init_roles
+from tests.support import database_url_for_role, run_alembic
+
+API = "/api/v1"
+STAFF = {"email": "lead@example.invalid", "password": "test-only-password"}
+CUSTOMER = {"email": "cust@example.invalid", "phone": "9000000001"}
+
+
+@pytest.fixture
+def api(scratch_db, monkeypatch):
+    init_roles(scratch_db)
+    assert run_alembic(scratch_db, "upgrade", "head").returncode == 0
+    admin = make_engine(scratch_db)
+    with admin.begin() as c:
+        for sql in [
+            "INSERT INTO svc.product_models VALUES ('m1','Chiller X','chiller')",
+            "INSERT INTO svc.customers VALUES ('c-1','Acme')",
+            "INSERT INTO svc.customer_contacts (contact_id, customer_id, name, email) VALUES ('ct-1','c-1','A','new@example.invalid')",
+            "INSERT INTO svc.depots VALUES ('d1','Pune',18.5,73.8)",
+            "INSERT INTO svc.engineers (engineer_id, depot_id, name) VALUES ('e-1','d1','Engineer')",
+            "INSERT INTO app.roles VALUES ('customer','c'),('lead','l'),('engineer','e')",
+            ("INSERT INTO app.users (user_id, role, name, email, phone, contact_id) VALUES "
+            "('u-c','customer','Cust','cust@example.invalid','9000000001','ct-1')"),
+            ("INSERT INTO app.users (user_id, role, name, email) VALUES ('u-l','lead','Lead','lead@example.invalid'),"
+            "('u-e','engineer','Eng','eng@example.invalid')"),
+        ]:
+            c.execute(text(sql))
+        c.execute(text("UPDATE app.users SET password_hash = :h WHERE role <> 'customer'"),
+                  {"h": hash_password(STAFF["password"])})
+    pg_store.load_permissions(admin, load("roles"))  # as startup does
+    monkeypatch.setenv("DATABASE_URL", database_url_for_role(scratch_db, "app"))
+    get_settings.cache_clear()
+    deps.reset_deps()
+    service.reset_store()
+    client = TestClient(create_app(settings=Settings(app_profile="dev")))
+    yield client, admin
+    deps.reset_deps()
+    get_settings.cache_clear()
+    service.reset_store()
+    admin.dispose()
+
+
+def login(client, **fields):
+    return client.post(f"{API}/auth/login", json=fields)
+
+
+def auth(response):
+    return {"Authorization": "Bearer " + response.json()["access_token"]}
+
+
+def test_users_log_in_from_the_database(api):
+    client, _ = api
+    r = login(client, **CUSTOMER)
+    assert r.status_code == 200
+    assert client.get(f"{API}/me", headers=auth(r)).json()["customer_id"] == "c-1"
+    assert login(client, **STAFF).json()["role"] == "lead"
+    assert login(client, email=STAFF["email"], password="wrong").status_code == 401
+    assert login(client, email="nobody@example.invalid", password="x").status_code == 401
+
+
+def test_a_disabled_user_cannot_log_in_or_refresh(api):
+    client, admin = api
+    assert login(client, **STAFF).status_code == 200
+    with admin.begin() as c:
+        c.execute(text("UPDATE app.users SET active = false WHERE user_id = 'u-l'"))
+    assert client.post(f"{API}/auth/refresh").status_code == 401
+    assert login(client, **STAFF).status_code == 401
+
+
+def test_a_refresh_token_works_once(api):
+    client, admin = api
+    old = login(client, **STAFF).cookies["refresh_token"]
+    assert client.post(f"{API}/auth/refresh").status_code == 200
+    client.cookies.clear()
+    client.cookies.set("refresh_token", old)
+    assert client.post(f"{API}/auth/refresh").status_code == 401
+    with admin.connect() as c:  # only hashes are stored
+        assert old not in str(c.execute(text("SELECT * FROM app.refresh_tokens")).all())
+
+
+def test_reusing_a_spent_token_later_signs_the_user_out_everywhere(api, monkeypatch):
+    client, _ = api
+    old = login(client, **STAFF).cookies["refresh_token"]
+    new = client.post(f"{API}/auth/refresh").cookies["refresh_token"]
+    monkeypatch.setattr(pg_store, "REUSE_GRACE", pg_store.timedelta(0))
+    for token in (old, new):
+        client.cookies.clear()
+        client.cookies.set("refresh_token", token)
+        assert client.post(f"{API}/auth/refresh").status_code == 401
+
+
+def test_logout_revokes_the_refresh_token(api):
+    client, _ = api
+    r = login(client, **STAFF)
+    token = r.cookies["refresh_token"]
+    assert client.post(f"{API}/auth/logout", headers=auth(r)).status_code == 204
+    client.cookies.clear()
+    client.cookies.set("refresh_token", token)
+    assert client.post(f"{API}/auth/refresh").status_code == 401
+
+
+def test_lockout_applies_once_the_admin_sets_the_time(api):
+    client, _ = api
+    for _ in range(6):
+        assert login(client, email=STAFF["email"], password="wrong").status_code == 401  # not set: no lockout
+    service.reset_store()
+    deps.get_config_service().set("auth.lockout_minutes", 15, "test", "test")
+    for _ in range(5):
+        login(client, email=STAFF["email"], password="wrong")
+    assert login(client, **STAFF).status_code == 429
+    assert login(client, **CUSTOMER).status_code == 200  # only that account
+
+
+def test_the_lead_manages_users_and_certifications_in_the_database(api):
+    client, admin = api
+    head = auth(login(client, **STAFF))
+    made = client.post(f"{API}/admin/users", headers=head,
+                       json={"name": "New", "role": "customer", "email": "New@example.invalid", "phone": "9000000002"})
+    assert made.status_code == 201 and made.json()["customer_id"] == "c-1"
+    again = client.post(f"{API}/admin/users", headers=head,
+                        json={"name": "Twin", "role": "customer", "email": "new@example.invalid"})
+    assert again.status_code == 409
+    cert = {"engineer_id": "e-1", "model_id": "m1", "expires_on": "2028-01-31"}
+    assert client.post(f"{API}/admin/certifications", headers=head, json=cert).status_code == 201
+    assert client.post(f"{API}/admin/certifications", headers=head, json={**cert, "model_id": "nope"}).status_code == 409
+    with admin.connect() as c:
+        assert c.execute(text("SELECT count(*) FROM svc.engineer_skills")).scalar_one() == 1
+    assert client.get(f"{API}/admin/users", headers=auth(login(client, **CUSTOMER))).status_code == 403

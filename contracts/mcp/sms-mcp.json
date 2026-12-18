@@ -1,0 +1,68 @@
+{
+  "contract_id": "C3",
+  "server": "sms-mcp",
+  "version": "2.1.0",
+  "owner": "M2",
+  "status": "DRAFT-M1: the plan names only the groups (assets, contracts, stock, tickets, work orders). Tool names below are proposed; M2 confirms on Day 1.",
+  "tools": [
+    {
+      "name": "get_asset",
+      "description": "Read an asset by id, serial number or QR code.",
+      "read_only": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {"asset_id": {"type": "string"}, "serial_no": {"type": "string"}, "qr_code": {"type": "string"}}
+      },
+      "output_schema": {"type": "object", "required": ["asset_id", "model_id", "site_id"], "properties": {"asset_id": {"type": "string"}, "model_id": {"type": "string"}, "site_id": {"type": "string"}, "serial_no": {"type": "string"}}}
+    },
+    {
+      "name": "get_contract",
+      "description": "Read the service contract of an asset (response hours).",
+      "read_only": true,
+      "input_schema": {"type": "object", "required": ["asset_id"], "properties": {"asset_id": {"type": "string"}}},
+      "output_schema": {"type": "object", "required": ["contract_id", "response_hours"], "properties": {"contract_id": {"type": "string"}, "response_hours": {"type": "number"}}}
+    },
+    {
+      "name": "check_stock",
+      "description": "Parts stock by depot.",
+      "read_only": true,
+      "input_schema": {"type": "object", "required": ["part_id"], "properties": {"part_id": {"type": "string"}, "depot_id": {"type": "string"}}},
+      "output_schema": {"type": "object", "required": ["stock"], "properties": {"stock": {"type": "array", "items": {"type": "object", "required": ["depot_id", "qty"], "properties": {"depot_id": {"type": "string"}, "qty": {"type": "integer"}}}}}}
+    },
+    {
+      "name": "get_ticket",
+      "description": "Read a ticket.",
+      "read_only": true,
+      "input_schema": {"type": "object", "required": ["ticket_id"], "properties": {"ticket_id": {"type": "string"}}},
+      "output_schema": {"type": "object", "required": ["ticket_id", "status"], "properties": {"ticket_id": {"type": "string"}, "status": {"type": "string"}, "asset_id": {"type": "string"}, "priority": {"type": "string"}}}
+    },
+    {
+      "name": "create_ticket",
+      "description": "Create a ticket (through the Tool Gateway: schema, scope, policy, idempotency, audit).",
+      "read_only": false,
+      "input_schema": {"type": "object", "required": ["customer_id", "asset_id", "summary"], "properties": {"customer_id": {"type": "string"}, "asset_id": {"type": "string"}, "summary": {"type": "string"}, "idempotency_key": {"type": "string"}}},
+      "output_schema": {"type": "object", "required": ["ticket_id", "status"], "properties": {"ticket_id": {"type": "string"}, "status": {"type": "string"}}}
+    },
+    {
+      "name": "get_work_order",
+      "description": "Read a work order.",
+      "read_only": true,
+      "input_schema": {"type": "object", "required": ["wo_id"], "properties": {"wo_id": {"type": "string"}}},
+      "output_schema": {"type": "object", "required": ["wo_id", "ticket_id", "status"], "properties": {"wo_id": {"type": "string"}, "ticket_id": {"type": "string"}, "status": {"type": "string"}, "est_cost": {"type": "number"}}}
+    },
+    {
+      "name": "create_work_order",
+      "description": "Create a work order. Rejected (409) at or above the cost threshold unless an approval reference is given.",
+      "read_only": false,
+      "input_schema": {"type": "object", "required": ["ticket_id", "est_cost"], "properties": {"ticket_id": {"type": "string"}, "engineer_id": {"type": "string"}, "est_cost": {"type": "number"}, "est_hours": {"type": "number"}, "approval_ref": {"type": "string"}, "idempotency_key": {"type": "string"}}},
+      "output_schema": {"type": "object", "required": ["wo_id", "status"], "properties": {"wo_id": {"type": "string"}, "status": {"type": "string"}}}
+    },
+    {
+      "name": "update_work_order_status",
+      "description": "Move a work order to a new status (state machine validated).",
+      "read_only": false,
+      "input_schema": {"type": "object", "required": ["wo_id", "status"], "properties": {"wo_id": {"type": "string"}, "status": {"type": "string"}, "idempotency_key": {"type": "string"}}},
+      "output_schema": {"type": "object", "required": ["wo_id", "status"], "properties": {"wo_id": {"type": "string"}, "status": {"type": "string"}}}
+    }
+  ]
+}

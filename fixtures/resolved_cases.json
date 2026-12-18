@@ -1,0 +1,20 @@
+[
+  {
+    "case_id": "rcase-1",
+    "ticket_id": "t-3",
+    "status": "active",
+    "fingerprint": "fp-sample-0001",
+    "fault_id": "f-02",
+    "fix": "Cleaned condenser coil",
+    "hours": 1.5
+  },
+  {
+    "case_id": "rcase-2",
+    "ticket_id": "t-hist-1",
+    "status": "candidate",
+    "fingerprint": "fp-sample-0002",
+    "fault_id": "f-06",
+    "fix": "Replaced bearing set",
+    "hours": 3.0
+  }
+]

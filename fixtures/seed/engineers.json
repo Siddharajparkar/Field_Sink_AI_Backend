@@ -1,0 +1,5714 @@
+{
+ "_meta": {
+  "contract": "C7",
+  "version": "1.0.0",
+  "task": "153",
+  "source": "fieldserve_synthetic_data_v3",
+  "source_sha256": "0597fd13df6ceffb36bb8435f82782117d801b6ef1d97efd08138ede21aca3a9",
+  "generator_seed": 20261204,
+  "counts": {
+   "app.roles": 3,
+   "svc.certifications": 5,
+   "svc.engineers": 17,
+   "svc.engineer_skills": 84,
+   "svc.engineer_certifications": 52,
+   "svc.engineer_availability": 357,
+   "app.users": 60
+  }
+ },
+ "app.roles": [
+  {
+   "role": "customer",
+   "description": "Raises and follows tickets"
+  },
+  {
+   "role": "engineer",
+   "description": "Does the visits"
+  },
+  {
+   "role": "lead",
+   "description": "Approves, escalates, audits"
+  }
+ ],
+ "svc.certifications": [
+  {
+   "cert_code": "CERT-SD-6040",
+   "name": "Smiths Detection HI-SCAN 6040 service certification",
+   "issuer": "Smiths Detection Training Centre",
+   "product_family": "HI-SCAN 6040",
+   "validity_months": 24
+  },
+  {
+   "cert_code": "CERT-RS-EAGLE",
+   "name": "Rapiscan Eagle Series service certification",
+   "issuer": "Rapiscan Systems Service Academy",
+   "product_family": "Rapiscan Eagle Series",
+   "validity_months": 24
+  },
+  {
+   "cert_code": "CERT-RS-ITM",
+   "name": "Rapiscan Itemiser service certification",
+   "issuer": "Rapiscan Systems Service Academy",
+   "product_family": "Rapiscan Itemiser",
+   "validity_months": 24
+  },
+  {
+   "cert_code": "CERT-PH-IV",
+   "name": "Philips IntelliVue service certification",
+   "issuer": "Philips Healthcare Service Training",
+   "product_family": "Philips IntelliVue",
+   "validity_months": 36
+  },
+  {
+   "cert_code": "AUTH-RAD-ELEC",
+   "name": "Local radiation / electrical safety authorisation",
+   "issuer": "Site Radiation Safety Committee (synthetic)",
+   "product_family": null,
+   "validity_months": 12
+  }
+ ],
+ "svc.engineers": [
+  {
+   "engineer_id": "ENG-002",
+   "name": "Sneha Kulkarni",
+   "depot_id": "DEP-MUM",
+   "role": "senior_field_engineer",
+   "level": 3,
+   "years_experience": 9,
+   "email": "sneha.kulkarni.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-18499",
+   "home_city": "Pune",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-003",
+   "name": "Imran Shaikh",
+   "depot_id": "DEP-MUM",
+   "role": "field_engineer",
+   "level": 2,
+   "years_experience": 6,
+   "email": "imran.shaikh.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-26903",
+   "home_city": "Navi Mumbai",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-004",
+   "name": "Aditya Patil",
+   "depot_id": "DEP-MUM",
+   "role": "field_engineer",
+   "level": 2,
+   "years_experience": 5,
+   "email": "aditya.patil.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-70082",
+   "home_city": "Mumbai",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-005",
+   "name": "Kavya Nair",
+   "depot_id": "DEP-MUM",
+   "role": "associate_field_engineer",
+   "level": 1,
+   "years_experience": 1,
+   "email": "kavya.nair.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-75717",
+   "home_city": "Thane",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-006",
+   "name": "Farhan Qureshi",
+   "depot_id": "DEP-MUM",
+   "role": "field_engineer",
+   "level": 2,
+   "years_experience": 4,
+   "email": "farhan.qureshi.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-39421",
+   "home_city": "Ahmedabad",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-007",
+   "name": "Meenakshi Sharma",
+   "depot_id": "DEP-DEL",
+   "role": "senior_field_engineer",
+   "level": 3,
+   "years_experience": 16,
+   "email": "meenakshi.sharma.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-64837",
+   "home_city": "Gurugram",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-008",
+   "name": "Arjun Malhotra",
+   "depot_id": "DEP-DEL",
+   "role": "senior_field_engineer",
+   "level": 3,
+   "years_experience": 10,
+   "email": "arjun.malhotra.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-27035",
+   "home_city": "New Delhi",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-009",
+   "name": "Gurpreet Singh",
+   "depot_id": "DEP-DEL",
+   "role": "field_engineer",
+   "level": 2,
+   "years_experience": 7,
+   "email": "gurpreet.singh.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-24617",
+   "home_city": "Jaipur",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-010",
+   "name": "Neha Verma",
+   "depot_id": "DEP-DEL",
+   "role": "field_engineer",
+   "level": 2,
+   "years_experience": 5,
+   "email": "neha.verma.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-50524",
+   "home_city": "Lucknow",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-011",
+   "name": "Vikram Chauhan",
+   "depot_id": "DEP-DEL",
+   "role": "field_engineer",
+   "level": 2,
+   "years_experience": 6,
+   "email": "vikram.chauhan.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-16208",
+   "home_city": "Amritsar",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-012",
+   "name": "Pooja Rawat",
+   "depot_id": "DEP-DEL",
+   "role": "associate_field_engineer",
+   "level": 1,
+   "years_experience": 1,
+   "email": "pooja.rawat.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-72378",
+   "home_city": "Noida",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-013",
+   "name": "Suresh Reddy",
+   "depot_id": "DEP-BLR",
+   "role": "senior_field_engineer",
+   "level": 3,
+   "years_experience": 15,
+   "email": "suresh.reddy.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-66698",
+   "home_city": "Bengaluru",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-014",
+   "name": "Lakshmi Iyer",
+   "depot_id": "DEP-BLR",
+   "role": "senior_field_engineer",
+   "level": 3,
+   "years_experience": 11,
+   "email": "lakshmi.iyer.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-60090",
+   "home_city": "Chennai",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-015",
+   "name": "Karthik Subramanian",
+   "depot_id": "DEP-BLR",
+   "role": "field_engineer",
+   "level": 2,
+   "years_experience": 6,
+   "email": "karthik.subramanian.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-55299",
+   "home_city": "Hyderabad",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-016",
+   "name": "Mohammed Asif",
+   "depot_id": "DEP-BLR",
+   "role": "field_engineer",
+   "level": 2,
+   "years_experience": 4,
+   "email": "mohammed.asif.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-12028",
+   "home_city": "Chennai",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-017",
+   "name": "Divya Hegde",
+   "depot_id": "DEP-BLR",
+   "role": "field_engineer",
+   "level": 2,
+   "years_experience": 5,
+   "email": "divya.hegde.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-73001",
+   "home_city": "Kochi",
+   "active": true
+  },
+  {
+   "engineer_id": "ENG-018",
+   "name": "Naveen Gowda",
+   "depot_id": "DEP-BLR",
+   "role": "associate_field_engineer",
+   "level": 1,
+   "years_experience": 1,
+   "email": "naveen.gowda.fieldserve-demo@example.invalid",
+   "phone": "PLACEHOLDER-91-90000-59431",
+   "home_city": "Mysuru",
+   "active": true
+  }
+ ],
+ "svc.engineer_skills": [
+  {
+   "engineer_id": "ENG-002",
+   "model_id": "HI-SCAN-6040-2IS-HR",
+   "skill_level": 3,
+   "jobs_completed": 2,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-04-02"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "model_id": "HI-SCAN-6040-DV",
+   "skill_level": 3,
+   "jobs_completed": 2,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-04-02"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 3,
+   "jobs_completed": 2,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-12-11"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 3,
+   "jobs_completed": 6,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-12-11"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "model_id": "HI-SCAN-6040-2IS-HR",
+   "skill_level": 2,
+   "jobs_completed": 2,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-01-19"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "model_id": "HI-SCAN-6040-DV",
+   "skill_level": 2,
+   "jobs_completed": 4,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-01-19"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "model_id": "EAGLE-G60",
+   "skill_level": 2,
+   "jobs_completed": 5,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-07-13"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "model_id": "EAGLE-M60",
+   "skill_level": 2,
+   "jobs_completed": 5,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-07-13"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "model_id": "INTELLIVUE-X3",
+   "skill_level": 2,
+   "jobs_completed": 16,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-10-07"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "model_id": "INTELLIVUE-MX750",
+   "skill_level": 2,
+   "jobs_completed": 12,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-10-07"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 2,
+   "jobs_completed": 9,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-01-14"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 2,
+   "jobs_completed": 14,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-01-14"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "model_id": "HI-SCAN-6040-2IS-HR",
+   "skill_level": 1,
+   "jobs_completed": 8,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-06-16"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "model_id": "HI-SCAN-6040-DV",
+   "skill_level": 1,
+   "jobs_completed": 4,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-06-16"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "model_id": "HI-SCAN-6040-2IS-HR",
+   "skill_level": 2,
+   "jobs_completed": 0,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2026-04-13"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "model_id": "HI-SCAN-6040-DV",
+   "skill_level": 2,
+   "jobs_completed": 2,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2026-04-13"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "model_id": "EAGLE-G60",
+   "skill_level": 2,
+   "jobs_completed": 10,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-01-20"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "model_id": "EAGLE-M60",
+   "skill_level": 2,
+   "jobs_completed": 18,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-01-20"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "model_id": "INTELLIVUE-X3",
+   "skill_level": 2,
+   "jobs_completed": 14,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-03-03"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "model_id": "INTELLIVUE-MX750",
+   "skill_level": 2,
+   "jobs_completed": 12,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-03-03"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 2,
+   "jobs_completed": 8,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-03-07"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 2,
+   "jobs_completed": 3,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-03-07"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "model_id": "HI-SCAN-6040-2IS-HR",
+   "skill_level": 3,
+   "jobs_completed": 3,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-10-14"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "model_id": "HI-SCAN-6040-DV",
+   "skill_level": 3,
+   "jobs_completed": 16,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-10-14"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "model_id": "EAGLE-G60",
+   "skill_level": 3,
+   "jobs_completed": 2,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-11-24"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "model_id": "EAGLE-M60",
+   "skill_level": 3,
+   "jobs_completed": 1,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-11-24"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "model_id": "INTELLIVUE-X3",
+   "skill_level": 3,
+   "jobs_completed": 8,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-02-20"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "model_id": "INTELLIVUE-MX750",
+   "skill_level": 3,
+   "jobs_completed": 11,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-02-20"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "model_id": "HI-SCAN-6040-2IS-HR",
+   "skill_level": 3,
+   "jobs_completed": 4,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-04-22"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "model_id": "HI-SCAN-6040-DV",
+   "skill_level": 3,
+   "jobs_completed": 19,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-04-22"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "model_id": "EAGLE-G60",
+   "skill_level": 3,
+   "jobs_completed": 1,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-06-22"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "model_id": "EAGLE-M60",
+   "skill_level": 3,
+   "jobs_completed": 4,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-06-22"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 3,
+   "jobs_completed": 6,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-10-14"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 3,
+   "jobs_completed": 10,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-10-14"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "model_id": "HI-SCAN-6040-2IS-HR",
+   "skill_level": 2,
+   "jobs_completed": 2,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-01-19"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "model_id": "HI-SCAN-6040-DV",
+   "skill_level": 2,
+   "jobs_completed": 7,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-01-19"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 2,
+   "jobs_completed": 3,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-08-14"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 2,
+   "jobs_completed": 4,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-08-14"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "model_id": "INTELLIVUE-X3",
+   "skill_level": 2,
+   "jobs_completed": 10,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-01-21"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "model_id": "INTELLIVUE-MX750",
+   "skill_level": 2,
+   "jobs_completed": 20,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-01-21"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 2,
+   "jobs_completed": 0,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-07-10"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 2,
+   "jobs_completed": 7,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-07-10"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "model_id": "EAGLE-G60",
+   "skill_level": 2,
+   "jobs_completed": 0,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2026-05-02"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "model_id": "EAGLE-M60",
+   "skill_level": 2,
+   "jobs_completed": 2,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2026-05-02"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 2,
+   "jobs_completed": 8,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-01-12"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 2,
+   "jobs_completed": 4,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-01-12"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "model_id": "INTELLIVUE-X3",
+   "skill_level": 1,
+   "jobs_completed": 14,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-02-07"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "model_id": "INTELLIVUE-MX750",
+   "skill_level": 1,
+   "jobs_completed": 9,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-02-07"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 1,
+   "jobs_completed": 2,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-04-09"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 1,
+   "jobs_completed": 2,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-04-09"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "model_id": "HI-SCAN-6040-2IS-HR",
+   "skill_level": 3,
+   "jobs_completed": 5,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-04-10"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "model_id": "HI-SCAN-6040-DV",
+   "skill_level": 3,
+   "jobs_completed": 3,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-04-10"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "model_id": "EAGLE-G60",
+   "skill_level": 3,
+   "jobs_completed": 3,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-12-08"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "model_id": "EAGLE-M60",
+   "skill_level": 3,
+   "jobs_completed": 2,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-12-08"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "model_id": "INTELLIVUE-X3",
+   "skill_level": 3,
+   "jobs_completed": 7,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-11-20"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "model_id": "INTELLIVUE-MX750",
+   "skill_level": 3,
+   "jobs_completed": 6,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-11-20"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 3,
+   "jobs_completed": 1,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-06-25"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 3,
+   "jobs_completed": 8,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-06-25"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "model_id": "INTELLIVUE-X3",
+   "skill_level": 3,
+   "jobs_completed": 8,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-08-25"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "model_id": "INTELLIVUE-MX750",
+   "skill_level": 3,
+   "jobs_completed": 4,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-08-25"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 3,
+   "jobs_completed": 2,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-10-22"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 3,
+   "jobs_completed": 6,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-10-22"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "model_id": "HI-SCAN-6040-2IS-HR",
+   "skill_level": 2,
+   "jobs_completed": 14,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-02-24"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "model_id": "HI-SCAN-6040-DV",
+   "skill_level": 2,
+   "jobs_completed": 4,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-02-24"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "model_id": "EAGLE-G60",
+   "skill_level": 2,
+   "jobs_completed": 0,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-06-11"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "model_id": "EAGLE-M60",
+   "skill_level": 2,
+   "jobs_completed": 1,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-06-11"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "model_id": "INTELLIVUE-X3",
+   "skill_level": 2,
+   "jobs_completed": 18,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-04-17"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "model_id": "INTELLIVUE-MX750",
+   "skill_level": 2,
+   "jobs_completed": 7,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-04-17"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 2,
+   "jobs_completed": 7,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-05-21"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 2,
+   "jobs_completed": 1,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-05-21"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "model_id": "HI-SCAN-6040-2IS-HR",
+   "skill_level": 2,
+   "jobs_completed": 6,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-02-23"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "model_id": "HI-SCAN-6040-DV",
+   "skill_level": 2,
+   "jobs_completed": 2,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-02-23"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "model_id": "EAGLE-G60",
+   "skill_level": 2,
+   "jobs_completed": 2,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-01-13"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "model_id": "EAGLE-M60",
+   "skill_level": 2,
+   "jobs_completed": 3,
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_expires_on": "2027-01-13"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 2,
+   "jobs_completed": 2,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-11-12"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 2,
+   "jobs_completed": 0,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-11-12"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "model_id": "HI-SCAN-6040-2IS-HR",
+   "skill_level": 2,
+   "jobs_completed": 5,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-04-02"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "model_id": "HI-SCAN-6040-DV",
+   "skill_level": 2,
+   "jobs_completed": 5,
+   "cert_code": "CERT-SD-6040",
+   "cert_expires_on": "2027-04-02"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "model_id": "INTELLIVUE-X3",
+   "skill_level": 2,
+   "jobs_completed": 10,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-09-23"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "model_id": "INTELLIVUE-MX750",
+   "skill_level": 2,
+   "jobs_completed": 7,
+   "cert_code": "CERT-PH-IV",
+   "cert_expires_on": "2027-09-23"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 2,
+   "jobs_completed": 1,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-01-28"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 2,
+   "jobs_completed": 4,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-01-28"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "model_id": "ITEMISER-4DX",
+   "skill_level": 1,
+   "jobs_completed": 0,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-06-21"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "model_id": "ITEMISER-5X",
+   "skill_level": 1,
+   "jobs_completed": 4,
+   "cert_code": "CERT-RS-ITM",
+   "cert_expires_on": "2027-06-21"
+  }
+ ],
+ "svc.engineer_certifications": [
+  {
+   "engineer_id": "ENG-002",
+   "cert_code": "CERT-SD-6040",
+   "cert_no": "SD-833563",
+   "first_certified_on": "2022-01-26",
+   "issued_on": "2025-04-03",
+   "expires_on": "2027-04-02",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "cert_code": "AUTH-RAD-ELEC",
+   "cert_no": "RAD-878560",
+   "first_certified_on": "2025-01-08",
+   "issued_on": "2026-09-07",
+   "expires_on": "2027-09-06",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-827143",
+   "first_certified_on": "2025-10-23",
+   "issued_on": "2025-12-12",
+   "expires_on": "2027-12-11",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_no": "RS-379192",
+   "first_certified_on": "2022-06-09",
+   "issued_on": "2025-07-14",
+   "expires_on": "2027-07-13",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "cert_code": "AUTH-RAD-ELEC",
+   "cert_no": "RAD-626330",
+   "first_certified_on": "2025-05-29",
+   "issued_on": "2026-03-23",
+   "expires_on": "2027-03-22",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "cert_code": "CERT-SD-6040",
+   "cert_no": "SD-863369",
+   "first_certified_on": "2021-11-30",
+   "issued_on": "2025-01-20",
+   "expires_on": "2027-01-19",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "cert_code": "CERT-PH-IV",
+   "cert_no": "PH-420607",
+   "first_certified_on": "2022-12-26",
+   "issued_on": "2024-10-08",
+   "expires_on": "2027-10-07",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-268515",
+   "first_certified_on": "2022-08-26",
+   "issued_on": "2025-01-15",
+   "expires_on": "2027-01-14",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "cert_code": "CERT-SD-6040",
+   "cert_no": "SD-749905",
+   "first_certified_on": "2025-06-17",
+   "issued_on": "2025-06-17",
+   "expires_on": "2027-06-16",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "cert_code": "CERT-PH-IV",
+   "cert_no": "PH-438657",
+   "first_certified_on": "2022-04-08",
+   "issued_on": "2024-03-04",
+   "expires_on": "2027-03-03",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "cert_code": "CERT-SD-6040",
+   "cert_no": "SD-449827",
+   "first_certified_on": "2023-08-08",
+   "issued_on": "2024-04-14",
+   "expires_on": "2026-04-13",
+   "status": "expired"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_no": "RS-709463",
+   "first_certified_on": "2023-03-03",
+   "issued_on": "2025-01-21",
+   "expires_on": "2027-01-20",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "cert_code": "AUTH-RAD-ELEC",
+   "cert_no": "RAD-910822",
+   "first_certified_on": "2026-01-09",
+   "issued_on": "2026-12-24",
+   "expires_on": "2027-12-23",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-988699",
+   "first_certified_on": "2024-05-14",
+   "issued_on": "2025-03-08",
+   "expires_on": "2027-03-07",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "cert_code": "CERT-SD-6040",
+   "cert_no": "SD-218424",
+   "first_certified_on": "2021-03-07",
+   "issued_on": "2025-10-15",
+   "expires_on": "2027-10-14",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_no": "RS-692683",
+   "first_certified_on": "2017-03-27",
+   "issued_on": "2025-11-25",
+   "expires_on": "2027-11-24",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "cert_code": "AUTH-RAD-ELEC",
+   "cert_no": "RAD-954558",
+   "first_certified_on": "2019-02-24",
+   "issued_on": "2026-06-10",
+   "expires_on": "2027-06-09",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "cert_code": "CERT-PH-IV",
+   "cert_no": "PH-418634",
+   "first_certified_on": "2020-10-07",
+   "issued_on": "2024-02-22",
+   "expires_on": "2027-02-20",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_no": "RS-787296",
+   "first_certified_on": "2022-08-17",
+   "issued_on": "2025-06-23",
+   "expires_on": "2027-06-22",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "cert_code": "AUTH-RAD-ELEC",
+   "cert_no": "RAD-786444",
+   "first_certified_on": "2021-02-28",
+   "issued_on": "2026-05-23",
+   "expires_on": "2027-05-22",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "cert_code": "CERT-SD-6040",
+   "cert_no": "SD-507396",
+   "first_certified_on": "2020-06-29",
+   "issued_on": "2025-04-23",
+   "expires_on": "2027-04-22",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-579771",
+   "first_certified_on": "2018-09-03",
+   "issued_on": "2025-10-15",
+   "expires_on": "2027-10-14",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "cert_code": "CERT-SD-6040",
+   "cert_no": "SD-880191",
+   "first_certified_on": "2023-03-19",
+   "issued_on": "2025-01-20",
+   "expires_on": "2027-01-19",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "cert_code": "AUTH-RAD-ELEC",
+   "cert_no": "RAD-662482",
+   "first_certified_on": "2021-09-16",
+   "issued_on": "2026-02-12",
+   "expires_on": "2027-02-11",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-158795",
+   "first_certified_on": "2021-03-19",
+   "issued_on": "2025-08-15",
+   "expires_on": "2027-08-14",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "cert_code": "CERT-PH-IV",
+   "cert_no": "PH-461325",
+   "first_certified_on": "2021-06-23",
+   "issued_on": "2024-01-23",
+   "expires_on": "2027-01-21",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-483053",
+   "first_certified_on": "2022-04-23",
+   "issued_on": "2025-07-11",
+   "expires_on": "2027-07-10",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_no": "RS-227161",
+   "first_certified_on": "2023-07-03",
+   "issued_on": "2024-05-03",
+   "expires_on": "2026-05-02",
+   "status": "expired"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "cert_code": "AUTH-RAD-ELEC",
+   "cert_no": "RAD-439011",
+   "first_certified_on": "2024-09-19",
+   "issued_on": "2026-08-11",
+   "expires_on": "2027-08-10",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-567987",
+   "first_certified_on": "2022-08-05",
+   "issued_on": "2025-01-13",
+   "expires_on": "2027-01-12",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "cert_code": "CERT-PH-IV",
+   "cert_no": "PH-145638",
+   "first_certified_on": "2024-02-09",
+   "issued_on": "2024-02-09",
+   "expires_on": "2027-02-07",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-346555",
+   "first_certified_on": "2025-04-10",
+   "issued_on": "2025-04-10",
+   "expires_on": "2027-04-09",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "cert_code": "CERT-SD-6040",
+   "cert_no": "SD-339661",
+   "first_certified_on": "2015-12-30",
+   "issued_on": "2025-04-11",
+   "expires_on": "2027-04-10",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_no": "RS-112325",
+   "first_certified_on": "2016-11-28",
+   "issued_on": "2025-12-09",
+   "expires_on": "2027-12-08",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "cert_code": "AUTH-RAD-ELEC",
+   "cert_no": "RAD-499954",
+   "first_certified_on": "2026-04-11",
+   "issued_on": "2026-09-22",
+   "expires_on": "2027-09-21",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-442973",
+   "first_certified_on": "2024-08-03",
+   "issued_on": "2025-06-26",
+   "expires_on": "2027-06-25",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "cert_code": "CERT-PH-IV",
+   "cert_no": "PH-167120",
+   "first_certified_on": "2024-11-05",
+   "issued_on": "2024-11-21",
+   "expires_on": "2027-11-20",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "cert_code": "CERT-PH-IV",
+   "cert_no": "PH-741918",
+   "first_certified_on": "2021-04-13",
+   "issued_on": "2024-08-26",
+   "expires_on": "2027-08-25",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-587726",
+   "first_certified_on": "2021-07-05",
+   "issued_on": "2025-10-23",
+   "expires_on": "2027-10-22",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "cert_code": "CERT-SD-6040",
+   "cert_no": "SD-677497",
+   "first_certified_on": "2023-12-27",
+   "issued_on": "2025-02-25",
+   "expires_on": "2027-02-24",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "cert_code": "AUTH-RAD-ELEC",
+   "cert_no": "RAD-843271",
+   "first_certified_on": "2023-04-16",
+   "issued_on": "2026-06-03",
+   "expires_on": "2027-06-02",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_no": "RS-381347",
+   "first_certified_on": "2024-11-13",
+   "issued_on": "2025-06-12",
+   "expires_on": "2027-06-11",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "cert_code": "CERT-PH-IV",
+   "cert_no": "PH-455776",
+   "first_certified_on": "2021-04-30",
+   "issued_on": "2024-04-18",
+   "expires_on": "2027-04-17",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-226215",
+   "first_certified_on": "2022-08-17",
+   "issued_on": "2025-05-22",
+   "expires_on": "2027-05-21",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "cert_code": "CERT-SD-6040",
+   "cert_no": "SD-141960",
+   "first_certified_on": "2023-06-06",
+   "issued_on": "2025-02-24",
+   "expires_on": "2027-02-23",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-498486",
+   "first_certified_on": "2024-12-10",
+   "issued_on": "2025-11-13",
+   "expires_on": "2027-11-12",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "cert_code": "CERT-RS-EAGLE",
+   "cert_no": "RS-827507",
+   "first_certified_on": "2024-04-14",
+   "issued_on": "2025-01-14",
+   "expires_on": "2027-01-13",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "cert_code": "AUTH-RAD-ELEC",
+   "cert_no": "RAD-230294",
+   "first_certified_on": "2025-06-05",
+   "issued_on": "2025-07-03",
+   "expires_on": "2026-07-02",
+   "status": "expired"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "cert_code": "CERT-PH-IV",
+   "cert_no": "PH-845187",
+   "first_certified_on": "2024-09-10",
+   "issued_on": "2024-09-24",
+   "expires_on": "2027-09-23",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-198354",
+   "first_certified_on": "2024-03-20",
+   "issued_on": "2025-01-29",
+   "expires_on": "2027-01-28",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "cert_code": "CERT-SD-6040",
+   "cert_no": "SD-566357",
+   "first_certified_on": "2022-02-09",
+   "issued_on": "2025-04-03",
+   "expires_on": "2027-04-02",
+   "status": "valid"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "cert_code": "CERT-RS-ITM",
+   "cert_no": "RS-270620",
+   "first_certified_on": "2025-06-22",
+   "issued_on": "2025-06-22",
+   "expires_on": "2027-06-21",
+   "status": "valid"
+  }
+ ],
+ "svc.engineer_availability": [
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-03",
+   "status": "leave",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-002-2026-12-03",
+   "starts_at": "2026-12-03T00:00:00+05:30",
+   "ends_at": "2026-12-03T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-06",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-002-2026-12-06",
+   "starts_at": "2026-12-06T00:00:00+05:30",
+   "ends_at": "2026-12-06T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-09",
+   "status": "training",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-002-2026-12-09",
+   "starts_at": "2026-12-09T00:00:00+05:30",
+   "ends_at": "2026-12-09T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-13",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-13",
+   "starts_at": "2026-12-13T09:00:00+05:30",
+   "ends_at": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-002-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-002",
+   "work_date": "2026-12-20",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-002-2026-12-20",
+   "starts_at": "2026-12-20T00:00:00+05:30",
+   "ends_at": "2026-12-20T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-06",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-06",
+   "starts_at": "2026-12-06T09:00:00+05:30",
+   "ends_at": "2026-12-06T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-08",
+   "status": "leave",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-003-2026-12-08",
+   "starts_at": "2026-12-08T00:00:00+05:30",
+   "ends_at": "2026-12-08T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-13",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-003-2026-12-13",
+   "starts_at": "2026-12-13T00:00:00+05:30",
+   "ends_at": "2026-12-13T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-003-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-003",
+   "work_date": "2026-12-20",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-003-2026-12-20",
+   "starts_at": "2026-12-20T00:00:00+05:30",
+   "ends_at": "2026-12-20T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-06",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-004-2026-12-06",
+   "starts_at": "2026-12-06T00:00:00+05:30",
+   "ends_at": "2026-12-06T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-13",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-004-2026-12-13",
+   "starts_at": "2026-12-13T00:00:00+05:30",
+   "ends_at": "2026-12-13T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-004-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-004",
+   "work_date": "2026-12-20",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-004-2026-12-20",
+   "starts_at": "2026-12-20T00:00:00+05:30",
+   "ends_at": "2026-12-20T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-01",
+   "status": "leave",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-005-2026-12-01",
+   "starts_at": "2026-12-01T00:00:00+05:30",
+   "ends_at": "2026-12-01T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-03",
+   "status": "training",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-005-2026-12-03",
+   "starts_at": "2026-12-03T00:00:00+05:30",
+   "ends_at": "2026-12-03T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-06",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-12-06",
+   "starts_at": "2026-12-06T09:00:00+05:30",
+   "ends_at": "2026-12-06T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-13",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-005-2026-12-13",
+   "starts_at": "2026-12-13T00:00:00+05:30",
+   "ends_at": "2026-12-13T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-14",
+   "status": "training",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-005-2026-12-14",
+   "starts_at": "2026-12-14T00:00:00+05:30",
+   "ends_at": "2026-12-14T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-16",
+   "status": "training",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-005-2026-12-16",
+   "starts_at": "2026-12-16T00:00:00+05:30",
+   "ends_at": "2026-12-16T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-18",
+   "status": "leave",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-005-2026-12-18",
+   "starts_at": "2026-12-18T00:00:00+05:30",
+   "ends_at": "2026-12-18T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-005-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-005",
+   "work_date": "2026-12-20",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-005-2026-12-20",
+   "starts_at": "2026-12-20T00:00:00+05:30",
+   "ends_at": "2026-12-20T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-05",
+   "status": "leave",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-006-2026-12-05",
+   "starts_at": "2026-12-05T00:00:00+05:30",
+   "ends_at": "2026-12-05T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-06",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-006-2026-12-06",
+   "starts_at": "2026-12-06T00:00:00+05:30",
+   "ends_at": "2026-12-06T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-13",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-006-2026-12-13",
+   "starts_at": "2026-12-13T00:00:00+05:30",
+   "ends_at": "2026-12-13T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-14",
+   "status": "training",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-006-2026-12-14",
+   "starts_at": "2026-12-14T00:00:00+05:30",
+   "ends_at": "2026-12-14T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-006",
+   "work_date": "2026-12-20",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-006-2026-12-20",
+   "starts_at": "2026-12-20T09:00:00+05:30",
+   "ends_at": "2026-12-20T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-06",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-007-2026-12-06",
+   "starts_at": "2026-12-06T00:00:00+05:30",
+   "ends_at": "2026-12-06T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-13",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-007-2026-12-13",
+   "starts_at": "2026-12-13T00:00:00+05:30",
+   "ends_at": "2026-12-13T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-007-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-007",
+   "work_date": "2026-12-20",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-007-2026-12-20",
+   "starts_at": "2026-12-20T00:00:00+05:30",
+   "ends_at": "2026-12-20T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-06",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-008-2026-12-06",
+   "starts_at": "2026-12-06T00:00:00+05:30",
+   "ends_at": "2026-12-06T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-12",
+   "status": "training",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-008-2026-12-12",
+   "starts_at": "2026-12-12T00:00:00+05:30",
+   "ends_at": "2026-12-12T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-13",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-008-2026-12-13",
+   "starts_at": "2026-12-13T00:00:00+05:30",
+   "ends_at": "2026-12-13T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-15",
+   "status": "training",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-008-2026-12-15",
+   "starts_at": "2026-12-15T00:00:00+05:30",
+   "ends_at": "2026-12-15T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-008",
+   "work_date": "2026-12-20",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-008-2026-12-20",
+   "starts_at": "2026-12-20T09:00:00+05:30",
+   "ends_at": "2026-12-20T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-06",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-009-2026-12-06",
+   "starts_at": "2026-12-06T00:00:00+05:30",
+   "ends_at": "2026-12-06T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-13",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-009-2026-12-13",
+   "starts_at": "2026-12-13T00:00:00+05:30",
+   "ends_at": "2026-12-13T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-009",
+   "work_date": "2026-12-20",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-009-2026-12-20",
+   "starts_at": "2026-12-20T09:00:00+05:30",
+   "ends_at": "2026-12-20T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-06",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-010-2026-12-06",
+   "starts_at": "2026-12-06T00:00:00+05:30",
+   "ends_at": "2026-12-06T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-13",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-010-2026-12-13",
+   "starts_at": "2026-12-13T00:00:00+05:30",
+   "ends_at": "2026-12-13T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-010-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-010",
+   "work_date": "2026-12-20",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-010-2026-12-20",
+   "starts_at": "2026-12-20T00:00:00+05:30",
+   "ends_at": "2026-12-20T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-06",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-011-2026-12-06",
+   "starts_at": "2026-12-06T00:00:00+05:30",
+   "ends_at": "2026-12-06T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-10",
+   "status": "leave",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-011-2026-12-10",
+   "starts_at": "2026-12-10T00:00:00+05:30",
+   "ends_at": "2026-12-10T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-13",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-13",
+   "starts_at": "2026-12-13T09:00:00+05:30",
+   "ends_at": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-011-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-19",
+   "status": "leave",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-011-2026-12-19",
+   "starts_at": "2026-12-19T00:00:00+05:30",
+   "ends_at": "2026-12-19T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-011",
+   "work_date": "2026-12-20",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-011-2026-12-20",
+   "starts_at": "2026-12-20T00:00:00+05:30",
+   "ends_at": "2026-12-20T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-06",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-06",
+   "starts_at": "2026-12-06T09:00:00+05:30",
+   "ends_at": "2026-12-06T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-13",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-13",
+   "starts_at": "2026-12-13T09:00:00+05:30",
+   "ends_at": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-012-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-012",
+   "work_date": "2026-12-20",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-012-2026-12-20",
+   "starts_at": "2026-12-20T00:00:00+05:30",
+   "ends_at": "2026-12-20T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-06",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-013-2026-12-06",
+   "starts_at": "2026-12-06T00:00:00+05:30",
+   "ends_at": "2026-12-06T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-09",
+   "status": "training",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-013-2026-12-09",
+   "starts_at": "2026-12-09T00:00:00+05:30",
+   "ends_at": "2026-12-09T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-13",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-13",
+   "starts_at": "2026-12-13T09:00:00+05:30",
+   "ends_at": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-16",
+   "status": "leave",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-013-2026-12-16",
+   "starts_at": "2026-12-16T00:00:00+05:30",
+   "ends_at": "2026-12-16T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-013-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-013",
+   "work_date": "2026-12-20",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-013-2026-12-20",
+   "starts_at": "2026-12-20T00:00:00+05:30",
+   "ends_at": "2026-12-20T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-06",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-06",
+   "starts_at": "2026-12-06T09:00:00+05:30",
+   "ends_at": "2026-12-06T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-09",
+   "status": "leave",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-014-2026-12-09",
+   "starts_at": "2026-12-09T00:00:00+05:30",
+   "ends_at": "2026-12-09T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-13",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-13",
+   "starts_at": "2026-12-13T09:00:00+05:30",
+   "ends_at": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-014-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-014",
+   "work_date": "2026-12-20",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-014-2026-12-20",
+   "starts_at": "2026-12-20T00:00:00+05:30",
+   "ends_at": "2026-12-20T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-05",
+   "status": "leave",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-015-2026-12-05",
+   "starts_at": "2026-12-05T00:00:00+05:30",
+   "ends_at": "2026-12-05T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-06",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-06",
+   "starts_at": "2026-12-06T09:00:00+05:30",
+   "ends_at": "2026-12-06T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-08",
+   "status": "training",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-015-2026-12-08",
+   "starts_at": "2026-12-08T00:00:00+05:30",
+   "ends_at": "2026-12-08T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-12",
+   "status": "training",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-015-2026-12-12",
+   "starts_at": "2026-12-12T00:00:00+05:30",
+   "ends_at": "2026-12-12T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-13",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-015-2026-12-13",
+   "starts_at": "2026-12-13T00:00:00+05:30",
+   "ends_at": "2026-12-13T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-015",
+   "work_date": "2026-12-20",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-015-2026-12-20",
+   "starts_at": "2026-12-20T09:00:00+05:30",
+   "ends_at": "2026-12-20T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-03",
+   "status": "training",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-016-2026-12-03",
+   "starts_at": "2026-12-03T00:00:00+05:30",
+   "ends_at": "2026-12-03T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-06",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-016-2026-12-06",
+   "starts_at": "2026-12-06T00:00:00+05:30",
+   "ends_at": "2026-12-06T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-13",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-016-2026-12-13",
+   "starts_at": "2026-12-13T00:00:00+05:30",
+   "ends_at": "2026-12-13T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-14",
+   "status": "training",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-016-2026-12-14",
+   "starts_at": "2026-12-14T00:00:00+05:30",
+   "ends_at": "2026-12-14T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-016-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-016",
+   "work_date": "2026-12-20",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-016-2026-12-20",
+   "starts_at": "2026-12-20T00:00:00+05:30",
+   "ends_at": "2026-12-20T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-05",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-05",
+   "starts_at": "2026-12-05T09:00:00+05:30",
+   "ends_at": "2026-12-05T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-06",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-017-2026-12-06",
+   "starts_at": "2026-12-06T00:00:00+05:30",
+   "ends_at": "2026-12-06T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-13",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-017-2026-12-13",
+   "starts_at": "2026-12-13T00:00:00+05:30",
+   "ends_at": "2026-12-13T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-15",
+   "status": "leave",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-017-2026-12-15",
+   "starts_at": "2026-12-15T00:00:00+05:30",
+   "ends_at": "2026-12-15T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-017",
+   "work_date": "2026-12-20",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-017-2026-12-20",
+   "starts_at": "2026-12-20T09:00:00+05:30",
+   "ends_at": "2026-12-20T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-11-30",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-11-30",
+   "starts_at": "2026-11-30T09:00:00+05:30",
+   "ends_at": "2026-11-30T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-01",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-01",
+   "starts_at": "2026-12-01T09:00:00+05:30",
+   "ends_at": "2026-12-01T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-02",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-02",
+   "starts_at": "2026-12-02T09:00:00+05:30",
+   "ends_at": "2026-12-02T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-03",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-03",
+   "starts_at": "2026-12-03T09:00:00+05:30",
+   "ends_at": "2026-12-03T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-04",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-04",
+   "starts_at": "2026-12-04T09:00:00+05:30",
+   "ends_at": "2026-12-04T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-05",
+   "status": "leave",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-018-2026-12-05",
+   "starts_at": "2026-12-05T00:00:00+05:30",
+   "ends_at": "2026-12-05T00:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-06",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-06",
+   "starts_at": "2026-12-06T09:00:00+05:30",
+   "ends_at": "2026-12-06T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-07",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-07",
+   "starts_at": "2026-12-07T09:00:00+05:30",
+   "ends_at": "2026-12-07T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-08",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-08",
+   "starts_at": "2026-12-08T09:00:00+05:30",
+   "ends_at": "2026-12-08T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-09",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-09",
+   "starts_at": "2026-12-09T09:00:00+05:30",
+   "ends_at": "2026-12-09T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-10",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-10",
+   "starts_at": "2026-12-10T09:00:00+05:30",
+   "ends_at": "2026-12-10T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-11",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-11",
+   "starts_at": "2026-12-11T09:00:00+05:30",
+   "ends_at": "2026-12-11T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-12",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-12",
+   "starts_at": "2026-12-12T09:00:00+05:30",
+   "ends_at": "2026-12-12T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-13",
+   "status": "on_call",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-13",
+   "starts_at": "2026-12-13T09:00:00+05:30",
+   "ends_at": "2026-12-13T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-14",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-14",
+   "starts_at": "2026-12-14T09:00:00+05:30",
+   "ends_at": "2026-12-14T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-15",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-15",
+   "starts_at": "2026-12-15T09:00:00+05:30",
+   "ends_at": "2026-12-15T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-16",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-16",
+   "starts_at": "2026-12-16T09:00:00+05:30",
+   "ends_at": "2026-12-16T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-17",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-17",
+   "starts_at": "2026-12-17T09:00:00+05:30",
+   "ends_at": "2026-12-17T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-18",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-18",
+   "starts_at": "2026-12-18T09:00:00+05:30",
+   "ends_at": "2026-12-18T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-19",
+   "status": "available",
+   "shift_start": "09:00",
+   "shift_end": "18:00",
+   "availability_id": "AV-ENG-018-2026-12-19",
+   "starts_at": "2026-12-19T09:00:00+05:30",
+   "ends_at": "2026-12-19T18:00:00+05:30"
+  },
+  {
+   "engineer_id": "ENG-018",
+   "work_date": "2026-12-20",
+   "status": "off",
+   "shift_start": null,
+   "shift_end": null,
+   "availability_id": "AV-ENG-018-2026-12-20",
+   "starts_at": "2026-12-20T00:00:00+05:30",
+   "ends_at": "2026-12-20T00:00:00+05:30"
+  }
+ ],
+ "app.users": [
+  {
+   "user_id": "USR-ENG-002",
+   "email": "sneha.kulkarni.fieldserve-demo@example.invalid",
+   "display_name": "Sneha Kulkarni",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-18499",
+   "engineer_id": "ENG-002",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Sneha Kulkarni"
+  },
+  {
+   "user_id": "USR-ENG-003",
+   "email": "imran.shaikh.fieldserve-demo@example.invalid",
+   "display_name": "Imran Shaikh",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-26903",
+   "engineer_id": "ENG-003",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Imran Shaikh"
+  },
+  {
+   "user_id": "USR-ENG-004",
+   "email": "aditya.patil.fieldserve-demo@example.invalid",
+   "display_name": "Aditya Patil",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-70082",
+   "engineer_id": "ENG-004",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Aditya Patil"
+  },
+  {
+   "user_id": "USR-ENG-005",
+   "email": "kavya.nair.fieldserve-demo@example.invalid",
+   "display_name": "Kavya Nair",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-75717",
+   "engineer_id": "ENG-005",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Kavya Nair"
+  },
+  {
+   "user_id": "USR-ENG-006",
+   "email": "farhan.qureshi.fieldserve-demo@example.invalid",
+   "display_name": "Farhan Qureshi",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-39421",
+   "engineer_id": "ENG-006",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Farhan Qureshi"
+  },
+  {
+   "user_id": "USR-ENG-007",
+   "email": "meenakshi.sharma.fieldserve-demo@example.invalid",
+   "display_name": "Meenakshi Sharma",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-64837",
+   "engineer_id": "ENG-007",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Meenakshi Sharma"
+  },
+  {
+   "user_id": "USR-ENG-008",
+   "email": "arjun.malhotra.fieldserve-demo@example.invalid",
+   "display_name": "Arjun Malhotra",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-27035",
+   "engineer_id": "ENG-008",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Arjun Malhotra"
+  },
+  {
+   "user_id": "USR-ENG-009",
+   "email": "gurpreet.singh.fieldserve-demo@example.invalid",
+   "display_name": "Gurpreet Singh",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-24617",
+   "engineer_id": "ENG-009",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Gurpreet Singh"
+  },
+  {
+   "user_id": "USR-ENG-010",
+   "email": "neha.verma.fieldserve-demo@example.invalid",
+   "display_name": "Neha Verma",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-50524",
+   "engineer_id": "ENG-010",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Neha Verma"
+  },
+  {
+   "user_id": "USR-ENG-011",
+   "email": "vikram.chauhan.fieldserve-demo@example.invalid",
+   "display_name": "Vikram Chauhan",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-16208",
+   "engineer_id": "ENG-011",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Vikram Chauhan"
+  },
+  {
+   "user_id": "USR-ENG-012",
+   "email": "pooja.rawat.fieldserve-demo@example.invalid",
+   "display_name": "Pooja Rawat",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-72378",
+   "engineer_id": "ENG-012",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Pooja Rawat"
+  },
+  {
+   "user_id": "USR-ENG-013",
+   "email": "suresh.reddy.fieldserve-demo@example.invalid",
+   "display_name": "Suresh Reddy",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-66698",
+   "engineer_id": "ENG-013",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Suresh Reddy"
+  },
+  {
+   "user_id": "USR-ENG-014",
+   "email": "lakshmi.iyer.fieldserve-demo@example.invalid",
+   "display_name": "Lakshmi Iyer",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-60090",
+   "engineer_id": "ENG-014",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Lakshmi Iyer"
+  },
+  {
+   "user_id": "USR-ENG-015",
+   "email": "karthik.subramanian.fieldserve-demo@example.invalid",
+   "display_name": "Karthik Subramanian",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-55299",
+   "engineer_id": "ENG-015",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Karthik Subramanian"
+  },
+  {
+   "user_id": "USR-ENG-016",
+   "email": "mohammed.asif.fieldserve-demo@example.invalid",
+   "display_name": "Mohammed Asif",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-12028",
+   "engineer_id": "ENG-016",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Mohammed Asif"
+  },
+  {
+   "user_id": "USR-ENG-017",
+   "email": "divya.hegde.fieldserve-demo@example.invalid",
+   "display_name": "Divya Hegde",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-73001",
+   "engineer_id": "ENG-017",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Divya Hegde"
+  },
+  {
+   "user_id": "USR-ENG-018",
+   "email": "naveen.gowda.fieldserve-demo@example.invalid",
+   "display_name": "Naveen Gowda",
+   "role": "engineer",
+   "phone": "PLACEHOLDER-91-90000-59431",
+   "engineer_id": "ENG-018",
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Naveen Gowda"
+  },
+  {
+   "user_id": "USR-LEAD-01",
+   "email": "rohan.deshpande.fieldserve-demo@example.invalid",
+   "display_name": "Rohan Deshpande",
+   "role": "lead",
+   "phone": null,
+   "engineer_id": null,
+   "contact_id": null,
+   "customer_id": null,
+   "active": true,
+   "name": "Rohan Deshpande"
+  },
+  {
+   "user_id": "USR-CON-001",
+   "email": "sunil.naidu.westerngateway@example.invalid",
+   "display_name": "Sunil Naidu",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-74989",
+   "engineer_id": null,
+   "contact_id": "CON-001",
+   "customer_id": "CUS-001",
+   "active": true,
+   "name": "Sunil Naidu"
+  },
+  {
+   "user_id": "USR-CON-002",
+   "email": "madhuri.gupta.capitalskyways@example.invalid",
+   "display_name": "Madhuri Gupta",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-17873",
+   "engineer_id": null,
+   "contact_id": "CON-002",
+   "customer_id": "CUS-002",
+   "active": true,
+   "name": "Madhuri Gupta"
+  },
+  {
+   "user_id": "USR-CON-003",
+   "email": "sunil.agarwal.deccanaeroinfr@example.invalid",
+   "display_name": "Sunil Agarwal",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-43832",
+   "engineer_id": null,
+   "contact_id": "CON-003",
+   "customer_id": "CUS-003",
+   "active": true,
+   "name": "Sunil Agarwal"
+  },
+  {
+   "user_id": "USR-CON-004",
+   "email": "ramesh.trivedi.nizamaviationh@example.invalid",
+   "display_name": "Ramesh Trivedi",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-92546",
+   "engineer_id": null,
+   "contact_id": "CON-004",
+   "customer_id": "CUS-004",
+   "active": true,
+   "name": "Ramesh Trivedi"
+  },
+  {
+   "user_id": "USR-CON-005",
+   "email": "tarun.agarwal.nizamaviationh@example.invalid",
+   "display_name": "Tarun Agarwal",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-19783",
+   "engineer_id": null,
+   "contact_id": "CON-005",
+   "customer_id": "CUS-004",
+   "active": true,
+   "name": "Tarun Agarwal"
+  },
+  {
+   "user_id": "USR-CON-006",
+   "email": "vivek.menon.coromandelairp@example.invalid",
+   "display_name": "Vivek Menon",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-43914",
+   "engineer_id": null,
+   "contact_id": "CON-006",
+   "customer_id": "CUS-005",
+   "active": true,
+   "name": "Vivek Menon"
+  },
+  {
+   "user_id": "USR-CON-007",
+   "email": "sunil.bhat.coromandelairp@example.invalid",
+   "display_name": "Sunil Bhat",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-29631",
+   "engineer_id": null,
+   "contact_id": "CON-007",
+   "customer_id": "CUS-005",
+   "active": true,
+   "name": "Sunil Bhat"
+  },
+  {
+   "user_id": "USR-CON-008",
+   "email": "shalini.ghosh.easternaerodro@example.invalid",
+   "display_name": "Shalini Ghosh",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-98734",
+   "engineer_id": null,
+   "contact_id": "CON-008",
+   "customer_id": "CUS-006",
+   "active": true,
+   "name": "Shalini Ghosh"
+  },
+  {
+   "user_id": "USR-CON-009",
+   "email": "pallavi.ghosh.sahyadriairpor@example.invalid",
+   "display_name": "Pallavi Ghosh",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-84644",
+   "engineer_id": null,
+   "contact_id": "CON-009",
+   "customer_id": "CUS-007",
+   "active": true,
+   "name": "Pallavi Ghosh"
+  },
+  {
+   "user_id": "USR-CON-010",
+   "email": "prakash.menon.malabarinterna@example.invalid",
+   "display_name": "Prakash Menon",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-73358",
+   "engineer_id": null,
+   "contact_id": "CON-010",
+   "customer_id": "CUS-008",
+   "active": true,
+   "name": "Prakash Menon"
+  },
+  {
+   "user_id": "USR-CON-011",
+   "email": "ashok.varghese.malabarinterna@example.invalid",
+   "display_name": "Ashok Varghese",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-85994",
+   "engineer_id": null,
+   "contact_id": "CON-011",
+   "customer_id": "CUS-008",
+   "active": true,
+   "name": "Ashok Varghese"
+  },
+  {
+   "user_id": "USR-CON-012",
+   "email": "sanjay.menon.aravalliairpor@example.invalid",
+   "display_name": "Sanjay Menon",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-20888",
+   "engineer_id": null,
+   "contact_id": "CON-012",
+   "customer_id": "CUS-009",
+   "active": true,
+   "name": "Sanjay Menon"
+  },
+  {
+   "user_id": "USR-CON-013",
+   "email": "bhavna.gupta.aravalliairpor@example.invalid",
+   "display_name": "Bhavna Gupta",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-29726",
+   "engineer_id": null,
+   "contact_id": "CON-013",
+   "customer_id": "CUS-009",
+   "active": true,
+   "name": "Bhavna Gupta"
+  },
+  {
+   "user_id": "USR-CON-014",
+   "email": "dinesh.saxena.diplomaticencl@example.invalid",
+   "display_name": "Dinesh Saxena",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-71164",
+   "engineer_id": null,
+   "contact_id": "CON-014",
+   "customer_id": "CUS-010",
+   "active": true,
+   "name": "Dinesh Saxena"
+  },
+  {
+   "user_id": "USR-CON-015",
+   "email": "seema.trivedi.diplomaticencl@example.invalid",
+   "display_name": "Seema Trivedi",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-96167",
+   "engineer_id": null,
+   "contact_id": "CON-015",
+   "customer_id": "CUS-010",
+   "active": true,
+   "name": "Seema Trivedi"
+  },
+  {
+   "user_id": "USR-CON-016",
+   "email": "rahul.bhat.metrolinesecur@example.invalid",
+   "display_name": "Rahul Bhat",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-53919",
+   "engineer_id": null,
+   "contact_id": "CON-016",
+   "customer_id": "CUS-011",
+   "active": true,
+   "name": "Rahul Bhat"
+  },
+  {
+   "user_id": "USR-CON-017",
+   "email": "deepa.kapoor.metrolinesecur@example.invalid",
+   "display_name": "Deepa Kapoor",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-17519",
+   "engineer_id": null,
+   "contact_id": "CON-017",
+   "customer_id": "CUS-011",
+   "active": true,
+   "name": "Deepa Kapoor"
+  },
+  {
+   "user_id": "USR-CON-018",
+   "email": "tarun.varghese.nammaconventio@example.invalid",
+   "display_name": "Tarun Varghese",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-80100",
+   "engineer_id": null,
+   "contact_id": "CON-018",
+   "customer_id": "CUS-012",
+   "active": true,
+   "name": "Tarun Varghese"
+  },
+  {
+   "user_id": "USR-CON-019",
+   "email": "priya.das.nammaconventio@example.invalid",
+   "display_name": "Priya Das",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-45541",
+   "engineer_id": null,
+   "contact_id": "CON-019",
+   "customer_id": "CUS-012",
+   "active": true,
+   "name": "Priya Das"
+  },
+  {
+   "user_id": "USR-CON-020",
+   "email": "ashok.chatterjee.indraprasthaco@example.invalid",
+   "display_name": "Ashok Chatterjee",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-37378",
+   "engineer_id": null,
+   "contact_id": "CON-020",
+   "customer_id": "CUS-013",
+   "active": true,
+   "name": "Ashok Chatterjee"
+  },
+  {
+   "user_id": "USR-CON-021",
+   "email": "manoj.pillai.konkancontaine@example.invalid",
+   "display_name": "Manoj Pillai",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-92681",
+   "engineer_id": null,
+   "contact_id": "CON-021",
+   "customer_id": "CUS-014",
+   "active": true,
+   "name": "Manoj Pillai"
+  },
+  {
+   "user_id": "USR-CON-022",
+   "email": "deepa.pillai.kutchgatewaypo@example.invalid",
+   "display_name": "Deepa Pillai",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-14300",
+   "engineer_id": null,
+   "contact_id": "CON-022",
+   "customer_id": "CUS-015",
+   "active": true,
+   "name": "Deepa Pillai"
+  },
+  {
+   "user_id": "USR-CON-023",
+   "email": "prakash.das.kutchgatewaypo@example.invalid",
+   "display_name": "Prakash Das",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-70530",
+   "engineer_id": null,
+   "contact_id": "CON-023",
+   "customer_id": "CUS-015",
+   "active": true,
+   "name": "Prakash Das"
+  },
+  {
+   "user_id": "USR-CON-024",
+   "email": "ritu.rao.bayofbengalter@example.invalid",
+   "display_name": "Ritu Rao",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-43082",
+   "engineer_id": null,
+   "contact_id": "CON-024",
+   "customer_id": "CUS-016",
+   "active": true,
+   "name": "Ritu Rao"
+  },
+  {
+   "user_id": "USR-CON-025",
+   "email": "anjali.das.bayofbengalter@example.invalid",
+   "display_name": "Anjali Das",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-69258",
+   "engineer_id": null,
+   "contact_id": "CON-025",
+   "customer_id": "CUS-016",
+   "active": true,
+   "name": "Anjali Das"
+  },
+  {
+   "user_id": "USR-CON-026",
+   "email": "ganesh.banerjee.vizagbulkconta@example.invalid",
+   "display_name": "Ganesh Banerjee",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-70310",
+   "engineer_id": null,
+   "contact_id": "CON-026",
+   "customer_id": "CUS-017",
+   "active": true,
+   "name": "Ganesh Banerjee"
+  },
+  {
+   "user_id": "USR-CON-027",
+   "email": "bhavna.bhat.northerninland@example.invalid",
+   "display_name": "Bhavna Bhat",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-56970",
+   "engineer_id": null,
+   "contact_id": "CON-027",
+   "customer_id": "CUS-018",
+   "active": true,
+   "name": "Bhavna Bhat"
+  },
+  {
+   "user_id": "USR-CON-028",
+   "email": "priya.gupta.northerninland@example.invalid",
+   "display_name": "Priya Gupta",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-48343",
+   "engineer_id": null,
+   "contact_id": "CON-028",
+   "customer_id": "CUS-018",
+   "active": true,
+   "name": "Priya Gupta"
+  },
+  {
+   "user_id": "USR-CON-029",
+   "email": "anita.das.integratedchec@example.invalid",
+   "display_name": "Anita Das",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-15077",
+   "engineer_id": null,
+   "contact_id": "CON-029",
+   "customer_id": "CUS-019",
+   "active": true,
+   "name": "Anita Das"
+  },
+  {
+   "user_id": "USR-CON-030",
+   "email": "nisha.jain.arogyahealthca@example.invalid",
+   "display_name": "Nisha Jain",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-21143",
+   "engineer_id": null,
+   "contact_id": "CON-030",
+   "customer_id": "CUS-020",
+   "active": true,
+   "name": "Nisha Jain"
+  },
+  {
+   "user_id": "USR-CON-031",
+   "email": "seema.trivedi.yamunasuperspe@example.invalid",
+   "display_name": "Seema Trivedi",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-74411",
+   "engineer_id": null,
+   "contact_id": "CON-031",
+   "customer_id": "CUS-021",
+   "active": true,
+   "name": "Seema Trivedi"
+  },
+  {
+   "user_id": "USR-CON-032",
+   "email": "prakash.pillai.aravalimedicit@example.invalid",
+   "display_name": "Prakash Pillai",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-76051",
+   "engineer_id": null,
+   "contact_id": "CON-032",
+   "customer_id": "CUS-022",
+   "active": true,
+   "name": "Prakash Pillai"
+  },
+  {
+   "user_id": "USR-CON-033",
+   "email": "yogesh.jain.kaveriinstitut@example.invalid",
+   "display_name": "Yogesh Jain",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-12342",
+   "engineer_id": null,
+   "contact_id": "CON-033",
+   "customer_id": "CUS-023",
+   "active": true,
+   "name": "Yogesh Jain"
+  },
+  {
+   "user_id": "USR-CON-034",
+   "email": "rajesh.banerjee.marinacardiact@example.invalid",
+   "display_name": "Rajesh Banerjee",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-90725",
+   "engineer_id": null,
+   "contact_id": "CON-034",
+   "customer_id": "CUS-024",
+   "active": true,
+   "name": "Rajesh Banerjee"
+  },
+  {
+   "user_id": "USR-CON-035",
+   "email": "ramesh.kapoor.golcondacritic@example.invalid",
+   "display_name": "Ramesh Kapoor",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-93847",
+   "engineer_id": null,
+   "contact_id": "CON-035",
+   "customer_id": "CUS-025",
+   "active": true,
+   "name": "Ramesh Kapoor"
+  },
+  {
+   "user_id": "USR-CON-036",
+   "email": "sapna.menon.golcondacritic@example.invalid",
+   "display_name": "Sapna Menon",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-15413",
+   "engineer_id": null,
+   "contact_id": "CON-036",
+   "customer_id": "CUS-025",
+   "active": true,
+   "name": "Sapna Menon"
+  },
+  {
+   "user_id": "USR-CON-037",
+   "email": "dinesh.mishra.awadhinstitute@example.invalid",
+   "display_name": "Dinesh Mishra",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-33338",
+   "engineer_id": null,
+   "contact_id": "CON-037",
+   "customer_id": "CUS-026",
+   "active": true,
+   "name": "Dinesh Mishra"
+  },
+  {
+   "user_id": "USR-CON-038",
+   "email": "ajay.menon.awadhinstitute@example.invalid",
+   "display_name": "Ajay Menon",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-30011",
+   "engineer_id": null,
+   "contact_id": "CON-038",
+   "customer_id": "CUS-026",
+   "active": true,
+   "name": "Ajay Menon"
+  },
+  {
+   "user_id": "USR-CON-039",
+   "email": "priya.pillai.narmadageneral@example.invalid",
+   "display_name": "Priya Pillai",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-51506",
+   "engineer_id": null,
+   "contact_id": "CON-039",
+   "customer_id": "CUS-027",
+   "active": true,
+   "name": "Priya Pillai"
+  },
+  {
+   "user_id": "USR-CON-040",
+   "email": "seema.pillai.narmadageneral@example.invalid",
+   "display_name": "Seema Pillai",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-84615",
+   "engineer_id": null,
+   "contact_id": "CON-040",
+   "customer_id": "CUS-027",
+   "active": true,
+   "name": "Seema Pillai"
+  },
+  {
+   "user_id": "USR-CON-041",
+   "email": "jyoti.mehta.chamundidistri@example.invalid",
+   "display_name": "Jyoti Mehta",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-76474",
+   "engineer_id": null,
+   "contact_id": "CON-041",
+   "customer_id": "CUS-028",
+   "active": true,
+   "name": "Jyoti Mehta"
+  },
+  {
+   "user_id": "USR-CON-042",
+   "email": "deepa.trivedi.chamundidistri@example.invalid",
+   "display_name": "Deepa Trivedi",
+   "role": "customer",
+   "phone": "PLACEHOLDER-91-90000-64615",
+   "engineer_id": null,
+   "contact_id": "CON-042",
+   "customer_id": "CUS-028",
+   "active": true,
+   "name": "Deepa Trivedi"
+  }
+ ]
+}

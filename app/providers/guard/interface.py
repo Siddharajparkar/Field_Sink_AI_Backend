@@ -1,0 +1,13 @@
+"""Guard port: content safety check on text going in or out."""
+from dataclasses import dataclass, field
+from typing import Protocol
+
+
+@dataclass(frozen=True)
+class GuardResult:
+    allowed: bool
+    reasons: list[str] = field(default_factory=list)
+
+
+class GuardPort(Protocol):
+    def check(self, text: str, *, direction: str = "input") -> GuardResult: ...

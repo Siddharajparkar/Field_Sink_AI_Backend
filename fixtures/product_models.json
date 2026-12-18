@@ -1,0 +1,52 @@
+[
+  {
+    "model_id": "m-x100",
+    "name": "AquaChill X100",
+    "family": "chiller"
+  },
+  {
+    "model_id": "m-p200",
+    "name": "PumpMaster P200",
+    "family": "pump"
+  },
+  {
+    "model_id": "HI-SCAN-6040-2IS-HR",
+    "name": "HI-SCAN 6040-2is HR",
+    "family": "HI-SCAN 6040"
+  },
+  {
+    "model_id": "HI-SCAN-6040-DV",
+    "name": "HI-SCAN 6040 DV",
+    "family": "HI-SCAN 6040"
+  },
+  {
+    "model_id": "EAGLE-G60",
+    "name": "Eagle G60",
+    "family": "Rapiscan Eagle Series"
+  },
+  {
+    "model_id": "EAGLE-M60",
+    "name": "Eagle M60",
+    "family": "Rapiscan Eagle Series"
+  },
+  {
+    "model_id": "INTELLIVUE-X3",
+    "name": "IntelliVue X3",
+    "family": "Philips IntelliVue"
+  },
+  {
+    "model_id": "INTELLIVUE-MX750",
+    "name": "IntelliVue MX750",
+    "family": "Philips IntelliVue"
+  },
+  {
+    "model_id": "ITEMISER-4DX",
+    "name": "Itemiser 4DX",
+    "family": "Rapiscan Itemiser"
+  },
+  {
+    "model_id": "ITEMISER-5X",
+    "name": "Itemiser 5X",
+    "family": "Rapiscan Itemiser"
+  }
+]

@@ -1,0 +1,386 @@
+[
+  {
+    "customer_id": "c-1",
+    "name": "Sample Customer 1",
+    "sites": [
+      {
+        "site_id": "s-1",
+        "address": "1 Sample Street, Sample City",
+        "lat": 18.51,
+        "lon": 73.81
+      }
+    ]
+  },
+  {
+    "customer_id": "c-2",
+    "name": "Sample Customer 2",
+    "sites": [
+      {
+        "site_id": "s-2",
+        "address": "2 Sample Street, Sample City",
+        "lat": 18.52,
+        "lon": 73.82
+      }
+    ]
+  },
+  {
+    "customer_id": "c-3",
+    "name": "Sample Customer 3",
+    "sites": [
+      {
+        "site_id": "s-3",
+        "address": "3 Sample Street, Sample City",
+        "lat": 18.53,
+        "lon": 73.83
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-001",
+    "name": "Western Gateway Airports Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-001",
+        "address": "Mumbai Terminal 2, Mumbai",
+        "lat": 19.0896,
+        "lon": 72.8656
+      },
+      {
+        "site_id": "SITE-008",
+        "address": "Ahmedabad Terminal 2, Ahmedabad",
+        "lat": 23.0734,
+        "lon": 72.6266
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-002",
+    "name": "Capital Skyways Airport Pvt Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-002",
+        "address": "Delhi Terminal 3, New Delhi",
+        "lat": 28.5562,
+        "lon": 77.1
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-003",
+    "name": "Deccan Aero Infrastructure Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-003",
+        "address": "Bengaluru Terminal 1, Bengaluru",
+        "lat": 13.1986,
+        "lon": 77.7066
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-004",
+    "name": "Nizam Aviation Hub Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-004",
+        "address": "Hyderabad Passenger Terminal, Hyderabad",
+        "lat": 17.2403,
+        "lon": 78.4294
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-005",
+    "name": "Coromandel Airports Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-005",
+        "address": "Chennai Integrated Terminal, Chennai",
+        "lat": 12.9941,
+        "lon": 80.1709
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-006",
+    "name": "Eastern Aerodrome Services Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-006",
+        "address": "Kolkata Terminal, Kolkata",
+        "lat": 22.6547,
+        "lon": 88.4467
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-007",
+    "name": "Sahyadri Airports Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-007",
+        "address": "Pune Civil Enclave Terminal, Pune",
+        "lat": 18.5821,
+        "lon": 73.9197
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-008",
+    "name": "Malabar International Airport Co Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-009",
+        "address": "Kochi International Terminal, Kochi",
+        "lat": 10.152,
+        "lon": 76.4019
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-009",
+    "name": "Aravalli Airports Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-010",
+        "address": "Jaipur Terminal 2, Jaipur",
+        "lat": 26.8242,
+        "lon": 75.8122
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-010",
+    "name": "Diplomatic Enclave Security Services",
+    "sites": [
+      {
+        "site_id": "SITE-011",
+        "address": "Chanakyapuri Visa & Consular Centre, New Delhi",
+        "lat": 28.597,
+        "lon": 77.1866
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-011",
+    "name": "Metro Line Security Pvt Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-012",
+        "address": "BKC Interchange Station, Mumbai",
+        "lat": 19.066,
+        "lon": 72.865
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-012",
+    "name": "Namma Convention & Exhibition Centre Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-013",
+        "address": "Exhibition Halls Complex, Bengaluru",
+        "lat": 13.064,
+        "lon": 77.473
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-013",
+    "name": "Indraprastha Courts Complex Authority",
+    "sites": [
+      {
+        "site_id": "SITE-014",
+        "address": "Security Wing, Main Gate, New Delhi",
+        "lat": 28.6235,
+        "lon": 77.243
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-014",
+    "name": "Konkan Container Terminal Pvt Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-015",
+        "address": "Nhava Sheva Gate Complex, Navi Mumbai",
+        "lat": 18.95,
+        "lon": 72.95
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-015",
+    "name": "Kutch Gateway Ports Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-016",
+        "address": "Mundra Container Yard, Mundra",
+        "lat": 22.739,
+        "lon": 69.704
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-016",
+    "name": "Bay of Bengal Terminals Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-017",
+        "address": "Ennore Cargo Gate, Chennai",
+        "lat": 13.235,
+        "lon": 80.326
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-017",
+    "name": "Vizag Bulk & Container Terminal Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-018",
+        "address": "Outer Harbour Gate, Visakhapatnam",
+        "lat": 17.695,
+        "lon": 83.28
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-018",
+    "name": "Northern Inland Container Depot Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-019",
+        "address": "Tughlakabad ICD, New Delhi",
+        "lat": 28.507,
+        "lon": 77.281
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-019",
+    "name": "Integrated Check Post Services Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-020",
+        "address": "Attari Land Port Cargo Terminal, Amritsar",
+        "lat": 31.604,
+        "lon": 74.573
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-020",
+    "name": "Arogya Healthcare Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-021",
+        "address": "Arogya Multispeciality Hospital, Andheri, Mumbai",
+        "lat": 19.1197,
+        "lon": 72.8468
+      },
+      {
+        "site_id": "SITE-022",
+        "address": "Shivneri Heart & Critical Care Institute, Pune",
+        "lat": 18.5204,
+        "lon": 73.8567
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-021",
+    "name": "Yamuna Super Speciality Hospital Pvt Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-023",
+        "address": "Dwarka Campus, New Delhi",
+        "lat": 28.5921,
+        "lon": 77.046
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-022",
+    "name": "Aravali Medicity Pvt Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-024",
+        "address": "Gurugram Campus, Gurugram",
+        "lat": 28.439,
+        "lon": 77.041
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-023",
+    "name": "Kaveri Institute of Medical Sciences",
+    "sites": [
+      {
+        "site_id": "SITE-025",
+        "address": "Koramangala Campus, Bengaluru",
+        "lat": 12.9352,
+        "lon": 77.6245
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-024",
+    "name": "Marina Cardiac & Trauma Centre",
+    "sites": [
+      {
+        "site_id": "SITE-026",
+        "address": "Main Hospital, Chennai",
+        "lat": 13.05,
+        "lon": 80.25
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-025",
+    "name": "Golconda Critical Care Hospital Pvt Ltd",
+    "sites": [
+      {
+        "site_id": "SITE-027",
+        "address": "Banjara Hills Campus, Hyderabad",
+        "lat": 17.43,
+        "lon": 78.45
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-026",
+    "name": "Awadh Institute of Medical Sciences",
+    "sites": [
+      {
+        "site_id": "SITE-028",
+        "address": "Gomti Nagar Campus, Lucknow",
+        "lat": 26.8467,
+        "lon": 80.9462
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-027",
+    "name": "Narmada General Hospital Trust",
+    "sites": [
+      {
+        "site_id": "SITE-029",
+        "address": "Ahmedabad Main Campus, Ahmedabad",
+        "lat": 23.0225,
+        "lon": 72.5714
+      }
+    ]
+  },
+  {
+    "customer_id": "CUS-028",
+    "name": "Chamundi District Hospital Trust",
+    "sites": [
+      {
+        "site_id": "SITE-030",
+        "address": "Mysuru Campus, Mysuru",
+        "lat": 12.2958,
+        "lon": 76.6394
+      }
+    ]
+  }
+]

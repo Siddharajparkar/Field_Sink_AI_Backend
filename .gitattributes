@@ -1,0 +1,4 @@
+*.pdf binary
+# the seed tests compare these byte for byte
+fixtures/**/*.json text eol=lf
+eval/*.json text eol=lf

@@ -1,0 +1,1795 @@
+openapi: 3.0.3
+info:
+  title: FieldServe AI API
+  version: 1.0.0
+  x-contract-id: C1
+  x-contract-version: 2.1.0
+  description: |
+    Contract C1. Build against this file, not against another person's code.
+    Rules: every error is RFC 7807 (application/problem+json); every write accepts
+    Idempotency-Key; every list is paged (limit, cursor); ids are strings; times are ISO 8601 UTC.
+    Auth: short-lived bearer access token + httpOnly refresh cookie (never in local storage).
+    Roles are data, not a fixed list: x-roles on each operation names the roles allowed.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - {name: auth}
+  - {name: config}
+  - {name: chat}
+  - {name: tickets}
+  - {name: approvals}
+  - {name: engineer}
+  - {name: copilot}
+  - {name: finish}
+  - {name: uploads}
+  - {name: lead}
+  - {name: admin}
+  - {name: kb}
+  - {name: notifications}
+  - {name: sync}
+  - {name: health}
+
+paths:
+  /health:
+    get:
+      tags: [health]
+      operationId: getHealth
+      summary: Liveness check
+      security: []
+      x-roles: []
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Health"}}}}
+
+  /webhooks/ticket-created:
+    post:
+      tags: [tickets]
+      operationId: receiveTicketCreated
+      summary: Signed webhook from the service system (C9). Queues the triage job.
+      security: []
+      x-roles: []
+      parameters:
+        - {name: X-FieldServe-Signature, in: header, required: true, schema: {type: string}}
+        - {name: X-FieldServe-Timestamp, in: header, required: true, schema: {type: string}}
+        - {$ref: "#/components/parameters/IdempotencyKey"}
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [event, ticket_id, created_at], properties: {event: {type: string, enum: [ticket.created]}, ticket_id: {type: string}, created_at: {type: string, format: date-time}}}}}}
+      responses:
+        "202": {description: accepted, content: {application/json: {schema: {type: object, properties: {job_id: {type: string}}}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "503": {$ref: "#/components/responses/Problem"}
+
+  # ---------------- Auth ----------------
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Customer uses registered phone and email; staff use email and password
+      security: []
+      x-roles: [customer, engineer, lead]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/LoginRequest"}}}}
+      responses:
+        "200": {$ref: "#/components/responses/TokenResponse"}
+        "401": {$ref: "#/components/responses/Problem"}
+  /auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refreshToken
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      summary: New access token from the httpOnly refresh cookie
+      security: [{refreshCookie: []}]
+      x-roles: [customer, engineer, lead]
+      responses:
+        "200": {$ref: "#/components/responses/TokenResponse"}
+        "401": {$ref: "#/components/responses/Problem"}
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      summary: End the session and clear the refresh cookie
+      x-roles: [customer, engineer, lead]
+      responses:
+        "204": {description: logged out}
+  /me:
+    get:
+      tags: [auth]
+      operationId: getMe
+      summary: Current user
+      x-roles: [customer, engineer, lead]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Me"}}}}
+  /auth/dev-login:
+    post:
+      tags: [auth]
+      operationId: devLogin
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      summary: DEV PROFILE ONLY. Token for any role. Not mounted in production.
+      security: []
+      x-roles: [customer, engineer, lead]
+      x-dev-only: true
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/DevLoginRequest"}}}}
+      responses:
+        "200": {$ref: "#/components/responses/TokenResponse"}
+
+  # ---------------- Config ----------------
+  /config/runtime:
+    get:
+      tags: [config]
+      operationId: getRuntimeConfig
+      summary: Flags, languages and limits for the app
+      x-roles: [customer, engineer, lead]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/RuntimeConfig"}}}}
+  /admin/config/{key}:
+    parameters: [{$ref: "#/components/parameters/ConfigKey"}]
+    get:
+      tags: [config]
+      operationId: getConfigValue
+      x-roles: [lead]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ConfigValue"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+    put:
+      tags: [config]
+      operationId: putConfigValue
+      summary: Change a config value (audited, versioned, hot reload within 60 s)
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ConfigUpdate"}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ConfigValue"}}}}
+        "422": {$ref: "#/components/responses/Problem"}
+
+  # ---------------- Customer chat ----------------
+  /chat/threads:
+    post:
+      tags: [chat]
+      operationId: createChatThread
+      x-roles: [customer]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: false, content: {application/json: {schema: {$ref: "#/components/schemas/ChatThreadCreate"}}}}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/ChatThread"}}}}
+  /chat/latest:
+    get:
+      tags: [chat]
+      operationId: getLatestChat
+      summary: The customer's unfinished conversation, if there is one
+      x-roles: [customer]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/LatestChat"}}}}
+  /chat/threads/{id}:
+    get:
+      tags: [chat]
+      operationId: getChatThread
+      x-roles: [customer]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ChatThreadDetail"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /chat/threads/{id}/messages:
+    post:
+      tags: [chat]
+      operationId: postChatMessage
+      x-roles: [customer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ChatMessageCreate"}}}}
+      responses:
+        "202": {description: accepted; the answer streams on the stream endpoint, content: {application/json: {schema: {$ref: "#/components/schemas/ChatMessage"}}}}
+  /chat/threads/{id}/stream:
+    get:
+      tags: [chat]
+      operationId: streamChatThread
+      summary: SSE stream. Events are described in SseEvent.
+      x-roles: [customer]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {$ref: "#/components/responses/Sse"}
+  /customer/tickets:
+    get:
+      tags: [chat]
+      operationId: listCustomerTickets
+      x-roles: [customer]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/TicketPage"}}}}
+
+  # ---------------- Tickets ----------------
+  /tickets:
+    get:
+      tags: [tickets]
+      operationId: listTickets
+      x-roles: [engineer, lead]
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {name: status, in: query, schema: {type: string}}
+        - {name: priority, in: query, schema: {type: string}}
+        - {name: sla_risk, in: query, schema: {type: boolean}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/TicketPage"}}}}
+  /tickets/{id}:
+    get:
+      tags: [tickets]
+      operationId: getTicket
+      x-roles: [customer, engineer, lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Ticket"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /tickets/{id}/timeline:
+    get:
+      tags: [tickets]
+      operationId: getTicketTimeline
+      x-roles: [customer, engineer, lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/TicketEventPage"}}}}
+  /tickets/{id}/dispatch:
+    post:
+      tags: [tickets]
+      operationId: dispatchTicket
+      summary: The lead sends an escalated ticket to an engineer
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Ticket"}}}}
+        "409": {$ref: "#/components/responses/Problem"}
+  /tickets/{id}/feedback:
+    post:
+      tags: [tickets]
+      operationId: postTicketFeedback
+      x-roles: [customer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Feedback"}}}}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/Feedback"}}}}
+
+  # ---------------- Approvals ----------------
+  /approvals:
+    get:
+      tags: [approvals]
+      operationId: listApprovals
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}, {name: status, in: query, schema: {type: string}}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ApprovalPage"}}}}
+  /approvals/{id}/decide:
+    post:
+      tags: [approvals]
+      operationId: decideApproval
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ApprovalDecision"}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Approval"}}}}
+        "409": {$ref: "#/components/responses/Problem"}
+
+  # ---------------- Engineer ----------------
+  /engineer/jobs:
+    get:
+      tags: [engineer]
+      operationId: listEngineerJobs
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/WorkOrderPage"}}}}
+  /engineer/jobs/{id}/visit-pack:
+    get:
+      tags: [engineer]
+      operationId: getVisitPack
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/VisitPack"}}}}
+  /engineer/offers/{id}/accept:
+    post:
+      tags: [engineer]
+      operationId: acceptOffer
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Offer"}}}}
+  /engineer/offers/{id}/reject:
+    post:
+      tags: [engineer]
+      operationId: rejectOffer
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: false, content: {application/json: {schema: {$ref: "#/components/schemas/OfferReject"}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Offer"}}}}
+  /engineer/jobs/{id}/start:
+    post:
+      tags: [engineer]
+      operationId: startJob
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/WorkOrder"}}}}
+
+  # ---------------- Copilot ----------------
+  /copilot/sessions:
+    post:
+      tags: [copilot]
+      operationId: createCopilotSession
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: false, content: {application/json: {schema: {$ref: "#/components/schemas/CopilotSessionCreate"}}}}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/CopilotSession"}}}}
+  /copilot/sessions/{id}/messages:
+    post:
+      tags: [copilot]
+      operationId: postCopilotMessage
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/ChatMessageCreate"}}}}
+      responses:
+        "202": {description: accepted; the answer streams, content: {application/json: {schema: {$ref: "#/components/schemas/CopilotMessage"}}}}
+  /copilot/sessions/{id}/stream:
+    get:
+      tags: [copilot]
+      operationId: streamCopilotSession
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {$ref: "#/components/responses/Sse"}
+
+  /copilot/actions/{id}/confirm:
+    post:
+      tags: [copilot]
+      operationId: confirmCopilotAction
+      summary: The engineer confirms a proposed action
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/CopilotAction"}}}}
+
+  # ---------------- Finish ----------------
+  /jobs/{id}/notes:
+    post:
+      tags: [finish]
+      operationId: postJobNotes
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/JobNotes"}}}}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/JobNotes"}}}}
+  /jobs/{id}/draft-log:
+    post:
+      tags: [finish]
+      operationId: draftJobLog
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/DraftLog"}}}}
+  /jobs/{id}/confirm-log:
+    post:
+      tags: [finish]
+      operationId: confirmJobLog
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/DraftLog"}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/DraftLog"}}}}
+  /jobs/{id}/verify-asset:
+    post:
+      tags: [tickets]
+      operationId: verifyJobAsset
+      summary: The scanned or typed code must be the machine of this work order
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [code], properties: {code: {type: string}}}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/AssetCheck"}}}}
+        "409": {$ref: "#/components/responses/Problem"}
+  /jobs/{id}/request-review:
+    post:
+      tags: [finish]
+      operationId: requestReview
+      summary: Notify the customer to review the completed job
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "202": {description: accepted, content: {application/json: {schema: {$ref: "#/components/schemas/ReviewRequestAccepted"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /jobs/{id}/review:
+    post:
+      tags: [finish]
+      operationId: reviewJob
+      summary: Customer rates the job and says whether the problem is fixed
+      x-roles: [customer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/JobReview"}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/WorkOrder"}}}}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /jobs/{id}/fix-failed:
+    post:
+      tags: [finish]
+      operationId: reportFixFailed
+      x-roles: [engineer, customer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/FixFailed"}}}}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/FixFailed"}}}}
+
+# ---------------- Uploads ----------------
+  /uploads:
+    post:
+      tags: [uploads]
+      operationId: createUpload
+      summary: Upload one image (JPEG or PNG) for a ticket; it is checked, re-encoded as a clean JPEG and stored privately
+      description: |
+        multipart/form-data. The file type is read from its content, never from the name or Content-Type.
+        The stored file is always a new JPEG without EXIF, GPS or other metadata. Limits come from C5
+        (images.max_upload_mb, images.max_pixels). Errors: 413 too large, 415 not a JPEG or PNG,
+        422 empty, corrupt or too many pixels, 403 no access to the ticket, 404 ticket not found,
+        503 storage unavailable.
+      x-roles: [customer, engineer]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {multipart/form-data: {schema: {$ref: "#/components/schemas/UploadCreate"}}}}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/Upload"}}}}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "413": {$ref: "#/components/responses/Problem"}
+        "415": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+        "503": {$ref: "#/components/responses/Problem"}
+  /uploads/{id}:
+    get:
+      tags: [uploads]
+      operationId: getUpload
+      x-roles: [customer, engineer, lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Upload"}}}}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+  /uploads/{id}/link:
+    get:
+      tags: [uploads]
+      operationId: getUploadLink
+      summary: Short-lived, read-only HTTPS link to the stored JPEG (expiry from C5 images.link_ttl_seconds). Never stored or logged.
+      x-roles: [customer, engineer, lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/UploadLink"}}}}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "502": {$ref: "#/components/responses/Problem"}
+
+  /engineers/{id}/availability:
+    get:
+      tags: [engineer]
+      operationId: getEngineerAvailability
+      summary: Shifts of the next days; an engineer sees only their own
+      x-roles: [engineer, lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Availability"}}}}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+    put:
+      tags: [engineer]
+      operationId: setEngineerAvailability
+      summary: Set one day as a shift or as off; an engineer changes only their own
+      x-roles: [engineer, lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/AvailabilityDay"}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Availability"}}}}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+
+  /engineer/profile:
+    get:
+      tags: [engineer]
+      operationId: getEngineerProfile
+      summary: The signed-in engineer's own role, certificates and products, read only
+      x-roles: [engineer]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/EngineerProfile"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+
+  /tool-gateway/context:
+    get:
+      tags: [lead]
+      operationId: getToolGatewayContext
+      summary: The tools, their inputs and who may run them
+      x-roles: [engineer, lead]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ToolContext"}}}}
+  /tool-gateway/execute:
+    post:
+      tags: [lead]
+      operationId: executeTool
+      summary: Run one tool through the gateway; a repeat of the same key returns the first answer
+      x-roles: [engineer, lead]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: "#/components/schemas/ToolRequest"}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ToolResult"}}}}
+        "403": {$ref: "#/components/responses/Problem"}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+
+  /customer/assets:
+    get:
+      tags: [customer]
+      operationId: listMyAssets
+      summary: The signed-in customer's own equipment
+      x-roles: [customer]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/MyAssets"}}}}
+
+  /tickets/{id}/seen-before:
+    get:
+      tags: [tickets]
+      operationId: getSeenBefore
+      summary: Earlier repairs of the same fault, proven fixes and what was already tried
+      x-roles: [engineer, lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/SeenBefore"}}}}
+
+  # ---------------- Lead ----------------
+  /lead/board:
+    get:
+      tags: [lead]
+      operationId: getLeadBoard
+      x-roles: [lead]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/LeadBoard"}}}}
+  /lead/metrics:
+    get:
+      tags: [lead]
+      operationId: getLeadMetrics
+      summary: Quality numbers counted from closed jobs
+      x-roles: [lead]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/LeadMetrics"}}}}
+  /lead/reports/weekly:
+    get:
+      tags: [lead]
+      operationId: getWeeklyReport
+      summary: What the system did by itself in the last seven days
+      x-roles: [lead]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/WeeklyReport"}}}}
+  /lead/analytics:
+    get:
+      tags: [lead]
+      operationId: getLeadAnalytics
+      summary: Chat, speed, rating and learning numbers counted from the database
+      x-roles: [lead]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/LeadAnalytics"}}}}
+  /lead/exceptions:
+    get:
+      tags: [lead]
+      operationId: listLeadExceptions
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ExceptionPage"}}}}
+  /audit:
+    get:
+      tags: [lead]
+      operationId: listAudit
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/AuditPage"}}}}
+  /audit/{id}/undo:
+    post:
+      tags: [lead]
+      operationId: undoAudit
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/AuditEntry"}}}}
+        "409": {$ref: "#/components/responses/Problem"}
+  /learning/report:
+    get:
+      tags: [lead]
+      operationId: getLearningReport
+      summary: Read-only
+      x-roles: [lead]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/LearningReport"}}}}
+
+  /learning/overview:
+    get:
+      tags: [lead]
+      operationId: getLearningOverview
+      summary: "The lead's Learning page: funnel, cases, fast path and breaker, answers by tier, suggestions. Read only."
+      x-roles: [lead]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/LearningOverview"}}}}
+        "503": {$ref: "#/components/responses/Problem"}
+
+  /learning/cases:
+    get:
+      tags: [lead]
+      operationId: listLearnedCases
+      summary: Recently learned fixes, read only
+      x-roles: [lead]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/LearnedCases"}}}}
+  /learning/approvals:
+    get:
+      tags: [lead]
+      operationId: listLearnedFixes
+      summary: Learned fixes and lessons waiting for the lead
+      x-roles: [lead]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/LearnedFixes"}}}}
+  /learning/approvals/{id}/decide:
+    post:
+      tags: [lead]
+      operationId: decideLearnedFix
+      summary: Approve (publish) or reject a learned fix or lesson
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [approve], properties: {approve: {type: boolean}}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ResolvedCase"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+
+  # ---------------- Admin ----------------
+  /admin/users:
+    get:
+      tags: [admin]
+      operationId: listUsers
+      x-roles: [lead]
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {name: role, in: query, schema: {type: string}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/UserPage"}}}}
+    post:
+      tags: [admin]
+      operationId: createUser
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/UserWrite"}}}}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/Me"}}}}
+        "422": {$ref: "#/components/responses/Problem"}
+  /admin/users/{id}:
+    put:
+      tags: [admin]
+      operationId: updateUser
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/UserWrite"}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Me"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+        "422": {$ref: "#/components/responses/Problem"}
+  /admin/certifications:
+    get:
+      tags: [admin]
+      operationId: listCertifications
+      summary: Certification lookup. Filter by engineer; valid_only drops expired ones.
+      x-roles: [lead]
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {name: engineer_id, in: query, schema: {type: string}}
+        - {name: valid_only, in: query, schema: {type: boolean, default: false}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/CertificationPage"}}}}
+    post:
+      tags: [admin]
+      operationId: createCertification
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Certification"}}}}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/Certification"}}}}
+  /admin/certifications/{id}:
+    put:
+      tags: [admin]
+      operationId: updateCertification
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Certification"}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Certification"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /admin/contacts:
+    get:
+      tags: [admin]
+      operationId: listContacts
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ContactPage"}}}}
+    post:
+      tags: [admin]
+      operationId: createContact
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Contact"}}}}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/Contact"}}}}
+  /admin/contacts/{id}:
+    put:
+      tags: [admin]
+      operationId: updateContact
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Contact"}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Contact"}}}}
+
+  /admin/jobs:
+    get:
+      tags: [admin]
+      operationId: listJobs
+      summary: Background jobs, newest first. Filter by status to find dead-lettered jobs.
+      x-roles: [lead]
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [queued, running, done, failed, dead]}}
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/JobPage"}}}}
+        "503": {$ref: "#/components/responses/Problem"}
+  /admin/jobs/{id}:
+    get:
+      tags: [admin]
+      operationId: getJob
+      summary: Status of one background job
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Job"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+        "503": {$ref: "#/components/responses/Problem"}
+
+  # ---------------- KB admin ----------------
+  /kb/documents:
+    get:
+      tags: [kb]
+      operationId: listKbDocuments
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}, {name: doc_type, in: query, schema: {type: string}}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/KbDocumentPage"}}}}
+  /kb/documents/{doc_id}:
+    delete:
+      tags: [kb]
+      operationId: removeKbDocument
+      summary: Take a document out of search (kept; can be restored). Learned cases built on it become stale.
+      x-roles: [lead]
+      parameters: [{name: doc_id, in: path, required: true, schema: {type: string}}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "200": {description: removed, content: {application/json: {schema: {$ref: "#/components/schemas/KbDocument"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+  /kb/documents/{doc_id}/restore:
+    post:
+      tags: [kb]
+      operationId: restoreKbDocument
+      summary: Put a removed document back into search (the undo of removeKbDocument)
+      x-roles: [lead]
+      parameters: [{name: doc_id, in: path, required: true, schema: {type: string}}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "200": {description: restored, content: {application/json: {schema: {$ref: "#/components/schemas/KbDocument"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+  /kb/uploads:
+    post:
+      tags: [kb]
+      operationId: createKbUpload
+      summary: Register a knowledge document and start ingestion
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/KbUploadRequest"}}}}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/KbDocument"}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+        "403": {$ref: "#/components/responses/Problem"}
+  /kb/ingestion-runs:
+    get:
+      tags: [kb]
+      operationId: listIngestionRuns
+      summary: List knowledge document ingestion status
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/IngestionRunPage"}}}}
+  /kb/ingestion-runs/{run_id}/retry:
+    post:
+      tags: [kb]
+      operationId: retryIngestionRun
+      summary: Load a failed upload again (same file, same details)
+      x-roles: [lead]
+      parameters: [{name: run_id, in: path, required: true, schema: {type: string}}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "202": {description: queued again, content: {application/json: {schema: {$ref: "#/components/schemas/IngestionRun"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+        "409": {$ref: "#/components/responses/Problem"}
+  /kb/sections/{chunk_id}:
+    get:
+      tags: [kb]
+      operationId: getKbSection
+      x-roles: [lead, engineer]
+      parameters: [{name: chunk_id, in: path, required: true, schema: {type: string}}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/KbChunk"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /kb/retrieval-logs:
+    get:
+      tags: [kb]
+      operationId: listRetrievalLogs
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/RetrievalLogPage"}}}}
+
+  # ---------------- Notifications ----------------
+  /notifications:
+    get:
+      tags: [notifications]
+      operationId: listNotifications
+      summary: The caller's own notifications, newest first
+      x-roles: [customer, engineer, lead]
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {name: unread, in: query, schema: {type: boolean, default: false}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/NotificationPage"}}}}
+    post:
+      tags: [notifications]
+      operationId: createNotification
+      summary: Send an in-app notification to one user
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/NotificationCreate"}}}}
+      responses:
+        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/Notification"}}}}
+  /notifications/{id}/read:
+    post:
+      tags: [notifications]
+      operationId: markNotificationRead
+      x-roles: [customer, engineer, lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Notification"}}}}
+        "404": {$ref: "#/components/responses/Problem"}
+  /notifications/stream:
+    get:
+      tags: [notifications]
+      operationId: streamNotifications
+      summary: Unread notifications, then new ones live for `wait` seconds, then done. Reconnect to keep listening.
+      x-roles: [customer, engineer, lead]
+      parameters: [{name: wait, in: query, schema: {type: integer, minimum: 0, maximum: 60, default: 0}}]
+      responses:
+        "200": {$ref: "#/components/responses/Sse"}
+
+  # ---------------- Sync ----------------
+  /sync/batch:
+    post:
+      tags: [sync]
+      operationId: syncBatch
+      summary: Offline queue replay. Idempotent per op_id.
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/SyncBatch"}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/SyncResult"}}}}
+
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+    refreshCookie: {type: apiKey, in: cookie, name: refresh_token, description: "httpOnly, Secure, SameSite cookie"}
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema: {type: string, maxLength: 128}
+      description: Same key + same body returns the first response. Accepted on every write.
+    PathId: {name: id, in: path, required: true, schema: {type: string}}
+    ConfigKey: {name: key, in: path, required: true, schema: {type: string}}
+    Limit: {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+    Cursor: {name: cursor, in: query, schema: {type: string}}
+
+  responses:
+    Problem:
+      description: Error (RFC 7807)
+      content:
+        application/problem+json: {schema: {$ref: "#/components/schemas/Problem"}}
+    TokenResponse:
+      description: Tokens. The refresh token is set as an httpOnly cookie, never in the body.
+      content:
+        application/json: {schema: {$ref: "#/components/schemas/TokenResponse"}}
+    Sse:
+      description: Server-sent events (text/event-stream). Each event data is JSON, see SseEvent.
+      content:
+        text/event-stream: {schema: {type: string}}
+
+  schemas:
+    # ----- shared -----
+    Health: {type: object, required: [status], properties: {status: {type: string, enum: [ok, degraded]}, database: {type: string, enum: [connected, unreachable, not configured]}}}
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: {type: string}
+        title: {type: string}
+        status: {type: integer}
+        detail: {type: string, nullable: true}
+        instance: {type: string}
+        errors: {type: array, items: {type: object}}
+    Page:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {}}
+        next_cursor: {type: string, nullable: true}
+    SseEvent:
+      type: object
+      description: |
+        One SSE message. event is one of: token (partial answer text), message (final message),
+        citation, status (ticket status change), notification, ping, error, done.
+      required: [event, data]
+      properties:
+        event: {type: string, enum: [token, message, citation, status, notification, ping, error, done]}
+        data: {type: object}
+        id: {type: string}
+
+    # ----- auth -----
+    LoginRequest:
+      type: object
+      required: [email]
+      properties:
+        email: {type: string}
+        phone: {type: string, nullable: true, description: Required with email for customer login}
+        password: {type: string, nullable: true, description: Required for staff login}
+        role: {type: string, nullable: true, description: Login entry role}
+    DevLoginRequest:
+      type: object
+      required: [role]
+      properties:
+        role: {type: string, description: "Role name (roles are data). Default roles: customer, engineer, lead."}
+    TokenResponse:
+      type: object
+      required: [access_token, token_type, expires_in, role]
+      properties:
+        access_token: {type: string}
+        token_type: {type: string, enum: [bearer]}
+        expires_in: {type: integer}
+        role: {type: string}
+    Me:
+      type: object
+      required: [user_id, role, name]
+      properties:
+        user_id: {type: string}
+        role: {type: string}
+        name: {type: string}
+        email: {type: string, nullable: true}
+        phone: {type: string, nullable: true}
+        permissions: {type: array, items: {type: string}}
+    UserWrite:
+      type: object
+      required: [name, role]
+      properties:
+        name: {type: string}
+        role: {type: string}
+        email: {type: string, nullable: true}
+        phone: {type: string, nullable: true}
+        active: {type: boolean}
+    UserPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Me"}}}}
+    Job:
+      type: object
+      required: [job_id, type, status, attempts]
+      properties:
+        job_id: {type: string}
+        type: {type: string}
+        status: {type: string, enum: [queued, running, done, failed, dead]}
+        attempts: {type: integer}
+        last_error: {type: string, nullable: true}
+        run_after: {type: string, format: date-time}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}
+    JobPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Job"}}}}
+
+    # ----- config -----
+    RuntimeConfig:
+      type: object
+      required: [flags, languages, limits]
+      properties:
+        flags: {type: object, additionalProperties: {type: boolean}}
+        languages: {type: array, items: {type: string}}
+        limits: {type: object, additionalProperties: {type: number}}
+    ConfigValue:
+      type: object
+      required: [key, value, version]
+      properties:
+        key: {type: string}
+        value: {}
+        version: {type: integer}
+        updated_at: {type: string, format: date-time}
+    ConfigUpdate:
+      type: object
+      required: [value]
+      properties:
+        value: {}
+        reason: {type: string}
+
+    # ----- chat -----
+    ChatThreadCreate:
+      type: object
+      properties:
+        language: {type: string}
+    ChatThread:
+      type: object
+      required: [thread_id, created_at]
+      properties:
+        thread_id: {type: string}
+        ticket_id: {type: string, nullable: true}
+        language: {type: string}
+        created_at: {type: string, format: date-time}
+    ChatMessageCreate:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string}
+        language: {type: string}
+        upload_ids: {type: array, items: {type: string}}
+    ChatMessage:
+      type: object
+      required: [message_id, thread_id, role, text, created_at]
+      properties:
+        message_id: {type: string}
+        thread_id: {type: string}
+        role: {type: string, enum: [user, assistant, system]}
+        text: {type: string}
+        text_en: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
+    ChatThreadDetail:
+      allOf:
+        - {$ref: "#/components/schemas/ChatThread"}
+        - type: object
+          properties:
+            messages: {type: array, items: {$ref: "#/components/schemas/ChatMessage"}}
+
+    # ----- reference data (fixtures) -----
+    ProductModel:
+      type: object
+      required: [model_id, name, family]
+      properties:
+        model_id: {type: string}
+        name: {type: string}
+        family: {type: string}
+    RootCause:
+      type: object
+      required: [root_cause_id, description, typical_fix, typical_hours]
+      properties:
+        root_cause_id: {type: string}
+        description: {type: string}
+        typical_fix: {type: string}
+        typical_hours: {type: number}
+    FaultCode:
+      type: object
+      required: [fault_id, model_id, code, title, severity, root_causes]
+      properties:
+        fault_id: {type: string}
+        model_id: {type: string}
+        code: {type: string}
+        title: {type: string}
+        severity: {type: string}
+        root_causes: {type: array, items: {$ref: "#/components/schemas/RootCause"}}
+    Site:
+      type: object
+      required: [site_id, address, lat, lon]
+      properties:
+        site_id: {type: string}
+        address: {type: string}
+        lat: {type: number}
+        lon: {type: number}
+    Customer:
+      type: object
+      required: [customer_id, name, sites]
+      properties:
+        customer_id: {type: string}
+        name: {type: string}
+        sites: {type: array, items: {$ref: "#/components/schemas/Site"}}
+    Asset:
+      type: object
+      required: [asset_id, site_id, model_id, serial_no]
+      properties:
+        asset_id: {type: string}
+        site_id: {type: string}
+        model_id: {type: string}
+        serial_no: {type: string}
+        qr_code: {type: string}
+        install_date: {type: string, format: date}
+    Contact:
+      type: object
+      required: [contact_id, customer_id, name, email, phone, is_signoff]
+      properties:
+        contact_id: {type: string}
+        customer_id: {type: string}
+        name: {type: string}
+        email: {type: string}
+        phone: {type: string}
+        is_signoff: {type: boolean}
+        x-placeholder: {type: boolean, description: true means a fake value to replace with the teammate's own contact}
+    Engineer:
+      type: object
+      required: [engineer_id, depot_id, name, email, phone, skills]
+      properties:
+        engineer_id: {type: string}
+        depot_id: {type: string}
+        name: {type: string}
+        email: {type: string}
+        phone: {type: string}
+        skills: {type: array, items: {type: string}}
+        x-placeholder: {type: boolean}
+
+    # ----- tickets -----
+    Ticket:
+      type: object
+      required: [ticket_id, customer_id, asset_id, status, priority, created_at]
+      properties:
+        ticket_id: {type: string}
+        customer_id: {type: string}
+        asset_id: {type: string}
+        fault_id: {type: string, nullable: true}
+        status: {type: string, description: "One of the states in spec/states.yaml (C4)"}
+        priority: {type: string, description: "Values come from config (priority policy)"}
+        summary: {type: string}
+        description: {type: string, description: "What the customer told the Intake agent, one line per question"}
+        engineer_name: {type: string, description: who has the job}
+        created_at: {type: string, format: date-time}
+    TicketPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Ticket"}}}}
+    TicketEvent:
+      type: object
+      required: [event_id, ticket_id, type, at]
+      properties:
+        event_id: {type: string}
+        ticket_id: {type: string}
+        type: {type: string}
+        payload: {type: object}
+        at: {type: string, format: date-time}
+    TicketEventPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/TicketEvent"}}}}
+    Feedback:
+      type: object
+      required: [rating]
+      properties:
+        rating: {type: integer, minimum: 1, maximum: 5}
+        comment: {type: string}
+    WorkOrder:
+      type: object
+      required: [wo_id, ticket_id, status]
+      properties:
+        wo_id: {type: string}
+        ticket_id: {type: string}
+        engineer_id: {type: string, nullable: true}
+        status: {type: string}
+        est_cost: {type: number}
+        est_hours: {type: number}
+        scheduled_at: {type: string, format: date-time, nullable: true}
+        offer_id: {type: string, description: "Set when the job is offered to this engineer and not yet answered. Use it to accept or reject."}
+        offer_expires_at: {type: string, format: date-time}
+    EngineerProfile:
+      type: object
+      required: [engineer_id, name, certifications, products, open_jobs]
+      properties:
+        engineer_id: {type: string}
+        name: {type: string}
+        email: {type: string, nullable: true}
+        phone: {type: string, nullable: true}
+        role: {type: string, nullable: true}
+        level: {type: integer, nullable: true}
+        years_experience: {type: integer, nullable: true}
+        depot: {type: string, nullable: true}
+        open_jobs: {type: integer}
+        certifications:
+          type: array
+          items:
+            type: object
+            required: [cert_code, name, expired]
+            properties:
+              cert_code: {type: string}
+              name: {type: string}
+              issuer: {type: string, nullable: true}
+              cert_no: {type: string, nullable: true}
+              issued_on: {type: string, format: date, nullable: true}
+              expires_on: {type: string, format: date, nullable: true}
+              expired: {type: boolean}
+        products:
+          type: array
+          items:
+            type: object
+            required: [model_id, name, expired]
+            properties:
+              model_id: {type: string}
+              name: {type: string}
+              certified_until: {type: string, format: date, nullable: true}
+              expired: {type: boolean}
+    ToolContext:
+      type: object
+      required: [role, tools]
+      properties:
+        role: {type: string}
+        tools:
+          type: array
+          items:
+            type: object
+            required: [name, description, input_schema, allowed_roles, permission, mcp_server, available, allowed]
+            properties:
+              name: {type: string}
+              description: {type: string}
+              input_schema: {type: object, additionalProperties: true}
+              allowed_roles: {type: array, items: {type: string}}
+              permission: {type: string}
+              mcp_server: {type: string}
+              available: {type: boolean}
+              allowed: {type: boolean}
+    ToolRequest:
+      type: object
+      required: [tool, input, idempotency_key]
+      properties:
+        tool: {type: string}
+        input: {type: object, additionalProperties: true}
+        idempotency_key: {type: string, minLength: 1}
+    ToolResult:
+      type: object
+      required: [tool, status, replayed, idempotency_key, result]
+      properties:
+        tool: {type: string}
+        status: {type: string}
+        replayed: {type: boolean}
+        idempotency_key: {type: string}
+        result: {type: object, additionalProperties: true}
+    AvailabilityDay:
+      type: object
+      required: [date, working]
+      properties:
+        date: {type: string, format: date}
+        working: {type: boolean}
+        start: {type: string, description: "HH:MM; the default shift start when left out"}
+        end: {type: string, description: "HH:MM; the default shift end when left out"}
+    Availability:
+      type: object
+      required: [engineer_id, days]
+      properties:
+        engineer_id: {type: string}
+        days: {type: array, items: {$ref: "#/components/schemas/AvailabilityDay"}}
+    WorkOrderPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/WorkOrder"}}}}
+    JobReview:
+      type: object
+      required: [stars, fixed]
+      properties:
+        stars: {type: integer, minimum: 1, maximum: 5}
+        text: {type: string, nullable: true}
+        fixed: {type: boolean}
+    ReviewRequestAccepted:
+      type: object
+      required: [accepted, deadline_at]
+      properties:
+        accepted: {type: boolean}
+        deadline_at: {type: string, format: date-time}
+
+    # ----- approvals / offers -----
+    Approval:
+      type: object
+      required: [approval_id, ticket_id, kind, status]
+      properties:
+        approval_id: {type: string}
+        ticket_id: {type: string}
+        kind: {type: string}
+        status: {type: string}
+        est_cost: {type: number}
+        due_at: {type: string, format: date-time, nullable: true}
+    ApprovalPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Approval"}}}}
+    ApprovalDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: {type: string, enum: [approve, reject, hold]}
+        note: {type: string}
+    Offer:
+      type: object
+      required: [offer_id, wo_id, status]
+      properties:
+        offer_id: {type: string}
+        wo_id: {type: string}
+        engineer_id: {type: string}
+        status: {type: string}
+        expires_at: {type: string, format: date-time, nullable: true}
+    OfferReject:
+      type: object
+      properties:
+        reason: {type: string}
+    VisitPack:
+      type: object
+      required: [wo_id, procedure, parts, tools, est_hours]
+      properties:
+        wo_id: {type: string}
+        procedure: {type: array, items: {$ref: "#/components/schemas/Citation"}}
+        parts: {type: array, items: {type: object}}
+        tools: {type: array, items: {type: string}}
+        est_hours: {type: number}
+        priority: {type: string}
+        sla_due_at: {type: string, format: date-time, nullable: true}
+
+    # ----- copilot / knowledge -----
+    Citation:
+      type: object
+      required: [chunk_id, doc_id, section_ref, doc_type]
+      properties:
+        chunk_id: {type: string, description: "doc:section:chunk"}
+        doc_id: {type: string}
+        section_ref: {type: string}
+        doc_type: {type: string}
+        title: {type: string}
+        quote: {type: string}
+    CopilotSessionCreate:
+      type: object
+      properties:
+        wo_id: {type: string}
+    CopilotSession:
+      type: object
+      required: [session_id, created_at]
+      properties:
+        session_id: {type: string}
+        wo_id: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
+    CopilotMessage:
+      type: object
+      required: [message_id, session_id, role, text]
+      properties:
+        message_id: {type: string}
+        session_id: {type: string}
+        role: {type: string, enum: [user, assistant]}
+        text: {type: string}
+        citations: {type: array, items: {$ref: "#/components/schemas/Citation"}}
+        safety_verbatim: {type: boolean, description: true when an official safety procedure is shown as written}
+        actions: {type: array, items: {$ref: "#/components/schemas/CopilotAction"}}
+        tier:
+          type: string
+          enum: [tier1, tier2, tier3, facts_only, no_answer]
+          description: "Which step answered. Only on assistant messages. tier1: a proven fix for this model and fault code. tier2: a proven fix found by meaning. tier3: manuals and procedures. facts_only: the job records only, or the model was too slow. no_answer: nothing found or the answer was blocked."
+    CopilotAction:
+      type: object
+      required: [proposal_id, tool, label, status]
+      properties:
+        proposal_id: {type: string}
+        tool: {type: string, enum: [start_visit, open_finish]}
+        label: {type: string}
+        status: {type: string, enum: [proposed, confirmed]}
+        wo_id: {type: string}
+    KbChunk:
+      type: object
+      required: [chunk_id, doc_id, section_ref, doc_type, acl_role, text]
+      properties:
+        chunk_id: {type: string}
+        doc_id: {type: string}
+        section_ref: {type: string}
+        doc_type: {type: string}
+        product_id: {type: string}
+        acl_role: {type: string}
+        version: {type: string}
+        title: {type: string}
+        text: {type: string}
+    KbDocument:
+      type: object
+      required: [doc_id, doc_type, title, status]
+      properties:
+        doc_id: {type: string}
+        doc_type: {type: string}
+        title: {type: string}
+        product_id: {type: string}
+        version: {type: string}
+        status: {type: string}
+        acl_role: {type: string, description: "who may read it: engineer, restricted, lead or public"}
+        required_certs: {type: array, items: {type: string}, description: "certificates needed for a restricted document; empty means worked out from the product's repairs"}
+        stale_cases: {type: array, items: {type: string}, description: "after remove or restore: learned cases that were marked stale because of it"}
+    KbDocumentPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/KbDocument"}}}}
+    KbUploadRequest:
+      type: object
+      required: [doc_type, title, product_id]
+      properties:
+        doc_type: {type: string, enum: [manual, sop, bulletin]}
+        title: {type: string}
+        product_id: {type: string}
+        file_name: {type: string, description: ".pdf, .md, .txt or .html; every file goes through the ingestion pipeline"}
+        content_base64: {type: string, description: the file itself}
+        acl_role: {type: string, enum: [public, engineer, restricted, lead]}
+        required_certs: {type: array, items: {type: string}, description: "certificates an engineer needs to read a restricted document"}
+        replaces_doc_id: {type: string, description: "an active document this file replaces; it keeps its id and gets the next version"}
+    IngestionRun:
+      type: object
+      required: [run_id, status, started_at, finished_at, counts]
+      properties:
+        run_id: {type: string}
+        status: {type: string}
+        started_at: {type: string, format: date-time}
+        finished_at: {type: string, format: date-time, nullable: true}
+        doc_id: {type: string}
+        title: {type: string}
+        file_name: {type: string}
+        result:
+          type: string
+          nullable: true
+          description: what the pipeline did with the file (loaded, unchanged, failed); empty while waiting
+        failed_step: {type: string, nullable: true, description: "parse, chunk, tag, embed, write or start"}
+        reason: {type: string, nullable: true, description: "why it failed; safe to show"}
+        empty_sections: {type: array, items: {type: string}, description: "sections of the file with no text"}
+        can_retry: {type: boolean}
+        counts:
+          type: object
+          properties:
+            documents: {type: integer}
+            chunks: {type: integer}
+            removed: {type: integer}
+    IngestionRunPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/IngestionRun"}}}}
+    RetrievalLog:
+      type: object
+      required: [log_id, query, at]
+      properties:
+        log_id: {type: string}
+        query: {type: string}
+        tier: {type: string}
+        hits: {type: integer}
+        latency_ms: {type: integer}
+        at: {type: string, format: date-time}
+    RetrievalLogPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/RetrievalLog"}}}}
+    ResolvedCase:
+      type: object
+      required: [case_id, ticket_id, status, fingerprint, fault_id, fix]
+      properties:
+        case_id: {type: string}
+        ticket_id: {type: string}
+        status: {type: string, enum: [candidate, probation, active, demoted, quarantined]}
+        fingerprint: {type: string}
+        fault_id: {type: string}
+        fix: {type: string}
+        hours: {type: number}
+        kind: {type: string, enum: [case, lesson], description: "case: a fix that worked; lesson: a pitfall learned from a fix that failed (then case_id holds the lesson id and fix its text)"}
+        note: {type: string, description: "For the lead: a safety-critical lesson, or one that contradicts a proven fix (K12)"}
+
+    LearnedFixes:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/ResolvedCase"}}
+
+    MyAssets:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [asset_id]
+            properties:
+              asset_id: {type: string}
+              serial_no: {type: string, nullable: true}
+              qr_code: {type: string, nullable: true}
+              model_id: {type: string, nullable: true}
+              model_name: {type: string, nullable: true}
+              address: {type: string, nullable: true}
+              response_hours: {type: number, nullable: true}
+
+    SeenBefore:
+      type: object
+      required: [times, past_repairs, worked, failed, already_tried]
+      properties:
+        times: {type: integer, description: earlier closed jobs with this fault}
+        past_repairs: {type: array, items: {type: object, properties: {fix: {type: string}, hours: {type: number, nullable: true}, closed_at: {type: string, nullable: true}}}}
+        worked: {type: array, items: {type: object, properties: {case_id: {type: string}, fix: {type: string}, successes: {type: integer}, failures: {type: integer}, occurrences: {type: integer}, caution: {type: boolean}, confidence: {type: number}}}}
+        failed: {type: array, items: {type: object, properties: {fix: {type: string}, note: {type: string}}}}
+        already_tried: {type: array, items: {type: object, properties: {fix: {type: string}, note: {type: string}}}}
+        pitfalls: {type: array, description: "Approved lessons for this fault: fixes that did not work, and why (K6).", items: {type: object, properties: {lesson_id: {type: string}, text: {type: string}}}}
+
+    # ----- finish -----
+    JobNotes:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string}
+        upload_ids: {type: array, items: {type: string}}
+    DraftLog:
+      type: object
+      required: [summary]
+      properties:
+        summary: {type: string}
+        root_cause_id: {type: string, nullable: true}
+        root_cause: {type: string, description: "what caused the fault, in the words of the engineer"}
+        parts_used: {type: array, items: {type: object}}
+        hours: {type: number}
+    FixFailed:
+      type: object
+      required: [reason]
+      properties:
+        reason: {type: string}
+        actual_fix: {type: string}
+
+    # ----- uploads -----
+    UploadCreate:
+      type: object
+      required: [file, ticket_id]
+      properties:
+        file: {type: string, format: binary, description: "The image. JPEG or PNG, checked by content."}
+        ticket_id: {type: string, description: "Ticket the image is evidence for. Letters, digits, '-' and '_' only."}
+        kind: {type: string, enum: [customer, before, after], description: "Default: customer for a customer, before for an engineer. Customers may only send customer."}
+        consent: {type: boolean}
+    Upload:
+      type: object
+      required: [upload_id, kind, status]
+      properties:
+        upload_id: {type: string}
+        kind: {type: string}
+        status: {type: string, description: "stored once the clean JPEG is saved"}
+        ticket_id: {type: string, nullable: true}
+        caption: {type: string, nullable: true}
+        original_filename: {type: string, nullable: true, description: "As sent by the client, cleaned. Display only; never used as a path."}
+        content_type: {type: string, description: "Type of the STORED file: always image/jpeg"}
+        original_content_type: {type: string, description: "Type found from the uploaded bytes: image/jpeg or image/png"}
+        size_bytes: {type: integer, description: "Size of the stored JPEG"}
+        original_size_bytes: {type: integer}
+        sha256: {type: string, description: "SHA-256 of the stored JPEG (hex)"}
+        original_sha256: {type: string, description: "SHA-256 of the uploaded bytes (hex)"}
+        width: {type: integer}
+        height: {type: integer}
+        created_by: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
+    UploadLink:
+      type: object
+      required: [url, expires_at]
+      properties:
+        upload_id: {type: string}
+        url: {type: string}
+        expires_at: {type: string, format: date-time}
+        expires_in: {type: integer, description: "Seconds until the link stops working"}
+
+    # ----- lead -----
+    LeadBoard:
+      type: object
+      required: [columns]
+      properties:
+        columns:
+          type: array
+          items:
+            type: object
+            required: [status, tickets]
+            properties:
+              status: {type: string}
+              tickets: {type: array, items: {$ref: "#/components/schemas/Ticket"}}
+    ExceptionItem:
+      type: object
+      required: [exception_id, ticket_id, reason]
+      properties:
+        exception_id: {type: string}
+        ticket_id: {type: string}
+        reason: {type: string}
+        at: {type: string, format: date-time}
+    ExceptionPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/ExceptionItem"}}}}
+    AuditEntry:
+      type: object
+      required: [audit_id, actor, action, at]
+      properties:
+        audit_id: {type: string}
+        actor: {type: string}
+        action: {type: string}
+        before: {type: object, nullable: true}
+        after: {type: object, nullable: true}
+        undoable: {type: boolean}
+        at: {type: string, format: date-time}
+    AuditPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/AuditEntry"}}}}
+    LearningOverview:
+      type: object
+      required: [funnel, cases, fast_path, answers_by_tier, suggestions]
+      properties:
+        funnel: {type: object, description: "Count per status (candidate, probation, active, demoted, quarantined), stale, lessons_waiting, lessons_active", additionalProperties: {type: integer}}
+        cases:
+          type: array
+          items: {type: object, required: [case_id, status], properties: {case_id: {type: string}, status: {type: string}, fix: {type: string, nullable: true}, successes: {type: integer}, failures: {type: integer}, caution: {type: boolean}}}
+        fast_path:
+          type: object
+          properties:
+            enabled: {type: boolean}
+            disagreement: {type: array, items: {type: object, properties: {tier: {type: string}, runs: {type: integer}, disagreement: {type: number}, fast_ms: {type: number}, full_ms: {type: number}}}}
+            window_days: {type: integer}
+            failure_limit: {type: number}
+            followed: {type: integer}
+            failed: {type: integer}
+            failure_rate: {type: number}
+            last_switched_off: {type: object, nullable: true, properties: {at: {type: string, nullable: true}, reason: {type: string, nullable: true}}}
+        answers_by_tier: {type: object, description: "Copilot answers of the last 30 days per tier", additionalProperties: {type: integer}}
+        suggestions:
+          type: object
+          required: [threshold, duplicates]
+          properties:
+            threshold: {type: object, required: [current, based_on, why], properties: {current: {type: number}, suggested: {type: number, nullable: true}, based_on: {type: integer}, why: {type: string}}}
+            duplicates: {type: array, items: {type: object, properties: {case_id: {type: string}, similar_to: {type: string}, similarity: {type: number}, model_says: {type: string, nullable: true, description: "same or different; empty when no model is selected"}}}}
+        generated_at: {type: string, format: date-time}
+    LearningReport:
+      type: object
+      required: [counts]
+      properties:
+        counts: {type: object, additionalProperties: {type: integer}}
+        generated_at: {type: string, format: date-time}
+
+    # ----- admin -----
+    Certification:
+      type: object
+      required: [engineer_id, model_id, expires_on]
+      properties:
+        cert_id: {type: string}
+        engineer_id: {type: string}
+        model_id: {type: string}
+        expires_on: {type: string, format: date}
+    CertificationPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Certification"}}}}
+    ContactPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Contact"}}}}
+
+    # ----- notifications / sync -----
+    Notification:
+      type: object
+      required: [notification_id, kind, text, created_at]
+      properties:
+        notification_id: {type: string}
+        user_id: {type: string}
+        kind: {type: string, enum: [ticket_done, approval_needed, escalation, ticket_created, ticket_resolved, job_assigned, job_done, review.requested]}
+        text: {type: string}
+        payload: {type: object}
+        read: {type: boolean}
+        created_at: {type: string, format: date-time}
+    NotificationCreate:
+      type: object
+      required: [user_id, kind, text]
+      properties:
+        user_id: {type: string}
+        kind: {type: string, enum: [ticket_done, approval_needed, escalation, ticket_created, ticket_resolved, job_assigned, job_done, review.requested]}
+        text: {type: string}
+        payload: {type: object}
+    NotificationPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Notification"}}}}
+    LeadMetrics:
+      type: object
+      required: [closed_jobs, ratings]
+      properties:
+        closed_jobs: {type: integer}
+        first_time_fix_rate: {type: number, nullable: true}
+        average_rating: {type: number, nullable: true}
+        ratings: {type: integer}
+        average_hours_to_close: {type: number, nullable: true}
+    LatestChat:
+      type: object
+      properties:
+        thread_id: {type: string, nullable: true}
+    LearnedCases:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {type: object, required: [case_id, status], properties: {case_id: {type: string}, status: {type: string}, fix: {type: string, nullable: true}, successes: {type: integer}, failures: {type: integer}, caution: {type: boolean}}}}
+    LeadAnalytics:
+      type: object
+      required: [chats_started, chats_with_ticket, drop_offs, ratings_by_week, fast_path_hits, cases, duplicates_linked, repeat_faults, proof_flags]
+      properties:
+        chats_started: {type: integer}
+        chats_with_ticket: {type: integer}
+        drop_offs: {type: array, items: {type: object, required: [step, chats], properties: {step: {type: string}, chats: {type: integer}}}}
+        minutes_to_ticket: {type: number, nullable: true}
+        ratings_by_week: {type: array, items: {type: object, required: [week, stars, ratings], properties: {week: {type: string}, stars: {type: number}, ratings: {type: integer}}}}
+        fast_path_hits: {type: integer}
+        shadow_disagreement: {type: number, nullable: true}
+        cases: {type: integer}
+        duplicates_linked: {type: integer}
+        repeat_faults: {type: integer}
+        proof_flags: {type: integer}
+        evaluation: {type: object, nullable: true, additionalProperties: true}
+    AssetCheck:
+      type: object
+      required: [matched]
+      properties:
+        matched: {type: boolean}
+    WeeklyReport:
+      type: object
+      required: [since, tickets_raised, tickets_closed, sent_to_lead, cases_learned, cases_withdrawn, suggestions_made, ai_cost]
+      properties:
+        since: {type: string, format: date-time}
+        tickets_raised: {type: integer}
+        tickets_closed: {type: integer}
+        sent_to_lead: {type: integer}
+        cases_learned: {type: integer}
+        cases_withdrawn: {type: integer}
+        suggestions_made: {type: integer}
+        ai_cost: {type: number}
+    SyncBatch:
+      type: object
+      required: [items]
+      properties:
+        client_time: {type: string, format: date-time}
+        items:
+          type: array
+          items:
+            type: object
+            required: [op_id, type, payload]
+            properties:
+              op_id: {type: string}
+              type: {type: string}
+              payload: {type: object}
+              client_time: {type: string, format: date-time}
+    SyncResult:
+      type: object
+      required: [results, server_time]
+      properties:
+        server_time: {type: string, format: date-time}
+        results:
+          type: array
+          items:
+            type: object
+            required: [op_id, outcome]
+            properties:
+              op_id: {type: string}
+              outcome: {type: string, enum: [applied, duplicate, rejected, superseded]}
+              detail: {type: string}

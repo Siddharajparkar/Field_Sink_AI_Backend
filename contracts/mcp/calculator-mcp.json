@@ -1,0 +1,134 @@
+{
+  "contract_id": "C3",
+  "server": "calculator-mcp",
+  "version": "2.1.0",
+  "owner": "M2",
+  "note": "Deterministic arithmetic for estimates (decision D-020). No side effects. Allow-listed for Triage only.",
+  "tools": [
+    {
+      "name": "sum",
+      "description": "Add numbers.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "numbers"
+        ],
+        "properties": {
+          "numbers": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "result"
+        ],
+        "properties": {
+          "result": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "multiply",
+      "description": "Multiply two numbers.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "a",
+          "b"
+        ],
+        "properties": {
+          "a": {
+            "type": "number"
+          },
+          "b": {
+            "type": "number"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "result"
+        ],
+        "properties": {
+          "result": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "percent",
+      "description": "Percent of a value, for example 18 percent of 1200.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "value",
+          "percent"
+        ],
+        "properties": {
+          "value": {
+            "type": "number"
+          },
+          "percent": {
+            "type": "number"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "result"
+        ],
+        "properties": {
+          "result": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "hours_to_sla",
+      "description": "Hours left until the SLA deadline (negative if late).",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "opened_at",
+          "sla_hours",
+          "now"
+        ],
+        "properties": {
+          "opened_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sla_hours": {
+            "type": "number"
+          },
+          "now": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "hours_left"
+        ],
+        "properties": {
+          "hours_left": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  ]
+}

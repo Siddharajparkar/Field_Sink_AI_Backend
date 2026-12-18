@@ -1,0 +1,113 @@
+{
+  "contract_id": "C3",
+  "server": "knowledge-mcp",
+  "version": "2.1.0",
+  "owner": "M1",
+  "tools": [
+    {
+      "name": "search_documents",
+      "description": "Hybrid search over the knowledge index. Results are re-checked in Postgres before return.",
+      "input_schema": {
+        "type": "object",
+        "required": ["query"],
+        "properties": {
+          "query": {"type": "string"},
+          "product_id": {"type": "string"},
+          "doc_types": {"type": "array", "items": {"type": "string"}},
+          "top_k": {"type": "integer", "minimum": 1}
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["hits"],
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["chunk_id", "doc_id", "section_ref", "doc_type", "text", "score"],
+              "properties": {
+                "chunk_id": {"type": "string"},
+                "doc_id": {"type": "string"},
+                "section_ref": {"type": "string"},
+                "doc_type": {"type": "string"},
+                "text": {"type": "string"},
+                "score": {"type": "number"}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "get_section",
+      "description": "Read one section by chunk id (official safety procedures are returned as written).",
+      "input_schema": {
+        "type": "object",
+        "required": ["chunk_id"],
+        "properties": {"chunk_id": {"type": "string"}}
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["chunk_id", "doc_id", "section_ref", "doc_type", "text"],
+        "properties": {
+          "chunk_id": {"type": "string"},
+          "doc_id": {"type": "string"},
+          "section_ref": {"type": "string"},
+          "doc_type": {"type": "string"},
+          "text": {"type": "string"}
+        }
+      }
+    },
+    {
+      "name": "similar_work_orders",
+      "description": "Find active resolved cases similar to a fault and asset model.",
+      "input_schema": {
+        "type": "object",
+        "required": ["fault_id"],
+        "properties": {
+          "fault_id": {"type": "string"},
+          "model_id": {"type": "string"},
+          "top_k": {"type": "integer", "minimum": 1}
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["cases"],
+        "properties": {
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["case_id", "fix", "score"],
+              "properties": {
+                "case_id": {"type": "string"},
+                "fix": {"type": "string"},
+                "hours": {"type": "number"},
+                "score": {"type": "number"}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "propose_kb_entry",
+      "description": "Propose a new knowledge entry. It becomes a candidate and is never searchable until the automatic gates pass.",
+      "input_schema": {
+        "type": "object",
+        "required": ["title", "body", "ticket_id"],
+        "properties": {
+          "title": {"type": "string"},
+          "body": {"type": "string"},
+          "ticket_id": {"type": "string"}
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["case_id", "status"],
+        "properties": {"case_id": {"type": "string"}, "status": {"type": "string", "enum": ["candidate"]}}
+      }
+    }
+  ]
+}

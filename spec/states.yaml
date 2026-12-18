@@ -1,0 +1,39 @@
+contract_id: C4
+version: 2.1.0
+status: DRAFT-M1   # The plan says "12 states" but does not list them. M1 reviews and edits this list.
+initial: new
+terminal: [closed, cancelled]
+states:
+  - {name: new, description: Ticket created from chat or webhook}
+  - {name: triaged, description: Classified, asset found}
+  - {name: awaiting_approval, description: Cost at or over the threshold, waiting for lead}
+  - {name: approved, description: Lead approved the cost}
+  - {name: offered, description: Offered to an engineer}
+  - {name: assigned, description: Engineer accepted}
+  - {name: scheduled, description: Visit time set}
+  - {name: in_progress, description: Engineer started the visit}
+  - {name: awaiting_review, description: Work done, waiting for the customer's review}
+  - {name: closed, description: Customer signed off, work order closed}
+  - {name: escalated, description: Needs lead attention (timer, failure or no engineer)}
+  - {name: cancelled, description: Cancelled before completion}
+transitions:
+  - {from: new, to: triaged, by: [system]}
+  - {from: new, to: cancelled, by: [customer, lead, system]}
+  - {from: triaged, to: awaiting_approval, by: [system]}
+  - {from: triaged, to: offered, by: [system]}
+  - {from: triaged, to: escalated, by: [system]}       # the agent cannot diagnose or estimate
+  - {from: awaiting_approval, to: approved, by: [lead]}
+  - {from: awaiting_approval, to: cancelled, by: [lead]}
+  - {from: awaiting_approval, to: escalated, by: [system]}
+  - {from: approved, to: offered, by: [system]}
+  - {from: offered, to: assigned, by: [engineer]}
+  - {from: offered, to: escalated, by: [system]}
+  - {from: assigned, to: scheduled, by: [system, lead]}
+  - {from: assigned, to: offered, by: [engineer, system]}
+  - {from: scheduled, to: in_progress, by: [engineer]}
+  - {from: in_progress, to: awaiting_review, by: [engineer]}
+  - {from: awaiting_review, to: closed, by: [customer, system]}   # customer says fixed = yes, or the 48 h review deadline passes (flagged 'no review')
+  - {from: awaiting_review, to: in_progress, by: [customer, engineer]}   # customer says fixed = no: the job is reopened
+  - {from: escalated, to: offered, by: [lead]}
+  - {from: escalated, to: approved, by: [lead]}
+  - {from: escalated, to: cancelled, by: [lead]}

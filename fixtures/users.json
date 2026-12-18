@@ -1,0 +1,7 @@
+[
+  {"user_id": "u-customer", "role": "customer", "name": "Dev Customer", "contact_id": "ct-1", "email": "placeholder1@example.invalid", "phone": "PLACEHOLDER-PHONE-1", "customer_id": "c-1", "x-placeholder": true},
+  {"user_id": "u-customer-2", "role": "customer", "name": "Dev Customer 2", "email": "placeholder2@example.invalid", "phone": "PLACEHOLDER-PHONE-2", "customer_id": "c-2", "x-placeholder": true},
+  {"user_id": "u-engineer", "role": "engineer", "name": "Dev Engineer", "email": "engineer1@example.invalid", "phone": "PLACEHOLDER-PHONE-E1", "engineer_id": "e-1", "x-placeholder": true},
+  {"user_id": "u-lead", "role": "lead", "name": "Dev Lead", "email": "lead1@example.invalid", "phone": "PLACEHOLDER-PHONE-L1", "password_hash": "scrypt$16384$8$1$f2643aac35079b4fd774dc30afe7db16$6e68e9749b81642a15ddd33e9d8cf1ac21971c8b314cb0eb00e6757e5cd9542c", "x-placeholder": true},
+  {"user_id": "u-engineer-2", "role": "engineer", "name": "Dev Engineer 2", "email": "engineer2@example.invalid", "phone": "PLACEHOLDER-PHONE-E2", "engineer_id": "e-2", "x-placeholder": true}
+]

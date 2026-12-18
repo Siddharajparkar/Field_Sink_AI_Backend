@@ -1,0 +1,171 @@
+# Contract C5. Every business value is a key here: type, bounds, default, owner.
+# default: null with todo: TODO-M1 means the plan gives no number. M1 decides. Nothing is invented.
+contract_id: C5
+version: 2.1.0
+keys:
+  # ---- money and approvals ----
+  approval.cost_threshold:
+    {type: number, unit: currency, min: 0, max: null, default: null, owner: M2, todo: TODO-M1, note: "Draft work orders at or above this need lead approval. Admin-only and audited."}
+  approval.timer_minutes_by_priority:
+    {type: object, default: null, owner: M3, todo: TODO-M1, note: "Approval due time per priority, including the CRITICAL fast lane."}
+  approval.escalation_chain:
+    {type: array, default: null, owner: M3, todo: TODO-M1, note: "Who is notified, in order, when an approval is late."}
+  sla.response_hours_by_priority:
+    {type: object, default: null, owner: M3, todo: TODO-M1}
+  priority.policy:
+    {type: object, default: null, owner: M3, todo: TODO-M1, note: "Rules that turn fault severity and contract into a priority."}
+  offer.expiry_minutes:
+    {type: integer, min: 1, max: null, default: null, owner: M3, todo: TODO-M1, note: "How long an engineer has to accept an offer."}
+
+  # ---- priority and visit pack ----
+  priority.high_hours_left:
+    {type: number, min: 0, max: 720, default: 8, owner: M2, note: "Response time left at or under this makes a ticket high."}
+  priority.urgent_hours_left:
+    {type: number, min: 0, max: 720, default: 2, owner: M2, note: "Response time left at or under this makes a ticket critical."}
+  visit_pack.tools:
+    type: object
+    default:
+      "HI-SCAN 6040": [Insulated tool set, Digital multimeter, Radiation survey meter, HV discharge rod, Lockout/tagout kit]
+      "Rapiscan Eagle Series": [Insulated tool set, Digital multimeter, Radiation survey meter, Torque wrench, Lockout/tagout kit]
+      "Rapiscan Itemiser": [Precision screwdriver set, Digital multimeter, Calibration trap kit, ESD wrist strap]
+      "Philips IntelliVue": [Precision screwdriver set, Patient simulator, Electrical safety analyser, ESD wrist strap]
+    owner: M2
+    note: "Tools an engineer takes, by product family."
+
+  # ---- assigning engineers ----
+  assignment.timezone_offset:
+    {type: string, default: "+05:30", owner: M2, note: "Time zone of shifts and bookings, independent of the server's clock."}
+  assignment.shift_start:
+    {type: string, default: "09:00", owner: M2, note: "Used for a day without a roster row."}
+  assignment.shift_end:
+    {type: string, default: "18:00", owner: M2, note: "Used for a day without a roster row."}
+  assignment.days_ahead:
+    {type: integer, min: 0, max: 60, default: 7, owner: M2, note: "How far ahead a free slot is looked for."}
+  assignment.default_job_hours:
+    {type: number, min: 0.25, max: 24, default: 2, owner: M2, note: "Length of a job that has no estimate."}
+  assignment.max_offers:
+    {type: integer, min: 1, max: 20, default: 3, owner: M2, note: "Engineers asked before the job goes to the lead."}
+  assignment.rank_order:
+    {type: array, default: ["day", "open_jobs", "distance_km"], owner: M2, note: "What decides between qualified engineers, first to last."}
+
+  # ---- review ----
+  review.deadline_hours:
+    {type: integer, min: 1, max: null, default: 48, owner: M1, note: "Close and flag a work order if the customer does not review within 48 hours."}
+
+  # ---- estimate ----
+  estimate.labour_rate_per_hour:
+    {type: number, unit: currency, min: 0, max: null, default: null, owner: M2, todo: TODO-M1, note: "Price of one repair hour. Without it Triage sends the ticket to the lead."}
+  estimate.max_retries:
+    {type: integer, min: 0, max: null, default: 2, owner: M3, note: "Maximum estimate retries from decision D-048."}
+  auth.access_token_minutes:
+    {type: integer, min: 1, max: 1440, default: 15, owner: M2, note: "Task 113 in the M2 guide says access token 15 min."}
+  auth.refresh_token_days:
+    {type: integer, min: 1, max: 365, default: 7, owner: M2, note: "Task 113 in the M2 guide says refresh 7 d."}
+  auth.lockout_attempts:
+    {type: integer, min: 1, max: 100, default: 5, owner: M2, note: "Task 113 says lockout after 5 fails."}
+  auth.lockout_minutes:
+    {type: integer, min: 1, max: 1440, default: null, owner: M2, todo: TODO-M1}
+
+  # ---- retry and backoff ----
+  jobs.stale_minutes:
+    {type: integer, min: 1, max: 1440, default: 30, owner: M2, note: "A job left running this long is run again (its worker stopped)."}
+  prompts.files:
+    {type: object, default: {}, owner: M1, note: "Use another prompt file: {name: replacement}, both under prompts/."}
+  agents.copilot_tools:
+    {type: array, default: ["search_documents", "get_section"], owner: M1, note: "Narrow the Copilot's read tools (search_documents, get_section)."}
+  kb.max_upload_mb:
+    {type: integer, min: 1, max: 100, default: 25, owner: M5, note: "Largest document the lead can upload."}
+  policy.rules:
+    {type: array, default: [{category: safety, words: ["smoke", "on fire", "caught fire", "electric shock", "gas leak", "burning smell", "sparks", "sparking"]}, {category: legal, words: ["lawyer", "legal notice", "legal action", "court case", "compensation"]}], owner: M3, note: "A ticket with any of these words goes to the lead instead of an engineer."}
+  agents.mini_model:
+    {type: string, default: "", owner: M1, note: "Cheaper model used once a budget is spent; empty means no model call."}
+  learning.repeat_fault_days:
+    {type: integer, min: 1, max: 365, default: 30, owner: M1, note: "The same fault on the same machine within this many days counts as a repeat."}
+  proof.after_photo_required:
+    {type: boolean, default: true, owner: M5, note: "A job cannot be finished without an after photo."}
+  proof.asset_check_required:
+    {type: boolean, default: true, owner: M5, note: "The machine's serial or QR code must be scanned or typed before finishing."}
+  proof.min_sharpness:
+    {type: number, min: 0, max: 100000, default: 20, owner: M5, note: "A photo with less edge detail is flagged as blurry."}
+  proof.max_photo_age_hours:
+    {type: number, min: 1, max: 8760, default: 24, owner: M5, note: "A photo taken longer ago is flagged."}
+  proof.max_distance_m:
+    {type: number, min: 10, max: 1000000, default: 1000, owner: M5, note: "A photo taken farther from the site is flagged."}
+  retry.max_attempts:
+    {type: integer, min: 0, max: 20, default: null, owner: M3, todo: TODO-M1}
+  retry.backoff_base_seconds:
+    {type: number, min: 0, max: null, default: null, owner: M3, todo: TODO-M1}
+  retry.backoff_max_seconds:
+    {type: number, min: 0, max: null, default: null, owner: M3, todo: TODO-M1}
+
+  # ---- retention and privacy ----
+  retention.months:
+    {type: integer, min: 1, max: 120, default: 12, owner: M2, note: "Plan says a 12-month retention job."}
+  consent.notice_version:
+    {type: string, default: null, owner: M5, todo: TODO-M1}
+
+  # ---- budgets ----
+  budget.per_ticket:
+    {type: number, min: 0, max: null, default: null, owner: M3, todo: TODO-M1, note: "LLM spend per ticket, then switch to the mini model."}
+  budget.per_day:
+    {type: number, min: 0, max: null, default: null, owner: M3, todo: TODO-M1}
+
+  # ---- retrieval, learning and gates ----
+  learning.duplicate_similarity_threshold:
+    {type: number, min: 0, max: 1, default: 0.92, owner: M1, note: "Plan task 563 says default 0.92, admin-tunable."}
+  learning.fastpath_gate_threshold:
+    {type: number, min: 0, max: 1, default: 0.9, owner: M1, note: "Fast path tier 2: lowest cosine similarity of a resolved case. Cautious until real data (task 635)."}
+  learning.fastpath_symptom_overlap:
+    {type: number, min: 0, max: 1, default: 0.2, owner: M1, note: "Fast path tier 1: share of the case's symptom words the new ticket must use."}
+  learning.demote_after_failures:
+    {type: integer, min: 2, max: 100, default: 3, owner: M1, note: "Attributed failures needed before a case can be demoted."}
+  learning.demote_failure_rate:
+    {type: number, min: 0, max: 1, default: 0.5, owner: M1, note: "Share of failures needed before a case can be demoted."}
+  learning.probation_days:
+    {type: integer, min: 0, max: 365, default: 14, owner: M1, note: "A case on probation with at least one followed success and no failure becomes active after this many days (K5). 0 switches the day rule off."}
+  learning.min_successes_to_activate:
+    {type: integer, min: 1, max: 50, default: 2, owner: M1, note: "Followed successes that take a case from probation to active (K5). Was 1 before."}
+  copilot.time_limit_seconds:
+    {type: integer, min: 2, max: 120, default: 20, owner: M1, note: "Longest wait for the Copilot's model step. When it is slower the engineer gets the job facts with a note, not an error (K9)."}
+  copilot.embed_retries:
+    {type: integer, min: 0, max: 5, default: 2, owner: M1, note: "Extra tries, with growing waits, when embedding the engineer's question fails (K9)."}
+  learning.breaker_window_days:
+    {type: integer, min: 1, max: 90, default: 7, owner: M1, note: "Circuit breaker (K12): days of followed fast-path fixes it looks at."}
+  learning.breaker_failure_rate:
+    {type: number, min: 0.1, max: 1, default: 0.5, owner: M1, note: "Circuit breaker (K12): share of failed fast-path fixes that switches the fast path off. A single case at this rate (3 tries or more) is put under caution."}
+  learning.breaker_min_outcomes:
+    {type: integer, min: 1, max: 1000, default: 6, owner: M1, note: "Circuit breaker (K12): fewest followed fast-path fixes in the window before it may switch the fast path off."}
+  retrieval.top_k:
+    {type: integer, min: 1, max: 50, default: 8, owner: M1, note: "Plan task 162: return the top 8 chunks with their ids (the Copilot then keeps the best 4)."}
+  retrieval.min_score:
+    {type: number, min: 0, max: 1, default: 0, owner: M1, note: "Floor on the cosine similarity of vector-only matches. 0 means no floor until the eval sets (tasks 222, 676)."}
+  ingestion.chunk_tokens:
+    {type: integer, min: 50, max: 2000, default: 400, owner: M1, note: "Structure file says about 400 tokens."}
+  ingestion.chunk_overlap_percent:
+    {type: integer, min: 0, max: 50, default: 15, owner: M1, note: "Structure file says 15 percent overlap."}
+  ingestion.embed_batch_size:
+    {type: integer, min: 1, max: 256, default: 16, owner: M1, note: "Plan task 544 says batches of 16."}
+
+  # ---- platform ----
+  config.reload_seconds:
+    {type: integer, min: 1, max: 600, default: 60, owner: M2, note: "Plan says hot reload within 60 seconds."}
+  images.max_upload_mb:
+    {type: integer, min: 1, max: 100, default: 10, owner: M5, note: "Largest image file accepted by POST /uploads, in MB. Task 401 spec says 10."}
+  images.max_pixels:
+    {type: integer, min: 1000000, max: 200000000, default: 40000000, owner: M5, note: "Largest width x height decoded (decompression-bomb guard). 40 MP covers laptop screenshots and phone photos."}
+  images.jpeg_quality:
+    {type: integer, min: 50, max: 100, default: 90, owner: M5, note: "Quality of the re-encoded JPEG. Task 401 spec says 90."}
+  images.link_ttl_seconds:
+    {type: integer, min: 30, max: 3600, default: 300, owner: M5, note: "Lifetime of the read-only link from GET /uploads/{id}/link. Task 401 spec says 5 minutes."}
+
+  # ---- languages and flags (sent to the app by GET /config/runtime) ----
+  languages.supported:
+    {type: array, default: null, owner: M5, todo: TODO-M1, note: "The plan keeps an English copy of each chat message. The list of languages is not stated."}
+  flags.offline_sync:
+    {type: boolean, default: false, owner: M4}
+  flags.learning_enabled:
+    {type: boolean, default: false, owner: M1}
+  flags.fastpath_enabled:
+    {type: boolean, default: true, owner: M1, note: "A proven earlier case is suggested first (tasks 630 to 634)."}
+  flags.image_similarity:
+    {type: boolean, default: true, owner: M5, note: "Copilot shows earlier cases whose photos match (643)."}
