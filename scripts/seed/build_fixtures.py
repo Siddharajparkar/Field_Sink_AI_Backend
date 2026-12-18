@@ -188,7 +188,7 @@ def build_engineers(src: Source, cfg: SeedConfig) -> dict[str, list[Row]]:
     contacts = {c["contact_id"]: c for c in src.rows("svc.customer_contacts")}
     eng_by_id = {e["engineer_id"]: e for e in engineers}
     users = []
-    for u in src.rows("app.users") + list(cfg.raw["demo_users"].get("extra", [])):
+    for u in [x for x in src.rows("app.users") if x["role"] != "admin"] + list(cfg.raw["demo_users"].get("extra", [])):  # no admin role (D-111)
         phone = None
         if u.get("engineer_id"):
             phone = eng_by_id[u["engineer_id"]]["phone"]
@@ -199,7 +199,7 @@ def build_engineers(src: Source, cfg: SeedConfig) -> dict[str, list[Row]]:
             "phone": phone, "engineer_id": u.get("engineer_id"), "contact_id": u.get("contact_id"),
             "customer_id": u.get("customer_id"), "active": u.get("active", True),
         })
-    # app.users.role has a foreign key to app.roles, which 0001 leaves empty. The four roles come from the
+    # app.users.role has a foreign key to app.roles, which 0001 leaves empty. The three roles come from the
     # shared Phase 0 fixture fixtures/roles.json (permissions stay with the auth module).
     roles_file = cfg.root / cfg.raw["demo_users"]["roles_fixture"]
     roles = [{"role": r["role"], "description": r.get("description")}
@@ -317,6 +317,7 @@ def phase0_columns(cfg: SeedConfig, by_step: dict[str, dict[str, list[Row]]]) ->
             r["name"] = r.get("display_name")
         for r in tables.get("svc.tickets", []):
             r["summary"] = r.get("subject")
+            r["status"] = r["status"].lower()  # the state rules (spec/states.yaml) use lower case
         for r in tables.get("svc.work_orders_history", []):
             r["history_id"] = r["wo_id"]
             r["fix"] = r.get("corrective_action")
@@ -329,7 +330,7 @@ def phase0_columns(cfg: SeedConfig, by_step: dict[str, dict[str, list[Row]]]) ->
 def _dump(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(payload, ensure_ascii=False, indent=1, sort_keys=False) + "\n"
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 
 def _meta(cfg: SeedConfig, src: Source, task: str, tables: dict[str, list[Row]]) -> dict[str, Any]:

@@ -6,12 +6,18 @@ existing FakeServiceSystem remains the development/test adapter.
 """
 from __future__ import annotations
 
+import json
+import os
+import urllib.error
+import urllib.request
 from typing import Any
+from urllib.parse import quote
 from uuid import uuid4
 
 from sqlalchemy import Engine, text
 
 from app.core.deps import get_engine
+from app.db.rls import RlsContext, rls_transaction
 from app.providers.service_system.fake import FakeServiceSystem
 
 
@@ -20,19 +26,34 @@ def _engine_or_none() -> Engine | None:
 
 
 def _one(engine: Engine, statement: str, params: dict[str, Any]) -> dict[str, Any] | None:
-    with engine.connect() as conn:
+    with rls_transaction(engine, RlsContext.system()) as conn:
         row = conn.execute(text(statement), params).mappings().first()
         return dict(row) if row is not None else None
 
 
+def _remote(path: str) -> Any:
+    """Ask the service system over its API (SERVICE_SYSTEM_URL); None when it has no such record."""
+    request = urllib.request.Request(os.environ["SERVICE_SYSTEM_URL"].rstrip("/") + path,
+                                     headers={"X-API-Key": os.environ.get("SERVICE_SYSTEM_API_KEY", "")})
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return None
+        raise
+
+
 def _many(engine: Engine, statement: str, params: dict[str, Any]) -> list[dict[str, Any]]:
-    with engine.connect() as conn:
+    with rls_transaction(engine, RlsContext.system()) as conn:
         return [dict(row) for row in conn.execute(text(statement), params).mappings().all()]
 
 
 def get_asset(asset_id: str | None = None, *, serial_no: str | None = None,
               qr_code: str | None = None) -> dict[str, Any] | None:
     """Return one asset by its primary id, serial number, or QR code."""
+    if asset_id and os.environ.get("SERVICE_SYSTEM_URL"):
+        return _remote(f"/assets/{quote(asset_id, safe='')}")
     engine = _engine_or_none()
     if engine is None:
         fake = FakeServiceSystem()
@@ -57,8 +78,21 @@ def get_asset(asset_id: str | None = None, *, serial_no: str | None = None,
     return _one(engine, f"SELECT * FROM svc.assets WHERE {' OR '.join(clauses)} LIMIT 1", params)
 
 
+def list_assets(customer_id: str | None = None, limit: int = 50, offset: int = 0) -> list[dict[str, Any]]:
+    _validate_page(limit, offset)
+    engine = _engine_or_none()
+    if engine is None:
+        return []
+    where = "WHERE s.customer_id = :c" if customer_id else ""
+    return _many(engine, f"SELECT a.*, s.customer_id FROM svc.assets a JOIN svc.sites s USING (site_id) {where} "
+                         "ORDER BY a.asset_id LIMIT :limit OFFSET :offset",
+                 {"c": customer_id, "limit": limit, "offset": offset})
+
+
 def get_contract(asset_id: str) -> dict[str, Any] | None:
     """Return the service contract associated with an asset."""
+    if os.environ.get("SERVICE_SYSTEM_URL"):
+        return _remote(f"/assets/{quote(asset_id, safe='')}/contract")
     engine = _engine_or_none()
     if engine is None:
         return None  # contract fixtures are not part of the Phase 0 fake adapter
@@ -68,6 +102,9 @@ def get_contract(asset_id: str) -> dict[str, Any] | None:
 
 def get_stock(part_id: str, depot_id: str | None = None) -> list[dict[str, Any]]:
     """Return stock for a part, optionally restricted to one depot."""
+    if os.environ.get("SERVICE_SYSTEM_URL"):
+        depot = f"?depot_id={quote(depot_id, safe='')}" if depot_id else ""
+        return _remote(f"/parts/{quote(part_id, safe='')}/stock{depot}") or []
     engine = _engine_or_none()
     if engine is None:
         raise RuntimeError("Stock lookup requires DATABASE_URL and the seeded svc.stock table")
@@ -103,7 +140,7 @@ def list_engineers(limit: int = 50, offset: int = 0) -> list[dict[str, Any]]:
     if engine is None:
         return []
     return _many(engine,
-                 "SELECT * FROM svc.engineers WHERE active IS TRUE ORDER BY engineer_id LIMIT :limit OFFSET :offset",
+                 "SELECT * FROM svc.engineers ORDER BY engineer_id LIMIT :limit OFFSET :offset",
                  {"limit": limit, "offset": offset})
 
 
@@ -192,9 +229,9 @@ def create_ticket(customer_id: str, asset_id: str, summary: str) -> dict[str, An
     ticket_id = f"TKT-{uuid4().hex[:12].upper()}"
     statement = text(
         "INSERT INTO svc.tickets (ticket_id, customer_id, asset_id, status, priority, summary, created_at) "
-        "VALUES (:ticket_id, :customer_id, :asset_id, 'NEW', 'NORMAL', :summary, now()) RETURNING *"
+        "VALUES (:ticket_id, :customer_id, :asset_id, 'new', 'medium', :summary, now()) RETURNING *"
     )
-    with engine.begin() as conn:
+    with rls_transaction(engine, RlsContext.system()) as conn:
         row = conn.execute(statement, {
             "ticket_id": ticket_id,
             "customer_id": customer_id,

@@ -190,7 +190,7 @@ def api(engine):
 
 def test_get_job_returns_its_status(engine):
     job_id = runner.enqueue(engine, "triage_ticket", {"ticket_id": "t-1"})
-    r = api(engine).get(f"{API_PREFIX}/admin/jobs/{job_id}", headers=auth("admin"))
+    r = api(engine).get(f"{API_PREFIX}/admin/jobs/{job_id}", headers=auth("lead"))
     assert r.status_code == 200
     matches(r.json(), "Job")
     assert r.json()["job_id"] == job_id and r.json()["status"] == "queued" and r.json()["attempts"] == 0
@@ -200,12 +200,12 @@ def test_get_job_shows_a_dead_job_with_its_error(engine, monkeypatch):
     monkeypatch.setattr(runner, "handler_for", lambda t: failing)
     job_id = runner.enqueue(engine, "retention", {})
     runner.run_once(engine, make_config(retry__max_attempts=1, retry__backoff_base_seconds=1)[0])
-    body = api(engine).get(f"{API_PREFIX}/admin/jobs/{job_id}", headers=auth("admin")).json()
+    body = api(engine).get(f"{API_PREFIX}/admin/jobs/{job_id}", headers=auth("lead")).json()
     assert body["status"] == "dead" and "still broken" in body["last_error"]
 
 
 def test_unknown_job_is_404(engine):
-    r = api(engine).get(f"{API_PREFIX}/admin/jobs/nope", headers=auth("admin"))
+    r = api(engine).get(f"{API_PREFIX}/admin/jobs/nope", headers=auth("lead"))
     assert r.status_code == 404 and r.headers["content-type"].startswith("application/problem+json")
 
 
@@ -217,26 +217,26 @@ def test_list_jobs_filters_by_status_and_pages(engine, monkeypatch):
     runner.run_once(engine, make_config(retry__max_attempts=1, retry__backoff_base_seconds=1)[0])
     client = api(engine)
 
-    dead = client.get(f"{API_PREFIX}/admin/jobs", params={"status": "dead"}, headers=auth("admin")).json()
+    dead = client.get(f"{API_PREFIX}/admin/jobs", params={"status": "dead"}, headers=auth("lead")).json()
     matches(dead, "JobPage")
     assert [j["job_id"] for j in dead["items"]] == [dead_id] and dead["next_cursor"] is None
 
-    first = client.get(f"{API_PREFIX}/admin/jobs", params={"limit": 3}, headers=auth("admin")).json()
+    first = client.get(f"{API_PREFIX}/admin/jobs", params={"limit": 3}, headers=auth("lead")).json()
     assert len(first["items"]) == 3 and first["next_cursor"] == "3"
-    rest = client.get(f"{API_PREFIX}/admin/jobs", params={"limit": 3, "cursor": "3"}, headers=auth("admin")).json()
+    rest = client.get(f"{API_PREFIX}/admin/jobs", params={"limit": 3, "cursor": "3"}, headers=auth("lead")).json()
     assert len(rest["items"]) == 1 and rest["next_cursor"] is None
-    assert client.get(f"{API_PREFIX}/admin/jobs", params={"status": "lost"}, headers=auth("admin")).status_code == 422
+    assert client.get(f"{API_PREFIX}/admin/jobs", params={"status": "lost"}, headers=auth("lead")).status_code == 422
 
 
 @pytest.mark.parametrize("path", ["/admin/jobs", "/admin/jobs/x-1"])
-def test_only_admins_can_read_jobs(engine, path):
+def test_only_the_lead_can_read_jobs(engine, path):
     client = api(engine)
     assert client.get(API_PREFIX + path).status_code == 401
-    for role in ("customer", "engineer", "lead"):
+    for role in ("customer", "engineer"):
         assert client.get(API_PREFIX + path, headers=auth(role)).status_code == 403
 
 
 @pytest.mark.parametrize("path", ["/admin/jobs", "/admin/jobs/x-1"])
 def test_without_a_database_the_api_answers_503(path):
-    r = api(None).get(API_PREFIX + path, headers=auth("admin"))
+    r = api(None).get(API_PREFIX + path, headers=auth("lead"))
     assert r.status_code == 503 and "DATABASE_URL" in r.json()["detail"]

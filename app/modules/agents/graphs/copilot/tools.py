@@ -6,6 +6,7 @@ the Tool Gateway exist (tasks 390, 391, M2) they replace `_call`; the nodes do n
 import asyncio
 import json
 
+from app.core.deps import get_config_service
 from app.db.rls import RlsContext
 from app.modules.mcp.acting_as import acting_as
 from app.modules.mcp.registry import build_server
@@ -23,7 +24,8 @@ class KnowledgeTools:
         self.server = server or build_server("knowledge")
 
     def _call(self, tool: str, args: dict) -> dict:
-        if tool not in ALLOWED_TOOLS:
+        allowed = get_config_service().get("agents.copilot_tools")
+        if tool not in ALLOWED_TOOLS or (allowed is not None and tool not in allowed):  # config can only narrow
             raise ToolNotAllowed(f"the copilot fix path may not call {tool}")
         with acting_as(self.ctx):
             result = asyncio.run(self.server.call_tool(tool, args))

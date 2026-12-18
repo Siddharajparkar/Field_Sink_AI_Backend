@@ -1,6 +1,8 @@
 # intake graph
 
-Phase 0 shell: a straight line of nodes (collect, summarise), each asking the LLM port once. M5 replaces the nodes.
+Customer chat to ticket: `understand` (intent, asset, problem, severity) then `decide` (ask, confirm, or act).
+Pure: the chat service (`app/modules/agents/chat.py`) gives it the data and does the writes through the Tool Gateway.
 
-Run it in a test: `registry.get_graph("intake", llm=FakeLLM())` in `app/modules/agents/registry.py`.
-Test: `uv run pytest -q tests/graphs`
+Not done yet: language mirroring (312, 669) needs a real model, photo uploads in chat are ignored,
+the duplicate check looks at the same equipment only, not at meaning.
+Test: `uv run pytest -q tests/graphs/test_intake.py`

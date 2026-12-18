@@ -15,7 +15,7 @@ Learning loop built (tasks 560 to 564, 194b). `/learning/report` still counts th
 |---|---|---|
 | Work order closed | `on_work_order_closed(engine, wo_id)`: one `learn_case` job | the settle job (193, M2). **Not wired yet** |
 | Build the case, check duplicates | `learn_from_work_order` | job `learn_case` (only when `flags.learning_enabled`) |
-| Gate result | `set_status(engine, case_id, "probation" or "active")` | the automatic gates (700, M5). **Not built** |
+| Gate result | `set_status(engine, case_id, "probation" or "active")` | `gates.py` (700): evidence and safety. The nightly regression is not built |
 | Publish / withdraw | `publish_case`, `unpublish_case` (need the ingest login, `DATABASE_URL_INGEST`) | the gates, after `set_status`; withdraw after a demotion |
 
 The visit log must hold, in `app.visit_logs.structured`: `symptoms`, `root_cause`, `fix_steps` (or `fix`), and optionally

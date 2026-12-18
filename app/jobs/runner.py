@@ -34,17 +34,23 @@ def enqueue(engine: Engine, job_type: str, payload: dict, run_after: datetime | 
     return job_id
 
 
-def _claim(conn):
+STALE_MINUTES = 30
+
+
+def _claim(conn, stale_minutes: int = STALE_MINUTES):
+    """A queued job that is due, or one left 'running' by a worker that stopped."""
     return conn.execute(text(
         "UPDATE app.jobs SET status = 'running', attempts = attempts + 1, updated_at = now() "
-        "WHERE job_id = (SELECT job_id FROM app.jobs WHERE status = 'queued' AND run_after <= now() "
-        "ORDER BY run_after FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING job_id, type, payload, attempts")).first()
+        "WHERE job_id = (SELECT job_id FROM app.jobs WHERE (status = 'queued' AND run_after <= now()) "
+        "OR (status = 'running' AND updated_at < now() - make_interval(mins => :stale)) "
+        "ORDER BY run_after FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING job_id, type, payload, attempts"),
+        {"stale": stale_minutes}).first()
 
 
 def run_once(engine: Engine, config=None) -> bool:
     """Handle one due job. Returns False when there was nothing to do."""
     with engine.begin() as conn:
-        job = _claim(conn)
+        job = _claim(conn, (config.get("jobs.stale_minutes") if config is not None else None) or STALE_MINUTES)
     if job is None:
         return False
     error = None

@@ -16,6 +16,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.core import prompts
 from app.providers.llm.interface import LLMPort
 
 PROMPT = Path(__file__).resolve().parents[5] / "prompts" / "copilot" / "vision_extract.v1.txt"
@@ -124,7 +125,7 @@ def extract(llm: LLMPort, load: Callable[[str, str], bytes], ticket_id: str | No
     clean, content_type = strip_metadata(data)
     url = f"data:{content_type};base64,{base64.b64encode(clean).decode()}"
     reply = llm.complete([
-        {"role": "system", "content": PROMPT.read_text(encoding="utf-8").strip()},
+        {"role": "system", "content": prompts.load(PROMPT.relative_to(prompts.DIR).as_posix())},
         {"role": "user", "content": [{"type": "text", "text": "Read this photo."},
                                      {"type": "image_url", "image_url": {"url": url}}]},
     ])

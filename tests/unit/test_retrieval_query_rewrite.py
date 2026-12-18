@@ -1,5 +1,6 @@
 """Query rewrite (task 550): scripted Fake LLM, no network, no database."""
-from app.modules.retrieval.service import PROMPTS_DIR, load_prompt, rewrite_query
+from app.core import prompts
+from app.modules.retrieval.service import load_prompt, rewrite_query
 from app.providers.llm.fake import FakeLLM
 
 
@@ -9,7 +10,7 @@ class Boom:
 
 
 def test_the_prompt_is_a_file_not_code():
-    assert (PROMPTS_DIR / "retrieval" / "query_rewrite.v1.txt").is_file()
+    assert (prompts.DIR / "retrieval" / "query_rewrite.v1.txt").is_file()
     assert "search query" in load_prompt()
 
 

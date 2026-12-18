@@ -91,6 +91,34 @@ def run(step_names: list[str] | None = None, *, dry_run: bool = False, cfg: Seed
     return out
 
 
+def backfill_qualifications(url: str) -> int:
+    """For a database filled before migration 0009: adds certificates and fills empty engineer fields.
+    Nothing that already has a value is changed. Returns the number of certificates now held."""
+    cfg = load_config()
+    data = load_fixture(cfg, cfg.step("engineers_users"))
+    with psycopg.connect(url) as conn, conn.cursor() as cur:
+        cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (LOCK_KEY,))
+        cur.execute("SELECT engineer_id FROM svc.engineers")
+        known = {r[0] for r in cur.fetchall()}
+        upsert(cur, "svc.certifications", data["svc.certifications"], required=True, strict=False)
+        held = [r for r in data["svc.engineer_certifications"] if r["engineer_id"] in known]
+        upsert(cur, "svc.engineer_certifications", held, required=True, strict=False)
+        cur.executemany(
+            "UPDATE svc.engineers SET role = coalesce(role, %(role)s), level = coalesce(level, %(level)s), "
+            "years_experience = coalesce(years_experience, %(years_experience)s) WHERE engineer_id = %(engineer_id)s",
+            data["svc.engineers"])
+    return len(held)
+
+
+def backfill_required_certificates(url: str) -> None:
+    """For a database filled before migration 0010: fills the empty certificate lists of the root causes."""
+    cfg = load_config()
+    rows = [r for r in load_fixture(cfg, cfg.step("catalogue"))["svc.root_causes"] if r.get("required_certs")]
+    with psycopg.connect(url) as conn, conn.cursor() as cur:
+        cur.executemany("UPDATE svc.root_causes SET required_certs = coalesce(required_certs, %(required_certs)s) "
+                        "WHERE root_cause_id = %(root_cause_id)s", rows)
+
+
 def _report(out: dict[str, list[TableResult]], warnings: list[str], dry_run: bool) -> None:
     print(f"{'step':<20} {'table':<30} {'rows':>6} {'inserted':>9} {'updated':>8} {'unchanged':>10}")
     for step, results in out.items():

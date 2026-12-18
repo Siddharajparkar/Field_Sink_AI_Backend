@@ -1,0 +1,74 @@
+{
+ "embedder": "fake",
+ "questions": "eval/ticket_ground_truth.json (60)",
+ "by_reranker": {
+  "none": {
+   "questions": 60,
+   "top3_hit_rate": 0.6,
+   "top8_hit_rate": 0.9,
+   "section_hit_rate": 0.333,
+   "median_ms": 196.0,
+   "slowest_ms": 251,
+   "citation_pass_rate": 1.0,
+   "out_of_scope": 8,
+   "out_of_scope_no_source_rate": 1.0,
+   "out_of_scope_answered": [],
+   "tiers": {
+    "tier1": {
+     "median_ms": 1.0,
+     "slowest_ms": 4
+    },
+    "tier2": {
+     "median_ms": 3.0,
+     "slowest_ms": 4
+    },
+    "tier3": {
+     "median_ms": 196.0,
+     "slowest_ms": 251
+    }
+   },
+   "missed": [
+    "TKT-26-09007",
+    "TKT-26-09009",
+    "TKT-26-09028",
+    "TKT-26-09032",
+    "TKT-26-09046",
+    "TKT-26-09058"
+   ]
+  },
+  "rules": {
+   "questions": 60,
+   "top3_hit_rate": 0.85,
+   "top8_hit_rate": 0.9,
+   "section_hit_rate": 0.7,
+   "median_ms": 201.0,
+   "slowest_ms": 223,
+   "citation_pass_rate": 1.0,
+   "out_of_scope": 8,
+   "out_of_scope_no_source_rate": 1.0,
+   "out_of_scope_answered": [],
+   "tiers": {
+    "tier1": {
+     "median_ms": 1.0,
+     "slowest_ms": 2
+    },
+    "tier2": {
+     "median_ms": 3.0,
+     "slowest_ms": 4
+    },
+    "tier3": {
+     "median_ms": 201.0,
+     "slowest_ms": 223
+    }
+   },
+   "missed": [
+    "TKT-26-09007",
+    "TKT-26-09009",
+    "TKT-26-09028",
+    "TKT-26-09032",
+    "TKT-26-09046",
+    "TKT-26-09058"
+   ]
+  }
+ }
+}

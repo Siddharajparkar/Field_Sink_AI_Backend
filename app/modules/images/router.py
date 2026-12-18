@@ -3,14 +3,20 @@
 POST /uploads is multipart/form-data: file (required), ticket_id (required), kind, consent.
 The body is read through a size cap, so an oversized request is refused while it streams in.
 """
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
 from app.core.contract import contract_roles
+from app.core.deps import get_config_service, get_engine
 from app.core.security import Claims
+from app.modules.images import checks
 from app.modules.images.access import Viewer
 from app.modules.images.service import ImagesService, UploadError, get_images_service, read_capped
+from app.modules.tickets import service as tickets
 
 router = APIRouter(tags=["uploads"])
 
@@ -58,6 +64,19 @@ def _text(form, name: str) -> str | None:
     return value.strip() or None
 
 
+def _where(lat: str | None, lon: str | None) -> tuple[float, float] | None:
+    """Where the phone said it was, when it said."""
+    if lat is None or lon is None:
+        return None
+    try:
+        point = float(lat), float(lon)
+    except ValueError:
+        raise HTTPException(422, "lat and lon must be numbers") from None
+    if not (-90 <= point[0] <= 90 and -180 <= point[1] <= 180):
+        raise HTTPException(422, "lat or lon is out of range")
+    return point
+
+
 def _consent(raw: str | None) -> bool | None:
     if raw is None:
         return None
@@ -66,6 +85,17 @@ def _consent(raw: str | None) -> bool | None:
     if raw.lower() in ("false", "0", "no"):
         return False
     raise HTTPException(422, "consent must be true or false")
+
+
+def _record_consent(engine, user_id: str) -> None:
+    """Who agreed to which privacy note, and when. Once per person and version."""
+    version = str(get_config_service().get("consent.notice_version") or "1")
+    with engine.begin() as conn:
+        conn.execute(text(
+            "INSERT INTO app.consents (consent_id, user_id, notice_version) "
+            "SELECT :i, u.user_id, :v FROM app.users u WHERE u.user_id = :u AND NOT EXISTS "
+            "(SELECT 1 FROM app.consents c WHERE c.user_id = :u AND c.notice_version = :v)"),
+            {"i": uuid.uuid4().hex, "u": user_id, "v": version})
 
 
 @router.post("/uploads", operation_id="createUpload", status_code=201)
@@ -85,17 +115,28 @@ async def create_upload(request: Request, claims: Claims = CAN_CREATE,
         if ticket_id is None:
             raise HTTPException(422, "ticket_id is required")
         kind = _text(form, "kind")
+        consent = _consent(_text(form, "consent"))
+        if consent is not True:
+            raise HTTPException(422, "Consent is needed before a photo can be uploaded")
         try:
             service.kind_for(viewer, kind)  # cheap checks first, before reading the file
             await run_in_threadpool(service.check_ticket, viewer, ticket_id)
+            where = _where(_text(form, "lat"), _text(form, "lon"))
             data = await read_capped(file, max_bytes)
             record = await run_in_threadpool(
                 service.create_upload, viewer, ticket_id=ticket_id, data=data, filename=file.filename,
-                kind=kind, consent=_consent(_text(form, "consent")))
+                kind=kind, consent=consent)
         except UploadError as exc:
             raise _http(exc) from exc
     finally:
         await form.close()
+    if engine := get_engine():
+        _record_consent(engine, claims.sub)
+        if flags := await run_in_threadpool(checks.record, engine, record.upload_id, ticket_id, data, where):
+            tickets.add_event(engine, ticket_id, "proof.flag",
+                              {"upload_id": record.upload_id, "note": "Photo " + ", ".join(flags)})
+        # so that everyone on the ticket sees the photo in its history
+        tickets.add_event(engine, ticket_id, "photo.added", {"upload_id": record.upload_id, "kind": record.kind})
     return record.view()
 
 

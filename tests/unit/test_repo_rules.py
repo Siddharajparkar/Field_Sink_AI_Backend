@@ -6,7 +6,7 @@ import yaml
 from scripts.detect_contract_scope import is_contract_only
 from tests.support import ROOT
 
-M1 = "@Siddharajparkar"
+M1 = "@SiddharajShirke"
 
 
 def foundation_paths():

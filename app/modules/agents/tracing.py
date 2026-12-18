@@ -30,6 +30,8 @@ from langgraph.errors import GraphInterrupt
 from sqlalchemy import Engine, bindparam, text
 from sqlalchemy.dialects.postgresql import JSONB
 
+from app.core.deps import get_config_service
+from app.modules.agents import budget
 from app.providers.llm.interface import LLMResult
 
 PRICE_KEYS = ("agents.cost_per_1k_input_tokens", "agents.cost_per_1k_output_tokens")
@@ -136,6 +138,7 @@ class _Run:
     tracer: AgentTracer
     run_id: str
     meter: TokenCostMeter | None
+    ticket_id: str | None = None
 
 
 @dataclass
@@ -156,6 +159,12 @@ class MeteredLLM:
         self.llm = llm
 
     def complete(self, messages: list[dict], *, model: str | None = None) -> LLMResult:
+        run = _run.get()
+        if run is not None and (which := budget.over_limit(run.ticket_id)):
+            budget.tell_leads(which)
+            model = get_config_service().get("agents.mini_model")
+            if not model:
+                return LLMResult(text="", tokens_in=0, tokens_out=0)  # the agents' rules answer instead
         result = self.llm.complete(messages, model=model)
         usage = _usage.get()
         if usage is not None:
@@ -217,7 +226,7 @@ def run_graph(graph, graph_name: str, payload: Any, *, tracer: AgentTracer | Non
         ticket_id = payload.get("ticket_id")
     run_id = str(uuid4())
     tracer.start_run(run_id, graph_name, ticket_id, prompt_version)
-    token = _run.set(_Run(tracer, run_id, TokenCostMeter(config_service)))
+    token = _run.set(_Run(tracer, run_id, TokenCostMeter(config_service), ticket_id))
     try:
         result = graph.invoke(payload, config=config)
     except Exception:

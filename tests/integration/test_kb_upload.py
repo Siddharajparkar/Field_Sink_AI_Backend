@@ -84,7 +84,7 @@ def test_only_lead_and_admin_may_upload(api):
     client, url, _blob = api
     assert upload(client, "customer").status_code == 403
     assert upload(client, "engineer").status_code == 403
-    assert upload(client, "admin").status_code == 201
+    assert upload(client, "lead").status_code == 201
     assert len(jobs(url)) == 1
 
 
@@ -109,6 +109,7 @@ def test_bad_uploads_are_refused_and_leave_nothing_behind(api, fields, why):
 
 def test_a_too_large_file_is_refused(api, monkeypatch):
     client, _url, blob = api
+    monkeypatch.setattr(service, "get_config_service", dict)  # no configured size
     monkeypatch.setattr(service, "MAX_UPLOAD_BYTES", 10)
     r = upload(client)
     assert r.status_code == 422 and "larger" in r.json()["detail"] and blob.files == {}
@@ -121,6 +122,13 @@ def test_the_file_name_cannot_escape_its_folder(api):
     assert service.safe_file_name("a bé/c.TXT") == "c.TXT"
     with pytest.raises(service.UploadError):
         service.safe_file_name("...")
+
+
+def test_learned_cases_and_lessons_cannot_be_uploaded(api):
+    client, url, _ = api
+    for kind in ("resolved_case", "lesson", "image_case"):
+        assert upload(client, doc_type=kind).status_code == 422
+    assert jobs(url) == []
 
 
 def test_text_documents_are_accepted(api):
@@ -141,7 +149,7 @@ def test_ingestion_status_follows_the_job_and_pages(api):
     assert {r["doc_id"] for r in page["items"] + rest["items"]} == set(ids)
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute("UPDATE app.jobs SET status = 'done'")
-    done = client.get(f"{API}/kb/ingestion-runs", headers=bearer(client, "admin")).json()["items"]
+    done = client.get(f"{API}/kb/ingestion-runs", headers=bearer(client, "lead")).json()["items"]
     assert {r["status"] for r in done} == {"done"} and all(r["finished_at"] for r in done)
 
 
