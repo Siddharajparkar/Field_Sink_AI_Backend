@@ -9,7 +9,7 @@ Runtime config for the app, the config admin endpoints, and admin users, certifi
 `/config/runtime`, `/admin/config/{key}`, `/admin/users`, `/admin/certifications`, `/admin/contacts`
 
 ## Status
-Phase 0: config endpoints are real (typed, versioned, audited). Admin lists answer from fixtures. Not the same as `app/core/` (foundation).
+Phase 0: config endpoints are real (typed, versioned, audited). Admin lists come from the database (fixtures only in tests without one). Not the same as `app/core/` (foundation).
 
 ## How to run
 ```

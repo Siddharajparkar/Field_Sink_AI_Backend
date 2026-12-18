@@ -83,12 +83,12 @@ def test_a_job_that_is_not_due_yet_is_skipped(engine):
 
 def test_postgres_checkpointer_saves_progress_in_schema_app(migrated):
     with postgres_checkpointer(migrated, setup=True) as saver:
-        graph = graph_registry.get_graph("triage", llm=FakeLLM(), checkpointer=saver)
+        graph = graph_registry.get_graph("finish_settle", llm=FakeLLM(), checkpointer=saver)
         config = {"configurable": {"thread_id": "pg-1"}}
         graph.invoke({"ticket_id": "t-1", "input": "not cooling"}, config=config)
     with postgres_checkpointer(migrated) as saver:  # a new connection still sees the saved run
-        graph = graph_registry.get_graph("triage", llm=FakeLLM(), checkpointer=saver)
-        assert graph.get_state({"configurable": {"thread_id": "pg-1"}}).values["path"] == ["classify", "route"]
+        graph = graph_registry.get_graph("finish_settle", llm=FakeLLM(), checkpointer=saver)
+        assert graph.get_state({"configurable": {"thread_id": "pg-1"}}).values["path"] == ["draft_log", "settle"]
     with psycopg.connect(migrated) as conn:
         schemas = {r[0] for r in conn.execute("SELECT table_schema FROM information_schema.tables "
                                               "WHERE table_name = 'checkpoints'")}

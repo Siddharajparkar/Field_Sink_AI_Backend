@@ -21,6 +21,7 @@ transitions:
   - {from: new, to: cancelled, by: [customer, lead, system]}
   - {from: triaged, to: awaiting_approval, by: [system]}
   - {from: triaged, to: offered, by: [system]}
+  - {from: triaged, to: escalated, by: [system]}       # the agent cannot diagnose or estimate
   - {from: awaiting_approval, to: approved, by: [lead]}
   - {from: awaiting_approval, to: cancelled, by: [lead]}
   - {from: awaiting_approval, to: escalated, by: [system]}

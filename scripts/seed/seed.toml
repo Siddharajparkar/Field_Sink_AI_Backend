@@ -35,14 +35,14 @@ password_env = "SEED_DEMO_PASSWORD"   # staff demo password; never committed
 # Empty = built-in scrypt fallback ("scrypt$n$r$p$salt$hash").
 password_hasher = ""
 password_column = "password_hash"
-staff_roles = ["engineer", "lead", "admin"]
+staff_roles = ["engineer", "lead"]
 # The Phase 0 role list (shared C7 file). Its roles are seeded into app.roles before app.users.
 roles_fixture = "fixtures/roles.json"
 scrypt_n = 16384
 scrypt_r = 8
 scrypt_p = 1
 
-# Extra demo accounts beyond the dataset (which already has 17 engineers, 1 lead, 1 admin, 42 customers).
+# Extra demo accounts beyond the dataset (which already has 17 engineers, 1 lead, 42 customers; the dataset's admin is dropped).
 # Add [[demo_users.extra]] tables with user_id, email, display_name, role, active.
 extra = []
 
@@ -87,6 +87,17 @@ required = ["svc.tickets", "svc.ticket_events", "app.uploads"]
 optional = []
 order = ["svc.tickets", "svc.ticket_events", "app.uploads"]
 
+# A new database: how many sample tickets are moved to each state (scripts/seed/sample_states.py).
+# The rest of the 60 stay "new" (shown as Reported).
+[sample_states]
+awaiting_approval = 6
+offered = 8
+scheduled = 10
+in_progress = 6
+awaiting_review = 4
+closed = 16
+escalated = 2
+
 # Counts the tests check (a table is checked once its step is in this file). The brief's targets are in the comments; where the dataset differs, the user's
 # dataset (v3) is the agreed source.
 [expected_counts]
@@ -105,7 +116,9 @@ order = ["svc.tickets", "svc.ticket_events", "app.uploads"]
 "svc.site_contacts" = 60
 "svc.stock" = 504                 # 3 depots x 168 parts
 "svc.engineers" = 17              # brief: ~15
-"app.users" = 61                  # 17 engineers + 1 lead + 1 admin + 42 customers
+"svc.certifications" = 5
+"svc.engineer_certifications" = 52
+"app.users" = 60                  # 17 engineers + 1 lead + 42 customers
 "svc.work_orders_history" = 300   # brief: 300
 "svc.tickets" = 60                # brief: 60
 "app.uploads" = 10                # brief: ~10 error-screen photos
@@ -115,6 +128,6 @@ fault_codes_with_root_causes = 115
 tickets_above_cost_threshold = 8  # brief: 8 above threshold
 test_split_tickets = 12
 min_uncertified_engineers = 2     # task 153 done-when
-demo_roles = ["customer", "engineer", "lead", "admin"]
+demo_roles = ["customer", "engineer", "lead"]
 corrective_work_orders = 262      # each has fault code, root cause, hours; PM and bulletin WOs have none
 copied_text_min_chars = 40        # task 156: no ticket sentence this long may appear in a historical WO

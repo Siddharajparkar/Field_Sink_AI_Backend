@@ -1,21 +1,26 @@
 """Auth module logic. In Phase 0 users and roles come from the fixtures; the tables take over later.
 
-Roles are DATA (fixtures/roles.json now, app.roles later). A new role is a new row, not new code.
+Roles are DATA: rows of app.roles and app.role_permissions (without a database, the test fixtures). A new role is a
+new row, not new code.
+With DATABASE_URL users, certifications and refresh tokens live in PostgreSQL (pg_store.py); without it, in memory.
 """
 import threading
 import uuid
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
-from fastapi import Response
+from fastapi import HTTPException, Response
 
-from app.core.deps import get_config_service
+from app.core.deps import get_config_service, get_engine
 from app.core.fixtures import load
 from app.core.passwords import verify_password
-from app.core.security import Claims, make_token, set_refresh_cookie
+from app.core.security import Claims, make_token, read_token, set_refresh_cookie, token_id_of
 from app.core.settings import Settings
+from app.modules.auth import pg_store
 
 
 def known_roles() -> dict[str, dict]:
+    if engine := get_engine():
+        return pg_store.roles(engine)
     return {r["role"]: r for r in load("roles")}
 
 
@@ -26,6 +31,8 @@ def permissions_for(role: str) -> list[str]:
 _lock = threading.Lock()
 _users: dict[str, dict] = {}
 _certs: dict[str, dict] = {}
+_tokens: dict[str, bool] = {}  # memory mode: token id -> still usable
+_failures: dict[str, list[datetime]] = {}  # failed logins per email, per process
 
 
 def _seeded() -> None:
@@ -44,14 +51,20 @@ def reset_store() -> None:
     with _lock:
         _users.clear()
         _certs.clear()
+        _tokens.clear()
+        _failures.clear()
 
 
 def all_users() -> list[dict]:
+    if engine := get_engine():
+        return pg_store.all_users(engine)
     _seeded()
     return list(_users.values())
 
 
 def get_user(user_id: str) -> dict | None:
+    if engine := get_engine():
+        return pg_store.get_user(engine, user_id)
     _seeded()
     return _users.get(user_id)
 
@@ -61,6 +74,8 @@ def users_with_role(role: str) -> list[dict]:
 
 
 def save_user(data: dict, user_id: str | None = None) -> dict:
+    if engine := get_engine():
+        return pg_store.save_user(engine, data, user_id)
     _seeded()
     user = {**(_users.get(user_id) or {}), **data, "user_id": user_id or f"u-{uuid.uuid4().hex[:8]}"}
     _users[user["user_id"]] = user
@@ -68,16 +83,22 @@ def save_user(data: dict, user_id: str | None = None) -> dict:
 
 
 def all_certifications() -> list[dict]:
+    if engine := get_engine():
+        return pg_store.all_certifications(engine)
     _seeded()
     return list(_certs.values())
 
 
 def get_certification(cert_id: str) -> dict | None:
+    if get_engine():
+        return next((c for c in all_certifications() if c["cert_id"] == cert_id), None)
     _seeded()
     return _certs.get(cert_id)
 
 
 def save_certification(data: dict, cert_id: str | None = None) -> dict:
+    if engine := get_engine():
+        return pg_store.save_certification(engine, data, get_certification(cert_id) if cert_id else None)
     _seeded()
     cert = {**data, "cert_id": cert_id or f"cert-{uuid.uuid4().hex[:8]}"}
     _certs[cert["cert_id"]] = cert
@@ -109,11 +130,14 @@ def authenticate(email: str, phone: str | None, password: str | None, role: str 
     """Who is this? Customers: the registered phone AND email together. Staff: email and password. No code (D-023).
 
     Returns the user or None. Every refusal looks the same to the caller, so nobody can probe which contacts exist.
-    Phase 0: users come from fixtures, and only outside production (the users table lookup is task 113).
+    Users come from app.users. Without a database they come from the fixtures, and only outside production.
     """
-    if profile == "production":
+    if engine := get_engine():
+        user = pg_store.user_by_email(engine, email)
+    elif profile == "production":
         return None  # the fixture users must never log in on a real system
-    user = next((u for u in load("users") if _same_email(u.get("email"), email)), None)
+    else:
+        user = next((u for u in load("users") if _same_email(u.get("email"), email)), None)
     is_customer = user is not None and user["role"] == "customer"
     if is_customer:
         ok = _same_phone(user.get("phone"), phone)
@@ -123,6 +147,66 @@ def authenticate(email: str, phone: str | None, password: str | None, role: str 
     if user is None or not ok or (role is not None and role != user["role"]):
         return None
     return user
+
+
+# ---------------- lockout ----------------
+def _lockout_rule() -> tuple[int, timedelta] | None:
+    """(attempts, window), or None while the admin has not set the lockout time (no default, registry.yaml)."""
+    config = get_config_service()
+    minutes = config.get("auth.lockout_minutes")
+    return (config.require("auth.lockout_attempts"), timedelta(minutes=minutes)) if minutes else None
+
+
+def is_locked(email: str) -> bool:
+    rule = _lockout_rule()
+    if rule is None:
+        return False
+    attempts, window = rule
+    key = email.strip().lower()
+    with _lock:
+        recent = [t for t in _failures.get(key, []) if datetime.now(UTC) - t < window]
+        _failures[key] = recent
+    return len(recent) >= attempts
+
+
+def record_login(email: str, ok: bool) -> None:
+    key = email.strip().lower()
+    with _lock:
+        if ok:
+            _failures.pop(key, None)
+        else:
+            _failures.setdefault(key, []).append(datetime.now(UTC))
+
+
+# ---------------- refresh tokens ----------------
+def use_refresh(token: str, settings: Settings) -> dict:
+    """Spend a refresh token and return its user. Each token works once; a disabled user is refused."""
+    claims = read_token(settings, token, "refresh")
+    token_id = token_id_of(settings, token)
+    if engine := get_engine():
+        state = pg_store.PgTokenStore(engine).use(token_id or "", claims.sub, token)
+        # never stored: only a dev-login user (no row in app.users) may pass, and never in production
+        synthetic = state is None and settings.app_profile != "production" and get_user(claims.sub) is None
+        ok = state is True or synthetic
+    else:
+        with _lock:
+            ok = _tokens.get(token_id or "", False)
+            if ok:
+                _tokens[token_id] = False
+    user = user_from_claims(claims) if ok else None
+    if user is None or user.get("active") is False:
+        raise HTTPException(401, "Invalid or expired token")
+    return user
+
+
+def revoke_refresh(token: str, settings: Settings) -> None:
+    if not (token_id := token_id_of(settings, token)):
+        return
+    if engine := get_engine():
+        pg_store.PgTokenStore(engine).revoke(token_id)
+    else:
+        with _lock:
+            _tokens[token_id] = False
 
 
 def user_by_role(role: str) -> dict | None:
@@ -153,6 +237,12 @@ def token_response(user: dict, settings: Settings, response: Response) -> dict:
     claims = Claims(sub=user["user_id"], role=user["role"], name=user["name"],
                     customer_id=user.get("customer_id"), engineer_id=user.get("engineer_id"))
     access = make_token(settings, claims, "access", timedelta(minutes=access_minutes))
-    refresh = make_token(settings, claims, "refresh", timedelta(days=refresh_days))
+    token_id, lifetime = uuid.uuid4().hex, timedelta(days=refresh_days)
+    refresh = make_token(settings, claims, "refresh", lifetime, token_id)
+    if engine := get_engine():
+        pg_store.PgTokenStore(engine).add(token_id, claims.sub, refresh, datetime.now(UTC) + lifetime)
+    else:
+        with _lock:
+            _tokens[token_id] = True
     set_refresh_cookie(response, settings, refresh, refresh_days * 86400)
     return {"access_token": access, "token_type": "bearer", "expires_in": access_minutes * 60, "role": user["role"]}

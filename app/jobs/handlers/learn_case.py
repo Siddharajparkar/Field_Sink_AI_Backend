@@ -15,4 +15,10 @@ def handle(payload: dict) -> None:
         return
     result = learn_from_work_order(engine, payload["wo_id"], registry.get_adapter("embedder"),
                                    float(config.get("learning.duplicate_similarity_threshold")))
+    if result.outcome == "candidate":
+        from app.core.settings import get_settings
+        from app.modules.learning import gates
+
+        gates.run(engine, result.case_id, registry.get_adapter("guard"), registry.get_adapter("embedder"),
+                  get_settings().database_url_ingest)
     log.info("learn_case %s: %s %s %s", payload["wo_id"], result.outcome, result.case_id or "", result.reason)

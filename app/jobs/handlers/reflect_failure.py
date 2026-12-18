@@ -14,4 +14,8 @@ def handle(payload: dict) -> None:
         log.info("reflect_failure %s not run: no database or flags.learning_enabled is off", payload.get("ticket_id"))
         return
     made = reflect_failure(engine, payload["ticket_id"], payload.get("reason"), registry.get_adapter("llm"))
-    log.info("reflect_failure %s: %s lesson(s)", payload["ticket_id"], len(made))
+    from app.modules.learning import gates
+
+    for lesson in made:  # the safety check, then the lead decides (K6)
+        where = gates.run_lesson(engine, lesson["lesson_id"], registry.get_adapter("guard"))
+        log.info("reflect_failure %s: lesson %s is %s", payload["ticket_id"], lesson["lesson_id"], where)

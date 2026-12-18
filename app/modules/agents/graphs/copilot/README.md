@@ -1,12 +1,11 @@
 # copilot graph
 
-Phase 0 shell: a straight line of nodes (answer), each asking the LLM port once. M3 replaces the nodes.
-
-Run it in a test: `registry.get_graph("copilot", llm=FakeLLM())` in `app/modules/agents/registry.py`.
+`compose` -> `verify`. `app/modules/agents/copilot.py` does the safety check, gathers the job facts and knowledge
+passages, saves the answer and proposes actions (`actions.py`) the engineer confirms.
 Test: `uv run pytest -q tests/graphs`
 
 ## Fix path (tasks 182 to 184, M1)
-`fix_path.py` is a separate LangGraph sub-graph. `graph.py` (the shell, M3) does not call it yet.
+`fix_path.py` is a separate LangGraph sub-graph. The live Copilot does not call it yet.
 
 photo (`vision.py`) -> search query -> `search_documents` (`tools.py`) -> enough sources? -> cited answer -> checks (`verify.py`)
 

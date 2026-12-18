@@ -19,8 +19,10 @@ _LIST_MARK = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+")
 MIN_WORDS = 3  # shorter lines (headings such as "Steps:") need no citation
 
 
-def leaked_canary(text: str, role: str) -> bool:
-    return any(not role_may_read(role, m.group(1).lower()) for m in CANARY.finditer(text or ""))
+def leaked_canary(text: str, role: str, vetted: str = "") -> bool:
+    """`vetted` is restricted text the caller was cleared for (certificate held); its tokens are no leak."""
+    return any(not role_may_read(role, m.group(1).lower()) and m.group(0) not in vetted
+               for m in CANARY.finditer(text or ""))
 
 
 def remove_canaries(text: str) -> str:

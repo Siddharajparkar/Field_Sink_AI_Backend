@@ -38,6 +38,11 @@ jobs:
       type: object
       required: [wo_id]
       properties: {wo_id: {type: string}}
+  ticket_timers:
+    description: Sweep the timers - escalate approvals past their due time, expire unanswered offers, close jobs with no review by the deadline.
+    payload:
+      type: object
+      properties: {}
   ingest_run:
     description: Ingest an uploaded knowledge document. The worker registers it in kb.documents and writes its kb.chunks.
     payload:
@@ -48,7 +53,8 @@ jobs:
         doc_type: {type: string}
         title: {type: string}
         product_id: {type: string}
-        acl_role: {type: string, enum: [public, engineer, lead]}
+        acl_role: {type: string, enum: [public, engineer, restricted, lead]}
+        required_certs: {type: array, items: {type: string}}  # restricted only: certificates needed to read it
         version: {type: string}
         blob_path: {type: string}      # where the uploaded file is in Blob
         file_name: {type: string}

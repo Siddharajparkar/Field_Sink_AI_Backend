@@ -96,7 +96,7 @@ def grow(cfg: SeedConfig, api_dir: Path | None = None) -> dict[str, tuple[int, i
         added = build(cfg)
         seed_ids = {r[key] for r in added}
         starter = [r for r in current if r[key] not in seed_ids]
-        path.write_text(json.dumps(starter + added, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        path.write_text(json.dumps(starter + added, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
         out[name] = (len(starter), len(added))
     return out
 

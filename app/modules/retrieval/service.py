@@ -7,7 +7,8 @@ so run the search through `rls_transaction` (the `search` helper does).
 
 The two lists are merged by reciprocal rank fusion (RRF) in plain Python (`fuse`), then cut to the top results.
 
-    from app.modules.retrieval.service import search
+    from app.core import prompts
+from app.modules.retrieval.service import search
     hits = search(engine, ctx, "condenser not cooling", embedder, product_id="x100")
 """
 import hashlib
@@ -16,15 +17,16 @@ import re
 import time
 import uuid
 from dataclasses import dataclass, field
-from pathlib import Path
 
 from sqlalchemy import Engine, bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.types import Text
 
+from app.core import prompts
 from app.db.rls import RlsContext, rls_transaction
 from app.providers.embedder.interface import EmbedderPort
 from app.providers.llm.interface import LLMPort
+from app.providers.reranker.fake import KeepOrder
 from app.providers.vectorstore.pgvector import DIMENSIONS, vector_literal
 
 log = logging.getLogger(__name__)
@@ -33,8 +35,7 @@ STAFF_ROLES = ("lead", "admin", "system")  # same list as the policies in migrat
 RRF_K = 60  # the usual constant of reciprocal rank fusion; a rank counts 1 / (k + rank)
 POOL = 50  # candidates taken from each list before fusion
 DEFAULT_TOP_K = 8
-PROMPT_FILE = "retrieval/query_rewrite.v1.txt"  # under prompts/ (the versioned prompt store of task 692 replaces this)
-PROMPTS_DIR = Path(__file__).resolve().parents[3] / "prompts"
+PROMPT_FILE = "retrieval/query_rewrite.v1.txt"  # under prompts/, read through app.core.prompts
 
 
 @dataclass(frozen=True)
@@ -81,7 +82,8 @@ JOIN kb.documents d ON d.doc_id = c.doc_id
 # The access rule. It is the same rule as migration 0004, written out so the query never depends on RLS alone.
 _ACCESS = (
     "d.status = 'active' AND coalesce(c.index_status, 'indexed') = 'indexed' "
-    "AND (:staff OR c.acl_role IS NULL OR c.acl_role = 'public' OR c.acl_role = :role) "
+    "AND (:staff OR c.acl_role IS NULL OR c.acl_role = 'public' OR c.acl_role = :role "
+    "OR (c.acl_role = 'restricted' AND app.holds_certificates(d.product_id, d.required_certs))) "
     "AND (CAST(:product AS text) IS NULL OR c.product_id = :product) "
     "AND (CAST(:doc_types AS text[]) IS NULL OR d.doc_type = ANY(CAST(:doc_types AS text[])))"
 )
@@ -119,6 +121,15 @@ def _can_read_everything(role: str) -> bool:
 def role_may_read(role: str, acl_role: str | None) -> bool:
     """The access rule in Python (same as the SQL and as migration 0004). Used where there is no database (dev mode)."""
     return bool(role) and (_can_read_everything(role) or acl_role in (None, "public", role))
+
+
+def cleared_documents(engine: Engine, ctx: RlsContext) -> set[str]:
+    """Restricted documents this caller may read: all for staff, for an engineer those they are certified for."""
+    with rls_transaction(engine, ctx) as conn:
+        rows = conn.execute(text("SELECT doc_id FROM kb.documents WHERE acl_role = 'restricted' "
+                                 "AND (:staff OR app.holds_certificates(product_id, required_certs))"),
+                            {"staff": _can_read_everything(ctx.role)}).all()
+    return {r.doc_id for r in rows}
 
 
 def hybrid_search(conn, ctx: RlsContext, query: str, query_vector: list[float], *, top_k: int = DEFAULT_TOP_K,
@@ -273,7 +284,7 @@ class SearchResult:
 
 
 def load_prompt(name: str = PROMPT_FILE) -> str:
-    return (PROMPTS_DIR / name).read_text(encoding="utf-8").strip()
+    return prompts.load(name)
 
 
 def _clean(raw: str, max_chars: int) -> str:
@@ -308,10 +319,13 @@ def rewrite_query(llm: LLMPort, question: str, history: list[dict] | None = None
 
 def run_search(engine: Engine, ctx: RlsContext, question: str, embedder: EmbedderPort, *, llm: LLMPort | None = None,
                history: list[dict] | None = None, top_k: int | None = None, min_score: float | None = None,
-               product_id: str | None = None, doc_types: list[str] | None = None, config=None) -> SearchResult:
+               product_id: str | None = None, doc_types: list[str] | None = None, config=None,
+               reranker=None, product_hint: str | None = None) -> SearchResult:
     """Optionally rewrite the question (when `llm` is given), embed it, search with the caller's rights, log it.
     `config` is the config service (optional): it supplies `retrieval.top_k` and `retrieval.min_score`.
-    The keyword list uses the words of both the question and the rewrite, so a fault code the person typed is kept."""
+    The keyword list uses the words of both the question and the rewrite, so a fault code the person typed is kept.
+    `reranker` (K11): when given, or when one is selected (ADAPTERS__RERANKER), a wider pool is fetched and put in
+    a better order; `product_hint` is the product being asked about (an order hint, not a filter)."""
     if top_k is None:
         top_k = int(config.get("retrieval.top_k")) if config is not None else DEFAULT_TOP_K
     if min_score is None:
@@ -321,9 +335,21 @@ def run_search(engine: Engine, ctx: RlsContext, question: str, embedder: Embedde
     query_used = rewrite.query if rewrite else question
     keyword_text = f"{question} {rewrite.query}" if rewrite and rewrite.rewritten else question
     vector = embedder.embed([query_used])[0]
+    if reranker is None:
+        from app.providers import (
+            registry,  # here: the registry is not needed by the plain search tests
+        )
+
+        reranker = registry.get_adapter("reranker")
+    if top_k < 1:
+        raise ValueError("top_k must be at least 1")
+    reordering = not isinstance(reranker, KeepOrder)
+    pool = min(max(top_k * 2, 10), POOL) if reordering else top_k
     with rls_transaction(engine, ctx) as conn:
-        hits = hybrid_search(conn, ctx, keyword_text, vector, top_k=top_k, min_score=min_score,
+        hits = hybrid_search(conn, ctx, keyword_text, vector, top_k=pool, min_score=min_score,
                              product_id=product_id, doc_types=doc_types)
+    if reordering:
+        hits = reranker.rerank(question, hits, top_k, product_hint or product_id)
     tier = "hybrid+rewrite" if rewrite and rewrite.rewritten else "hybrid"
     log_search(engine, question, tier, len(hits), int((time.perf_counter() - started) * 1000))
     return SearchResult(hits, query_used, rewrite)

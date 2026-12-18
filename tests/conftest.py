@@ -13,6 +13,9 @@ import uuid
 import psycopg
 import pytest
 from psycopg import sql
+from sqlalchemy.engine import make_url
+
+os.environ.setdefault("ALLOW_FIXTURES", "true")  # run-time code never answers from fixtures
 
 
 @pytest.fixture(scope="session")
@@ -65,16 +68,9 @@ def scratch_db(admin_url):
 
     with psycopg.connect(admin_url, autocommit=True) as conn:
         conn.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name)))
-
-    base, _, _ = admin_url.rpartition("/")
-
-    url = f"{base}/{name}"
-
+    url = make_url(admin_url).set(database=name).render_as_string(hide_password=False)  # works with ?host=/socket/dir too
     try:
         yield url
-
     finally:
         with psycopg.connect(admin_url, autocommit=True) as conn:
-            conn.execute(
-                sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name))
-            )
+            conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name)))

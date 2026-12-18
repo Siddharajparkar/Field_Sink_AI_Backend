@@ -23,6 +23,10 @@ _FAILED_CASES = text(
     "FROM app.resolved_cases c WHERE c.fault_id = :f AND (CAST(:m AS text) IS NULL OR c.model_id IS NULL "
     "OR c.model_id = :m) AND (c.status = 'demoted' OR (c.status = 'active' AND c.failure_count > 0)) "
     "AND c.fix IS NOT NULL ORDER BY c.case_id")
+# approved lessons for this fault: what was tried before and why it was not the fix
+_PITFALLS = text(
+    "SELECT l.lesson_id, l.body FROM app.lessons l JOIN svc.tickets t ON t.ticket_id = l.ticket_id "
+    "WHERE l.status = 'active' AND t.fault_id = :f AND l.body IS NOT NULL ORDER BY l.created_at DESC LIMIT 3")
 _TRIED = text(
     "SELECT r.rec_id, r.fix, r.resolved_case_id, o.actual_fix FROM app.recommendations r "
     "JOIN app.recommendation_outcomes o ON o.rec_id = r.rec_id "
@@ -43,8 +47,9 @@ def _worked_entry(row) -> dict:
 
 def case_advice(engine: Engine, ctx: RlsContext, fault_id: str, model_id: str | None = None,
                 ticket_id: str | None = None) -> dict:
-    """{"worked": [...], "failed": [...], "already_tried": [...]} for a fault (and this ticket, when given)."""
-    out: dict = {"worked": [], "failed": [], "already_tried": []}
+    """{"worked": [...], "failed": [...], "already_tried": [...], "pitfalls": [...]} for a fault (and this ticket,
+    when given). Pitfalls are lessons the lead approved (K6)."""
+    out: dict = {"worked": [], "failed": [], "already_tried": [], "pitfalls": []}
     if ctx.role not in READERS or not fault_id:
         return out
     params = {"f": fault_id, "m": model_id}
@@ -52,6 +57,7 @@ def case_advice(engine: Engine, ctx: RlsContext, fault_id: str, model_id: str | 
         worked = conn.execute(_WORKED, params).all()
         failed = conn.execute(_FAILED_CASES, params).all()
         tried = conn.execute(_TRIED, {"t": ticket_id}).all() if ticket_id else []
+        pitfalls = conn.execute(_PITFALLS, params).all()
     out["worked"] = sorted((_worked_entry(r) for r in worked),
                            key=lambda c: (-c["confidence"], -c["occurrences"], c["case_id"]))
     out["failed"] = [{"case_id": r.case_id, "fix": r.fix, "failures": r.failure_count,
@@ -60,6 +66,7 @@ def case_advice(engine: Engine, ctx: RlsContext, fault_id: str, model_id: str | 
     out["already_tried"] = [{"fix": r.fix, "case_id": r.resolved_case_id,
                              "note": "Already tried on this ticket, did not work."
                              + (f" Engineer's note: {redact(r.actual_fix)}" if r.actual_fix else "")} for r in tried]
+    out["pitfalls"] = [{"lesson_id": r.lesson_id, "text": r.body} for r in pitfalls]
     return out
 
 
@@ -72,3 +79,20 @@ def recommend(engine: Engine, ctx: RlsContext, fault_id: str, model_id: str | No
     usable = [c for c in advice["worked"] if c["case_id"] not in tried]
     usable.sort(key=lambda c: c["caution"])  # stable: keeps the confidence order inside each group
     return usable[0] if usable else None
+
+
+def seen_before(engine: Engine, fault_id: str | None, model_id: str | None, ticket_id: str) -> dict:
+    """What happened the other times this machine model had this fault (572). The caller's access to the ticket
+    must already be checked."""
+    if not fault_id:
+        return {"times": 0, "past_repairs": [], "worked": [], "failed": [], "already_tried": []}
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        past = conn.execute(text(
+            "SELECT h.fix, h.hours::float8 AS hours, h.closed_at, count(*) OVER () AS times "
+            "FROM svc.work_orders_history h WHERE h.fault_id = :f AND h.fix IS NOT NULL "
+            "ORDER BY h.closed_at DESC NULLS LAST LIMIT 3"), {"f": fault_id}).all()
+    advice = case_advice(engine, RlsContext.system(), fault_id, model_id, ticket_id)
+    return {"times": past[0].times if past else 0,
+            "past_repairs": [{"fix": r.fix, "hours": r.hours,
+                              "closed_at": r.closed_at.isoformat() if r.closed_at else None} for r in past],
+            **advice}

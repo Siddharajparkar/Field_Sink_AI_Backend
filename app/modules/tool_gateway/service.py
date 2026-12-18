@@ -12,6 +12,7 @@ that mode is for local development and tests, not durable production guarantees.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import dataclass
@@ -19,11 +20,14 @@ from typing import Any
 
 from jsonschema import Draft202012Validator
 
+from app.core import idempotency
 from app.core.audit import AuditEntry
-from app.core.deps import get_audit_writer, get_config_service
+from app.core.deps import get_audit_writer, get_config_service, get_engine
+from app.core.settings import get_settings
 from app.db.rls import RlsContext
 from app.modules.mock_sms.work_order_controls import (
     InMemoryWriteLedger,
+    WorkOrderConflict,
     enforce_cost_threshold,
 )
 
@@ -95,7 +99,31 @@ POLICIES: dict[str, ToolPolicy] = {
     ),
 }
 
-# Process-local ledger: development/test mode only.
+class PgWriteLedger:
+    """The same promise as the in-memory ledger, kept in app.idempotency_keys."""
+
+    def __init__(self, engine):
+        self.engine = engine
+
+    def execute(self, key: str, payload: dict[str, Any], operation: Callable[[], dict[str, Any]]) -> dict[str, Any]:
+        stored_key, digest = f"tool:{key}", InMemoryWriteLedger.request_hash(payload)
+        try:
+            stored = idempotency.reserve(self.engine, stored_key, digest)
+        except idempotency.KeyReused as exc:
+            raise WorkOrderConflict(str(exc)) from exc
+        if stored:
+            return stored[1]
+        try:
+            result = operation()
+        except BaseException:
+            idempotency.release(self.engine, stored_key)
+            raise
+        saved = json.loads(json.dumps(result, default=str))
+        idempotency.finish(self.engine, stored_key, 200, saved)
+        return result
+
+
+# Process-local ledger: used when there is no database (tests).
 
 _gateway_ledger = InMemoryWriteLedger()
 
@@ -185,7 +213,8 @@ def execute_write(
 
         return result
 
-    return _gateway_ledger.execute(
+    ledger = PgWriteLedger(get_engine()) if get_settings().database_url else _gateway_ledger
+    return ledger.execute(
         idempotency_key,
         ledger_payload,
         run_and_audit,

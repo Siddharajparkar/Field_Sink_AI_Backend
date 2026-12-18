@@ -17,9 +17,11 @@ from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+from app.core import prompts
+from app.core.deps import get_engine
 from app.db.rls import RlsContext
 from app.modules.agents.graphs.copilot import verify, vision
-from app.modules.retrieval.service import rewrite_query
+from app.modules.retrieval.service import cleared_documents, rewrite_query
 from app.providers.llm.interface import LLMPort
 
 log = logging.getLogger(__name__)
@@ -53,7 +55,7 @@ class FixState(TypedDict, total=False):
 
 
 def _prompt(name: str) -> str:
-    return (PROMPTS / name).read_text(encoding="utf-8").strip()
+    return prompts.load(f"copilot/{name}")
 
 
 def _question(state: FixState) -> str:
@@ -120,7 +122,9 @@ def build_fix_graph(llm: LLMPort, tools, ctx: RlsContext, *, load_photo=None, ma
         except Exception:
             log.warning("knowledge search failed", exc_info=True)
             return step(state, "search", query=query, sources=[], status="unavailable")
-        readable = [h for h in hits if not verify.leaked_canary(h["text"], ctx.role)]
+        engine = get_engine()
+        cleared = cleared_documents(engine, ctx) if engine else set()
+        readable = [h for h in hits if h.get("doc_id") in cleared or not verify.leaked_canary(h["text"], ctx.role)]
         if len(readable) != len(hits):
             log.error("canary leak: search returned restricted text to role %s; it was dropped", ctx.role)
         return step(state, "search", query=query, sources=readable)
@@ -161,7 +165,7 @@ def build_fix_graph(llm: LLMPort, tools, ctx: RlsContext, *, load_photo=None, ma
             except Exception:
                 log.warning("answer generation failed", exc_info=True)
                 return _done(state, "cited_answer", "unavailable", UNAVAILABLE)
-            if verify.leaked_canary(answer, ctx.role):
+            if verify.leaked_canary(answer, ctx.role, vetted="\n".join(texts)):
                 log.error("canary leak: an answer for role %s held a restricted token; blocked", ctx.role)
                 return _done(state, "cited_answer", "blocked", BLOCKED, problems=["canary"])
             if "NO_RELIABLE_SOURCE" in answer:

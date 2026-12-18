@@ -10,8 +10,8 @@ from langgraph.types import Command, interrupt
 from sqlalchemy import text
 
 from app.db.session import make_engine
-from app.modules.agents import registry
 from app.modules.agents.checkpointer import memory_checkpointer
+from app.modules.agents.nodes.shell import build_shell
 from app.modules.agents.state import BaseState
 from app.modules.agents.tracing import (
     MemoryAgentTracer,
@@ -23,6 +23,11 @@ from app.modules.agents.tracing import (
 )
 from app.providers.llm.fake import FakeLLM
 from tests.support import make_config
+
+
+def sample(llm=None, checkpointer=None):
+    """Two nodes that each call the model once: what the tracer is measured on."""
+    return build_shell("finish_settle", ["draft_log", "settle"], llm or FakeLLM(), checkpointer)
 
 
 class Prices:
@@ -43,14 +48,14 @@ def no_prices():
     return make_config()[0]  # the real registry: price keys not there yet, so cost stays empty
 
 
-@pytest.mark.parametrize("name", sorted(registry.GRAPHS))
+@pytest.mark.parametrize("name", ["sample"])  # the real graphs do not call a model in every node; they have their own tests
 def test_each_graph_writes_one_run_and_one_step_per_node(name):
     tracer = MemoryAgentTracer()
-    graph = registry.get_graph(name, llm=FakeLLM(), checkpointer=memory_checkpointer())
-    result = run_graph(graph, name, {"ticket_id": "t-1", "input": "chiller not cooling"}, tracer=tracer,
+    graph = sample(checkpointer=memory_checkpointer())
+    result = run_graph(graph, "finish_settle", {"ticket_id": "t-1", "input": "chiller not cooling"}, tracer=tracer,
                        config=cfg(f"trace-{name}"), config_service=no_prices())
     ((run_id, run),) = tracer.runs.items()
-    assert (run["graph"], run["ticket_id"], run["status"], run["cost"]) == (name, "t-1", "completed", None)
+    assert (run["graph"], run["ticket_id"], run["status"], run["cost"]) == ("finish_settle", "t-1", "completed", None)
     assert [s["node"] for s in tracer.steps] == result["path"]
     for step in tracer.steps:
         assert step["run_id"] == run_id and step["status"] == "completed"
@@ -61,8 +66,8 @@ def test_each_graph_writes_one_run_and_one_step_per_node(name):
 
 def test_cost_comes_from_config_prices():
     tracer = MemoryAgentTracer()
-    graph = registry.get_graph("triage", llm=FakeLLM())
-    run_graph(graph, "triage", {"input": "not cooling"}, tracer=tracer, config_service=Prices(2, 5))
+    graph = sample()
+    run_graph(graph, "finish_settle", {"input": "not cooling"}, tracer=tracer, config_service=Prices(2, 5))
     (run,) = tracer.runs.values()
     assert run["cost"] > 0 and run["cost"] == sum(s["cost"] for s in tracer.steps)
 
@@ -74,16 +79,16 @@ def test_meter_gives_no_cost_when_a_price_is_missing():
 
 def test_each_message_on_the_same_thread_is_a_new_run():
     tracer = MemoryAgentTracer()
-    graph = registry.get_graph("triage", llm=FakeLLM(), checkpointer=memory_checkpointer())
+    graph = sample(checkpointer=memory_checkpointer())
     for text_in in ("first message", "second message"):
-        run_graph(graph, "triage", {"input": text_in}, tracer=tracer, config=cfg("chat-1"), config_service=no_prices())
+        run_graph(graph, "finish_settle", {"input": text_in}, tracer=tracer, config=cfg("chat-1"), config_service=no_prices())
     assert [r["status"] for r in tracer.runs.values()] == ["completed", "completed"]
     assert len(tracer.steps) == 4 and len({s["run_id"] for s in tracer.steps}) == 2
 
 
 def test_graph_without_run_graph_still_works_and_writes_nothing():
-    graph = registry.get_graph("triage", llm=FakeLLM())
-    assert graph.invoke({"input": "x"})["path"] == ["classify", "route"]
+    graph = sample()
+    assert graph.invoke({"input": "x"})["path"] == ["draft_log", "settle"]
 
 
 def test_failed_model_call_is_traced_and_run_marked_failed():
@@ -92,12 +97,12 @@ def test_failed_model_call_is_traced_and_run_marked_failed():
             raise RuntimeError("provider unavailable")
 
     tracer = MemoryAgentTracer()
-    graph = registry.get_graph("triage", llm=FailingLLM())
+    graph = sample(FailingLLM())
     with pytest.raises(RuntimeError, match="provider unavailable"):
-        run_graph(graph, "triage", {"ticket_id": "t-1", "input": "x"}, tracer=tracer, config_service=no_prices())
+        run_graph(graph, "finish_settle", {"ticket_id": "t-1", "input": "x"}, tracer=tracer, config_service=no_prices())
     (run,) = tracer.runs.values()
     assert run["status"] == "failed"
-    assert [(s["node"], s["status"], s["error_type"]) for s in tracer.steps] == [("classify", "failed", "RuntimeError")]
+    assert [(s["node"], s["status"], s["error_type"]) for s in tracer.steps] == [("draft_log", "failed", "RuntimeError")]
 
 
 def _graph(nodes: dict, checkpointer=None, branch=None):
@@ -159,6 +164,7 @@ def test_an_interrupt_leaves_the_run_waiting_and_resume_opens_a_new_run():
 # ---- the same rows in the real tables (throwaway Postgres from tests/conftest.py) ----
 @pytest.fixture
 def engine(admin_url):
+    from tests.integration.test_database import init_roles
     from tests.support import run_alembic
 
     name = f"test_trace_{uuid.uuid4().hex[:8]}"
@@ -167,6 +173,7 @@ def engine(admin_url):
     url = urlunsplit(urlsplit(admin_url)._replace(path=f"/{name}"))  # keeps ?host=... (Linux socket) intact
     with psycopg.connect(url, autocommit=True) as conn:
         conn.execute("CREATE SCHEMA IF NOT EXISTS app")
+    init_roles(url)  # migration 0004 names the database logins
     assert run_alembic(url, "upgrade", "head").returncode == 0
     eng = make_engine(url)
     yield eng
@@ -176,17 +183,17 @@ def engine(admin_url):
 
 
 def test_postgres_tracer_persists_runs_steps_tokens_latency_and_cost(engine):
-    graph = registry.get_graph("triage", llm=FakeLLM(), checkpointer=memory_checkpointer())
-    run_graph(graph, "triage", {"ticket_id": "t-trace", "input": "not cooling"}, tracer=PostgresAgentTracer(engine),
+    graph = sample(checkpointer=memory_checkpointer())
+    run_graph(graph, "finish_settle", {"ticket_id": "t-trace", "input": "not cooling"}, tracer=PostgresAgentTracer(engine),
               config=cfg("sql-1"), config_service=Prices(2, 5), prompt_version="1")
     with engine.connect() as conn:
         run = conn.execute(text("SELECT run_id, graph, ticket_id, status, prompt_version, cost, finished_at "
                                 "FROM app.agent_runs")).one()
         steps = conn.execute(text("SELECT node, tokens, detail FROM app.agent_steps WHERE run_id = :r "
                                   "ORDER BY created_at, node"), {"r": run.run_id}).all()
-    assert (run.graph, run.ticket_id, run.status, run.prompt_version) == ("triage", "t-trace", "completed", "1")
+    assert (run.graph, run.ticket_id, run.status, run.prompt_version) == ("finish_settle", "t-trace", "completed", "1")
     assert run.cost > 0 and run.finished_at is not None
-    assert sorted(s.node for s in steps) == ["classify", "route"]
+    assert sorted(s.node for s in steps) == ["draft_log", "settle"]
     for s in steps:
         assert s.tokens == s.detail["tokens_in"] + s.detail["tokens_out"] > 0
         assert s.detail["latency_ms"] >= 0 and s.detail["status"] == "completed"

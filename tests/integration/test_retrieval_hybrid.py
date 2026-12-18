@@ -176,3 +176,30 @@ def test_no_search_has_a_write_effect_on_the_knowledge_base(kb):
         conn.execute(text("DELETE FROM kb.chunks"))
     with psycopg.connect(url) as conn:
         assert conn.execute("SELECT count(*) FROM kb.chunks").fetchone()[0] == before
+
+
+def test_the_retrieval_check_scores_ranks(kb):
+    from app.modules.retrieval import quality
+
+    engine, _ = kb
+    questions = [{"ticket_id": "q1", "question": "Clean the condenser coil with low pressure water", "model_id": "x100",
+                  "expected_doc": "man-x100", "expected_section": "4.2"},
+                 {"ticket_id": "q2", "question": "nothing like this exists anywhere", "model_id": "x100",
+                  "expected_doc": "nope", "expected_section": ""}]
+    report = quality.check(engine, EMBED, questions)
+    assert report["questions"] == 2 and report["top3_hit_rate"] == 0.5 and report["missed"] == ["q2"]
+    assert report["rows"][0]["rank"] == 1 and report["rows"][0]["section_found"]
+    assert "right document in top 3 50%" in quality.summary(report)
+    # K10: citations, out-of-scope questions and time per tier
+    assert report["rows"][0]["cites_cleanly"] and report["citation_pass_rate"] >= 0.5
+    assert report["out_of_scope_no_source_rate"] == 1.0 and report["out_of_scope_answered"] == []
+    assert set(report["tiers"]) == {"tier1", "tier2", "tier3"}
+    assert "out-of-scope questions with no source: 100%" in quality.summary(report)
+
+
+def test_the_held_out_questions_load():
+    from app.modules.retrieval import quality
+
+    questions = quality.load_questions()
+    assert len(questions) == 60 and all(q["expected_doc"] for q in questions)
+    assert len(quality.load_questions(limit=5)) == 5 and len(quality.load_questions(split="test")) == 12

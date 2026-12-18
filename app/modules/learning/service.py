@@ -192,6 +192,32 @@ def set_status(engine: Engine, case_id: str, status: str) -> bool:
                             {"s": status, "c": case_id, "f": allowed_from}).rowcount == 1
 
 
+def ready_to_activate(success: int, failure: int, days_on_probation: float | None, *, min_successes: int,
+                      probation_days: int) -> bool:
+    """Probation ends on evidence (S-4): enough followed successes, or enough quiet days with at least one success
+    and no failure. One lucky fix is not enough any more."""
+    if success >= max(min_successes, 1):
+        return True
+    return (probation_days > 0 and days_on_probation is not None and days_on_probation >= probation_days
+            and success >= 1 and failure == 0)
+
+
+def promote_due(engine: Engine, min_successes: int, probation_days: int) -> list[str]:
+    """Move every probation case that is ready to active. Run by the periodic timer job and after each outcome."""
+    with rls_transaction(engine, SYSTEM) as conn:
+        cases = conn.execute(text(
+            "SELECT case_id, success_count, failure_count, "
+            "extract(epoch FROM now() - published_at) / 86400 AS days FROM app.resolved_cases "
+            "WHERE status = 'probation' AND NOT stale")).all()
+    promoted = []
+    for case in cases:
+        days = float(case.days) if case.days is not None else None
+        if ready_to_activate(case.success_count, case.failure_count, days, min_successes=min_successes,
+                             probation_days=probation_days) and set_status(engine, case.case_id, "active"):
+            promoted.append(case.case_id)
+    return promoted
+
+
 def case_doc_id(case_id: str) -> str:
     return f"case-{case_id}"
 
@@ -242,3 +268,12 @@ def unpublish_case(engine: Engine, ingest_engine: Engine, case_id: str) -> None:
                      {"d": [case_doc_id(case_id), f"img-{case_id}"]})
     with rls_transaction(engine, SYSTEM) as conn:
         conn.execute(text("UPDATE app.resolved_cases SET published_at = NULL WHERE case_id = :c"), {"c": case_id})
+
+
+def recent_cases(engine: Engine, limit: int = 20) -> list[dict]:
+    """What the system has learned lately, for the lead to read (650)."""
+    with rls_transaction(engine, SYSTEM) as conn:
+        rows = conn.execute(text(
+            "SELECT case_id, status, fix, success_count AS successes, failure_count AS failures, caution "
+            "FROM app.resolved_cases ORDER BY created_at DESC, case_id LIMIT :n"), {"n": limit}).all()
+    return [dict(r._mapping) for r in rows]

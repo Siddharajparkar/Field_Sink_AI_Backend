@@ -91,6 +91,7 @@ class Env:
 
     def upload(self, role="customer", ticket_id="t-1", data=None, name="repair.png", mime="image/png", **fields):
         files = {"file": (name, png_bytes() if data is None else data, mime)}
+        fields.setdefault("consent", "true")
         return self.client.post(URL, headers=self.auth(role), data={"ticket_id": ticket_id, **fields}, files=files)
 
 

@@ -1,3 +1,5 @@
+> Written before 17 Dec 2026. Setup is now one command: see [../OFFICE_SETUP_GUIDE.md](../OFFICE_SETUP_GUIDE.md); current state: [STATUS.md](STATUS.md).
+
 # FieldServe AI: set up the backend and ingestion on a new Windows laptop
 
 Checked on 15 Dec 2026 against backend `main` (4d69f95) and ingestion `main` (e5c7753). All commands are PowerShell.
@@ -38,8 +40,7 @@ Use a short path outside OneDrive.
 
 ```powershell
 mkdir C:\work; cd C:\work
-git clone https://github.com/Siddharajparkar/Field_Sink_AI_Backend.git
-git clone https://github.com/Siddharajparkar/Feild_Sink_AI_Ingestion-pipeline.git
+git clone https://github.com/SiddharajShirke/ticket.git
 git config --global user.name "Your Name"
 git config --global user.email "your-work-or-github-email"
 ```

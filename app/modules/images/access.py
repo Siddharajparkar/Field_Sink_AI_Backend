@@ -19,6 +19,7 @@ from typing import Protocol
 from sqlalchemy import Engine, text
 
 from app.core.fixtures import load
+from app.db.rls import RlsContext, rls_transaction
 
 SEE_ALL_ROLES = frozenset({"lead", "admin"})
 
@@ -67,7 +68,8 @@ class PgTicketDirectory:
         self.engine = engine
 
     def _one(self, sql: str, **params):
-        with self.engine.connect() as conn:
+        # the service checks who may see what; without a context the row rules would hide every ticket
+        with rls_transaction(self.engine, RlsContext.system()) as conn:
             return conn.execute(text(sql), params).scalar()
 
     def ticket_customer(self, ticket_id):
