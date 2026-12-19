@@ -42,3 +42,13 @@ def test_production_starts_when_nothing_is_fake(real_adapters):
 @pytest.mark.parametrize("profile", ["dev", "test"])
 def test_dev_and_test_allow_fakes(profile):
     check_startup(Settings(app_profile=profile))
+
+
+def test_production_ignores_the_service_system_port(real_adapters):
+    """service_system has only a fake and an unbuilt stub; production never calls it (MCP stubs are not mounted)."""
+    check_startup(Settings(app_profile="production", adapters={**REAL, "service_system": "fake"}, jwt_secret="j"))
+
+
+def test_mcp_stub_servers_are_not_mounted_in_production(real_adapters):
+    app = create_app(settings=Settings(app_profile="production", adapters=REAL, jwt_secret="j"))
+    assert not [r for r in app.routes if getattr(r, "path", "").startswith("/mcp")]

@@ -5,7 +5,8 @@ Convention: app/providers/<port>/<name>.py with
     def create(): ...   # returns the adapter object
 Select it with the env var ADAPTERS__<PORT>=<name> (for example ADAPTERS__NOTIFIER=email).
 Default is "fake", except the reranker: its rules step is on unless chosen otherwise, because the retrieval check
-showed it helps (K11: right document in the top 3 went from 60% to 85%). The production startup guard refuses any
+showed it helps (K11: right document in the top 3 went from 60% to 85%), and vision, which sends photos to the chat
+model ("llm") unless ADAPTERS__VISION=azure picks Azure AI Vision. The production startup guard refuses any
 adapter with IS_FAKE = True.
 """
 import importlib
@@ -15,9 +16,10 @@ from dataclasses import dataclass
 from app.core.redaction import RedactingLLM
 from app.core.settings import Settings, get_settings
 
-PORTS = ("llm", "embedder", "vectorstore", "guard", "blobstore", "notifier", "service_system", "reranker")
+PORTS = ("llm", "embedder", "vectorstore", "guard", "blobstore", "notifier", "service_system", "reranker",
+         "vision")
 DEFAULT_ADAPTER = "fake"
-DEFAULTS = {"reranker": "rules"}
+DEFAULTS = {"reranker": "rules", "vision": "llm"}  # vision: the chat model reads photos until Azure AI Vision is chosen
 
 
 class UnknownAdapterError(LookupError):

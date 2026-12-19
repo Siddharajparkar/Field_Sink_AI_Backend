@@ -7,6 +7,8 @@ server (app/main.py). Ctrl+C stops everything.
 
     PORT=8000           the port
     --reseed            load the dataset in fixtures/seed again (adds rows that are new)
+    --setup-only        prepare the database (and load CORPUS_DIR), then stop without starting the server.
+                        For a server: run it once with ADMIN_DATABASE_URL, then start uvicorn as a service.
 """
 import os
 import signal
@@ -73,6 +75,11 @@ def main(argv: list[str]) -> int:
         localdb.load_corpus(os.environ["DATABASE_URL_INGEST"])
         mark_changed_cases(os.environ["DATABASE_URL_INGEST"])
     report_learning()
+    if "--setup-only" in argv:
+        if server is not None:
+            server.cleanup()
+        print("Set-up finished; the server was not started (--setup-only).", flush=True)
+        return 0
     port = int(os.environ.get("PORT", "8000"))
     print(f"API: http://localhost:{port}/docs      stop with Ctrl+C\n", flush=True)
     if hasattr(signal, "SIGBREAK"):  # so that Ctrl+Break also reaches the clean-up below

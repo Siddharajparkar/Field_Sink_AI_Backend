@@ -211,7 +211,8 @@ def test_no_review_in_time_closes_flagged(engine):
     assert tk.close_unreviewed(engine, T0 + timedelta(hours=49)) == [tid]
     assert status(engine, tid) == "closed"
     items, _ = tk.timeline(engine, RlsContext.system(), tid, 50, 0)
-    assert items[-1]["payload"]["flag"] == "no review"
+    closed = [i for i in items if i["type"] == "status.closed"]  # by type: real and test clocks mix in the order
+    assert len(closed) == 1 and closed[0]["payload"]["flag"] == "no review"
 
 
 def test_fix_failed_needs_a_reason_and_is_logged(engine):
