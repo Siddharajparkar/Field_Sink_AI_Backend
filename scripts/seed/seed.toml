@@ -32,8 +32,9 @@ kind = "customer"
 [demo_users]
 password_env = "SEED_DEMO_PASSWORD"   # staff demo password; never committed
 # "module:function" that hashes a password the way the auth module verifies it (M2).
-# Empty = built-in scrypt fallback ("scrypt$n$r$p$salt$hash").
-password_hasher = ""
+# Empty = built-in scrypt fallback ("scrypt$n$r$p$salt$hash", base64), which the auth module cannot verify.
+# The auth module's hasher is used so staff can sign in on any PostgreSQL, not only the built-in one.
+password_hasher = "app.core.passwords:hash_password"
 password_column = "password_hash"
 staff_roles = ["engineer", "lead"]
 # The Phase 0 role list (shared C7 file). Its roles are seeded into app.roles before app.users.

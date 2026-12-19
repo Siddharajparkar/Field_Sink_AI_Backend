@@ -86,7 +86,7 @@ def test_every_port_has_fake_and_azure_files(port):
 def test_default_selection_is_fake_and_instance_is_shared(port):
     settings = Settings()
     registry.reset_instances()
-    assert registry.selected(settings)[port] == ("rules" if port == "reranker" else "fake")
+    assert registry.selected(settings)[port] == {"reranker": "rules", "vision": "llm"}.get(port, "fake")
     assert registry.get_adapter(port, settings) is registry.get_adapter(port, settings)
 
 
@@ -100,7 +100,7 @@ def test_selection_by_config_value_and_unknown_adapter():
 
 
 def test_there_is_no_otp_port_any_more():
-    assert "otp_delivery" not in registry.PORTS and len(registry.PORTS) == 8
+    assert "otp_delivery" not in registry.PORTS and len(registry.PORTS) == 9
 
 
 def test_embedder_vectors_have_the_size_of_the_database_column():
