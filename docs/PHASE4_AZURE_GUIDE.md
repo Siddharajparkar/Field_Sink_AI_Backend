@@ -213,43 +213,47 @@ down is worse than a short outage.
 
 ## 4E. Azure AI Vision (read photos with the Vision service)
 
-**Today:** a photo is read by sending the picture to the *chat model* (4B), and the code `vision_extract` keeps only
-well-formed error codes and a model name from the reply. You want the **Azure AI Vision service** (Image Analysis,
-its text-reading feature) to do this instead, so that the chat model does not need to be a vision model.
+**Built.** A photo can be read two ways, chosen by `ADAPTERS__VISION`:
+- `llm` (the default): the picture goes to the *chat model* (4B), as before. The chat deployment must accept images.
+- `azure`: the picture goes to the **Azure AI Vision** service (Image Analysis 4.0, the *Read* feature), so the chat
+  model does not need to be a vision model. `app/providers/vision/azure.py` calls the REST address over plain HTTPS
+  with `httpx` (already installed), so **no new library**.
 
-**To build (needs your approval; explained in full when you say yes):**
-- A new adapter port `vision` with two adapters, `fake` (current behaviour for tests) and `azure`. It calls the
-  Azure AI Vision REST address over plain HTTPS. The `httpx` package is already installed, so **no new library**.
-- One change in `vision.py`: it asks the vision port for the text in the picture, then applies the **same** safety
-  steps as today (check by content, strip metadata, keep only well-formed codes).
-- Settings (proposed names; they are **not** in `.env.example` yet): `ADAPTERS__VISION=azure`, `AZURE_VISION_ENDPOINT`,
-  `AZURE_VISION_KEY`, `AZURE_VISION_TIMEOUT_SECONDS`.
-- Tests: unit tests with a fake server, plus one smoke test in `tests/smoke` (costs a fraction of a cent).
-- No database change and no contract change.
+Either way `vision.py` does the same safety steps first and last: check the type by content, strip the metadata (EXIF,
+GPS), and keep only well-formed codes (at most 5) and a short model name. Azure returns lines of text, not codes: a word
+is kept as a code when it has the shape of one (E202, ERR-105, F12) and its line names an error (error, fault, alarm,
+code, warning) or it starts with E, ERR or F. A model is read only after a "Model" label. Nothing is guessed. The
+Copilot then checks each code against the machine's catalogue, as before. No database change and no contract change.
 
-**Get** (portal, now): create an **Azure AI Vision** (or Azure AI services multi-service) resource in your region, in
-the same resource group. Check in the portal that the **Image Analysis** feature (with *Read* text extraction) is
-available in your region. Copy the endpoint and key 1.
+**Get** (portal): create a **Computer Vision** resource (Azure AI services, *Computer vision*), pricing tier **S1**, in
+the shared resource group. Image Analysis 4.0 is **not offered in any India region**: pick **Southeast Asia** (it
+offers Read and captions). Tag it like the other resources. Copy the endpoint and key 1.
 
-**Put** (after it is built), backend `.env`:
+**Put**, backend `.env`:
 ```
 ADAPTERS__VISION=azure
 AZURE_VISION_ENDPOINT=https://<your-resource>.cognitiveservices.azure.com/
 AZURE_VISION_KEY=<key 1>
+AZURE_VISION_CAPTION=1        # optional: a one-line description of the photo is added to its text
 ```
+On the server the key comes from Key Vault (secret `azure-vision-key`); see `deploy/README.md`.
 
-**Test** (after it is built): as the engineer, in **Ask Copilot**, attach a photo of a machine display that shows an
-error code (use a clear phone photo of a printed label). Expect the reply to name the code and the model. Try a blurry
-photo and a photo with no text: the reply must say it cannot read it and must not invent a code.
+**Test:** `AZURE_SMOKE=1 uv run pytest -q tests/smoke -k vision` (one call, a fraction of a cent). Then as the engineer,
+in **Ask Copilot**, attach a clear phone photo of a display or label that shows an error code. Expect the reply to name
+the code and the model. Try a blurry photo and a photo with no text: the reply must say it cannot read it and must not
+invent a code.
 
 **If it breaks**
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `401` or `403` | wrong key, or the key belongs to another resource | copy again from **Keys and Endpoint** |
-| `404` or "feature not supported" | the feature or API version is not offered in your region | pick a region that offers Image Analysis |
-| Text is read but the code is not kept | the code does not match the expected format (letters and digits, at least one digit) | expected; the engineer types it |
-| Photos larger than the limit | `kb.max_upload_mb` / image limit | resize; the service has its own size limit |
+| "the photo could not be read now" in the Copilot, log shows `VisionUnavailable: HTTPStatusError` | wrong key, or the key belongs to another resource | copy again from **Keys and Endpoint** |
+| Same, with a 404 | the region does not offer Image Analysis 4.0 | create the resource in Southeast Asia |
+| Captions missing | `AZURE_VISION_CAPTION=1` in a region without captions | leave it empty |
+| Text is read but the code is not kept | the code does not have the shape of one, or its line has no error word | expected; the engineer types it |
+| "the photo is too large" | over `images.max_upload_mb` (10 MB by default); the service limit is 20 MB | resize |
+
+To go back to the chat model, set `ADAPTERS__VISION=llm` (or leave it empty) and restart.
 
 ---
 
@@ -370,7 +374,7 @@ style as this one is written in Phase 4 step 5, once there is a server to test i
 | 4B | chat model (small) | `ADAPTERS__LLM=azure` | `pytest tests/smoke -k llm` | adapter written, never run; local small-model adapter **not built** |
 | 4C | embeddings | `ADAPTERS__EMBEDDER=azure` | `-k embedder`, re-embed | adapter written, never run |
 | 4D | Content Safety | `ADAPTERS__GUARD=azure` | `-k guard` | adapter written, never run |
-| 4E | AI Vision | `ADAPTERS__VISION=azure` | photo in Copilot | **not built; needs approval** |
+| 4E | AI Vision | `ADAPTERS__VISION=azure` | `-k vision`, photo in Copilot | adapter written, never run |
 | 4F | Blob storage | `ADAPTERS__BLOBSTORE=azure` | upload, look in the container | adapter written, never run |
 | 4G | PostgreSQL | `ADMIN_DATABASE_URL` | `/health` | scripts written, never run on Azure |
 | 4H | all together | all of the above | full script + smoke + suite | — |

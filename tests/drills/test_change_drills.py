@@ -74,7 +74,7 @@ def test_drill_a_new_endpoint_in_a_new_module(tmp_path, monkeypatch):
 def _alembic_config(migrations, url):
     cfg = Config()
     cfg.set_main_option("script_location", str(migrations))
-    cfg.set_main_option("sqlalchemy.url", url)
+    cfg.set_main_option("sqlalchemy.url", url.replace("%", "%%"))  # a socket path on Linux is %-encoded
     return cfg
 
 

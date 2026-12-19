@@ -1,0 +1,26 @@
+# /etc/systemd/system/fieldserve-api.service
+# One process: the API, the built frontend, the job worker and the timer sweep (RUN_WORKER=true). Do not add --workers.
+[Unit]
+Description=FieldServe API, worker and screens
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=fieldserve
+WorkingDirectory=/opt/fieldserve/backend
+RuntimeDirectory=fieldserve
+RuntimeDirectoryPreserve=yes
+ExecStartPre=+/opt/fieldserve/backend/.venv/bin/python /opt/fieldserve/backend/scripts/server.py fetch-secrets
+EnvironmentFile=/etc/fieldserve/fieldserve.env
+EnvironmentFile=/run/fieldserve/secrets.env
+ExecStart=/opt/fieldserve/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips 127.0.0.1
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/fieldserve /run/fieldserve
+
+[Install]
+WantedBy=multi-user.target
