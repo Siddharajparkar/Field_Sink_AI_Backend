@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import time
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any, Protocol
 from uuid import uuid4
@@ -42,16 +42,19 @@ class AgentTracer(Protocol):
     def start_run(self, run_id: str, graph: str, ticket_id: str | None, prompt_version: str | None) -> None: ...
 
     def record_step(self, run_id: str, node: str, tokens_in: int, tokens_out: int, latency_ms: float,
-                    status: str, model: str | None, cost: Decimal | None, error_type: str | None = None) -> None: ...
+                    status: str, model: str | None, cost: Decimal | None, error_type: str | None = None,
+                    notes: dict | None = None) -> None: ...
 
     def finish_run(self, run_id: str, status: str) -> None: ...
 
 
-def _detail(tokens_in, tokens_out, latency_ms, status, model, cost, error_type) -> dict[str, Any]:
+def _detail(tokens_in, tokens_out, latency_ms, status, model, cost, error_type, notes=None) -> dict[str, Any]:
     detail: dict[str, Any] = {"tokens_in": tokens_in, "tokens_out": tokens_out, "latency_ms": round(latency_ms, 1),
                               "status": status, "model": model, "cost": str(cost) if cost is not None else None}
     if error_type is not None:
         detail["error_type"] = error_type
+    if notes:
+        detail["notes"] = notes
     return detail
 
 
@@ -68,13 +71,15 @@ class PostgresAgentTracer:
                               "VALUES (:run_id, :ticket_id, :graph, 'running', :prompt_version)"),
                          {"run_id": run_id, "ticket_id": ticket_id, "graph": graph, "prompt_version": prompt_version})
 
-    def record_step(self, run_id, node, tokens_in, tokens_out, latency_ms, status, model, cost, error_type=None):
+    def record_step(self, run_id, node, tokens_in, tokens_out, latency_ms, status, model, cost, error_type=None,
+                    notes=None):
         stmt = text("INSERT INTO app.agent_steps (step_id, run_id, node, tokens, detail) "
                     "VALUES (:step_id, :run_id, :node, :tokens, :detail)").bindparams(bindparam("detail", type_=JSONB))
         with self.engine.begin() as conn:
             conn.execute(stmt, {"step_id": str(uuid4()), "run_id": run_id, "node": node,
                                 "tokens": tokens_in + tokens_out,
-                                "detail": _detail(tokens_in, tokens_out, latency_ms, status, model, cost, error_type)})
+                                "detail": _detail(tokens_in, tokens_out, latency_ms, status, model, cost, error_type,
+                                                  notes)})
             if cost is not None:
                 conn.execute(text("UPDATE app.agent_runs SET cost = COALESCE(cost, 0) + :cost WHERE run_id = :run_id"),
                              {"run_id": run_id, "cost": cost})
@@ -96,9 +101,10 @@ class MemoryAgentTracer:
         self.runs[run_id] = {"graph": graph, "ticket_id": ticket_id, "prompt_version": prompt_version,
                              "status": "running", "cost": None}
 
-    def record_step(self, run_id, node, tokens_in, tokens_out, latency_ms, status, model, cost, error_type=None):
+    def record_step(self, run_id, node, tokens_in, tokens_out, latency_ms, status, model, cost, error_type=None,
+                    notes=None):
         self.steps.append({"run_id": run_id, "node": node, "tokens": tokens_in + tokens_out,
-                           **_detail(tokens_in, tokens_out, latency_ms, status, model, cost, error_type),
+                           **_detail(tokens_in, tokens_out, latency_ms, status, model, cost, error_type, notes),
                            "cost": cost})  # a Decimal here, so tests can add it up
         if cost is not None:
             self.runs[run_id]["cost"] = (self.runs[run_id]["cost"] or Decimal(0)) + cost
@@ -146,6 +152,7 @@ class _NodeUsage:
     tokens_in: int = 0
     tokens_out: int = 0
     model: str | None = None
+    notes: dict = field(default_factory=dict)
 
 
 _run: ContextVar[_Run | None] = ContextVar("agent_run", default=None)
@@ -172,6 +179,13 @@ class MeteredLLM:
             usage.tokens_out += result.tokens_out
             usage.model = model or getattr(self.llm, "deployment", None)
         return result
+
+
+def note(**facts) -> None:
+    """Adds facts to the running node's trace row (for example what the answer verifier decided). No-op outside a run."""
+    usage = _usage.get()
+    if usage is not None:
+        usage.notes.update(facts)
 
 
 def metered(llm):
@@ -201,8 +215,10 @@ def traced(node_name: str, fn):
             _usage.reset(token)
             used = usage.tokens_in or usage.tokens_out
             cost = run.meter.cost(usage.tokens_in, usage.tokens_out) if run.meter and used else None
+            extra = {"notes": usage.notes} if usage.notes else {}
             run.tracer.record_step(run.run_id, node_name, usage.tokens_in, usage.tokens_out,
-                                   (time.perf_counter() - started) * 1000, status, usage.model, cost, error_type)
+                                   (time.perf_counter() - started) * 1000, status, usage.model, cost, error_type,
+                                   **extra)
 
     node.__name__ = node_name
     return node

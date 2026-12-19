@@ -1,5 +1,8 @@
 """Retrieval check (I-7, tasks 546 and 601): do real questions find the right document?
 
+The hit rates are recall at 3 and at 8 (each question names one right document); MRR is the mean of 1 / rank of
+that document (1.0 means it is always first).
+
 The questions come from the held-out tickets in eval/ticket_ground_truth.json: each names the fault and the
 document (and section) the engineer should follow. A question passes "top 3" when that document is among the
 first three results, "top 8" when it is among the first eight (what the Copilot reads).
@@ -120,6 +123,7 @@ def check(engine: Engine, embedder, questions: list[dict], top_k: int = 8, reran
         "questions": len(rows),
         "top3_hit_rate": round(sum(r["top3"] for r in rows) / count, 3),
         "top8_hit_rate": round(sum(r["top8"] for r in rows) / count, 3),
+        "mrr": round(sum(1 / r["rank"] for r in rows if r["rank"]) / count, 3),
         "section_hit_rate": round(sum(r["section_found"] for r in rows) / count, 3),
         "median_ms": statistics.median(times),
         "slowest_ms": max(times),
@@ -135,7 +139,7 @@ def check(engine: Engine, embedder, questions: list[dict], top_k: int = 8, reran
 
 def summary(report: dict) -> str:
     found = (f"{report['questions']} questions: right document in top 3 {report['top3_hit_rate']:.0%}, "
-             f"in top 8 {report['top8_hit_rate']:.0%}, right section {report['section_hit_rate']:.0%}; "
+             f"in top 8 {report['top8_hit_rate']:.0%}, MRR {report['mrr']}, right section {report['section_hit_rate']:.0%}; "
              f"median {report['median_ms']} ms, slowest {report['slowest_ms']} ms")
     checks = (f"citations pass the checks: {report['citation_pass_rate']:.0%}; out-of-scope questions with no "
               f"source: {report['out_of_scope_no_source_rate']:.0%} of {report['out_of_scope']}")
