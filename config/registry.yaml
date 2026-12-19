@@ -109,6 +109,10 @@ keys:
     {type: number, min: 0, max: null, default: null, owner: M3, todo: TODO-M1, note: "LLM spend per ticket, then switch to the mini model."}
   budget.per_day:
     {type: number, min: 0, max: null, default: null, owner: M3, todo: TODO-M1}
+  agents.cost_per_1k_input_tokens:
+    {type: number, unit: currency, min: 0, max: null, default: null, owner: M3, todo: TODO-M1, note: "Price of 1,000 input tokens of the chat model, in the same currency as budget.per_day. Without it no AI cost is counted and the budgets do nothing."}
+  agents.cost_per_1k_output_tokens:
+    {type: number, unit: currency, min: 0, max: null, default: null, owner: M3, todo: TODO-M1, note: "Price of 1,000 output tokens of the chat model, in the same currency as budget.per_day."}
 
   # ---- retrieval, learning and gates ----
   learning.duplicate_similarity_threshold:
