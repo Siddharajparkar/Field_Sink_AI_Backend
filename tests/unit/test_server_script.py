@@ -1,5 +1,6 @@
 """scripts/server.py: settings parsing, Key Vault over REST (mock transport) and the secrets file. No Azure call."""
 import sys
+
 import httpx
 import pytest
 
