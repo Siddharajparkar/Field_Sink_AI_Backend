@@ -1,14 +1,14 @@
 """vision_extract (task 182, M1): read the error code and model from a photo the engineer attached.
 
 Order: check the ids, load the bytes, check the type BY CONTENT and the size, remove the metadata (EXIF, GPS,
-comments), hash, and only then send the picture to the model. The model's reply is untrusted: only well-formed codes
-and a short model name are kept.
+comments), hash, and only then send the picture to the reader. The reader is the vision port (ADAPTERS__VISION):
+"llm" (the default) sends it to the chat model, "azure" to Azure AI Vision. Its answer is untrusted: only well-formed
+codes and a short model name are kept, whichever reader answered.
 
 Attachments: there is no attachments table yet (task 401, images module). Until then the photo is read from the
 private Blob at `tickets/<ticket_id>/<upload_id>`, so a photo of another ticket can never be named. The caller checks
 that the engineer may see the ticket (task 185).
 """
-import base64
 import hashlib
 import json
 import re
@@ -16,8 +16,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from app.core import prompts
+from app.providers import registry
 from app.providers.llm.interface import LLMPort
+from app.providers.vision.interface import PhotoReading, VisionPort
+from app.providers.vision.llm import LlmVision, UnreadableReply
 
 PROMPT = Path(__file__).resolve().parents[5] / "prompts" / "copilot" / "vision_extract.v1.txt"
 DEFAULT_MAX_MB = 10  # used while config key images.max_upload_mb has no value (M5's key)
@@ -97,6 +99,12 @@ def blob_loader(blob) -> Callable[[str, str], bytes]:
     return load
 
 
+def _clean(reading: PhotoReading) -> tuple[tuple[str, ...], str | None, str]:
+    codes = tuple(dict.fromkeys(c for c in (str(x).strip().upper() for x in reading.error_codes) if _CODE.match(c)))
+    model = re.sub(r"[^\w .-]", "", reading.model).strip()[:40] if isinstance(reading.model, str) else None
+    return codes[:5], model or None, str(reading.visible_text or "")[:500]
+
+
 def parse_facts(reply: str) -> tuple[tuple[str, ...], str | None, str]:
     found = re.search(r"\{.*\}", reply or "", flags=re.DOTALL)
     try:
@@ -106,10 +114,16 @@ def parse_facts(reply: str) -> tuple[tuple[str, ...], str | None, str]:
     if not isinstance(raw, dict):
         raise PhotoError("the photo could not be read")
     codes = raw.get("error_codes") if isinstance(raw.get("error_codes"), list) else []
-    codes = tuple(dict.fromkeys(c for c in (str(x).strip().upper() for x in codes) if _CODE.match(c)))[:5]
     model = raw.get("model")
-    model = re.sub(r"[^\w .-]", "", model).strip()[:40] if isinstance(model, str) else None
-    return codes, model or None, str(raw.get("visible_text") or "")[:500]
+    return _clean(PhotoReading(tuple(str(c) for c in codes), model if isinstance(model, str) else None,
+                               str(raw.get("visible_text") or "")))
+
+
+def reader(llm: LLMPort) -> VisionPort:
+    """The vision port's adapter. "llm" wraps the model the caller already holds (so tests and graphs keep theirs)."""
+    if registry.selected()["vision"] == "llm":
+        return LlmVision(llm)
+    return registry.get_adapter("vision")
 
 
 def extract(llm: LLMPort, load: Callable[[str, str], bytes], ticket_id: str | None, upload_id: str,
@@ -123,11 +137,9 @@ def extract(llm: LLMPort, load: Callable[[str, str], bytes], ticket_id: str | No
     if len(data) > (max_mb or DEFAULT_MAX_MB) * 1024 * 1024:
         raise PhotoError("the photo is too large")
     clean, content_type = strip_metadata(data)
-    url = f"data:{content_type};base64,{base64.b64encode(clean).decode()}"
-    reply = llm.complete([
-        {"role": "system", "content": prompts.load(PROMPT.relative_to(prompts.DIR).as_posix())},
-        {"role": "user", "content": [{"type": "text", "text": "Read this photo."},
-                                     {"type": "image_url", "image_url": {"url": url}}]},
-    ])
-    codes, model, visible = parse_facts(reply.text)
+    try:
+        reading = reader(llm).read(clean, content_type)
+    except UnreadableReply as exc:
+        raise PhotoError("the photo could not be read") from exc
+    codes, model, visible = _clean(reading)
     return PhotoFacts(codes, model, visible, hashlib.sha256(data).hexdigest())

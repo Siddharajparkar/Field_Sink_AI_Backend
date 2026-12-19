@@ -58,6 +58,11 @@ What you need: Azure Database for PostgreSQL **Flexible Server**, version 16.
 3. Set `ADAPTERS__GUARD=azure`.
 4. **Test:** `uv run pytest -q tests/smoke -k guard` (a harmless sentence passes, an attack is blocked).
 
+## 3b. AI Vision (reading photos; optional, the chat model reads them otherwise)
+1. Create a **Computer Vision** resource, tier S1, in **Southeast Asia** (Image Analysis 4.0 is not offered in India regions).
+2. Fill `AZURE_VISION_ENDPOINT` and `AZURE_VISION_KEY`. Set `ADAPTERS__VISION=azure`.
+3. **Test:** `uv run pytest -q tests/smoke -k vision`. Details: `PHASE4_AZURE_GUIDE.md` 4E.
+
 ## 4. Blob Storage (uploaded documents and photos)
 1. Create a **Storage account** and one **private** container (no public access).
 2. Fill `AZURE_STORAGE_CONNECTION_STRING` and `AZURE_STORAGE_CONTAINER`. (Later, on the VM, a managed identity is safer; the Entra adapter `azure_entra.py` exists for that.)

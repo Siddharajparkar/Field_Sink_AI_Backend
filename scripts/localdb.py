@@ -10,6 +10,8 @@ import shutil
 import socket
 import subprocess
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
@@ -116,8 +118,10 @@ def prepare(url: str, keys: dict, reseed: bool, reset_passwords: bool) -> tuple[
 
             backfill_required_certificates(url)
         with admin.begin() as conn:  # on your own server a password that is already set is left alone
+            # a hash the auth module cannot read (the old seed fallback wrote base64) is replaced as well
             conn.execute(text("UPDATE app.users SET password_hash = :h WHERE role <> 'customer' "
-                              "AND (:reset OR password_hash IS NULL)"),
+                              "AND (:reset OR password_hash IS NULL "
+                              "OR password_hash !~ '^scrypt[$][0-9]+[$][0-9]+[$][0-9]+[$][0-9a-f]+[$][0-9a-f]+$')"),
                          {"h": hash_password(keys["staff_password"]), "reset": reset_passwords})
             customer = conn.execute(text(
                 "SELECT u.email, u.phone, a.serial_no FROM app.users u "
@@ -184,6 +188,27 @@ def load_env_file(file: Path = ROOT / ".env") -> None:
             os.environ.setdefault(name, value)
 
 
+@contextmanager
+def as_system() -> Iterator[None]:
+    """Every connection opened inside says it acts for the system (app.role = system).
+
+    The tables force row-level security even on their owner. On the built-in database the admin is a superuser and
+    skips the policies, but on a managed server (Azure Database for PostgreSQL) the admin login is not, so the seed
+    and set-up statements would be refused ("new row violates row-level security policy"). PGOPTIONS reaches every
+    libpq connection, the Alembic subprocess too. It is removed again before the server starts, so no request ever
+    runs with it.
+    """
+    before = os.environ.get("PGOPTIONS")
+    os.environ["PGOPTIONS"] = f"{before} -c app.role=system" if before else "-c app.role=system"
+    try:
+        yield
+    finally:
+        if before is None:
+            os.environ.pop("PGOPTIONS", None)
+        else:
+            os.environ["PGOPTIONS"] = before
+
+
 def start_external(reseed: bool = False) -> tuple[dict, str]:
     """Your own PostgreSQL: ADMIN_DATABASE_URL names it. Creates the database and logins when they are missing."""
     from scripts import db_init
@@ -218,7 +243,8 @@ def start_external(reseed: bool = False) -> tuple[dict, str]:
         hint = ("The pgvector extension is not installed on this PostgreSQL server."
                 if "vector" in str(exc) else "The admin login needs the right to create roles.")
         raise SystemExit(f"Preparing the database failed. {hint}\n{str(exc).strip().splitlines()[0]}") from None
-    return prepare(plain(admin_url), keys, reseed, reset_passwords=False)
+    with as_system():
+        return prepare(plain(admin_url), keys, reseed, reset_passwords=False)
 
 
 def load_corpus(ingest_url: str, ingestion: Path | None = None) -> bool:
