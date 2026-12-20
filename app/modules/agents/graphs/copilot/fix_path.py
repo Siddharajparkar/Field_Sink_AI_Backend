@@ -21,6 +21,7 @@ from app.core import prompts
 from app.core.deps import get_engine
 from app.db.rls import RlsContext
 from app.modules.agents.graphs.copilot import verify, vision
+from app.modules.agents.tracing import metered, note, traced
 from app.modules.retrieval.service import cleared_documents, rewrite_query
 from app.providers.llm.interface import LLMPort
 
@@ -81,6 +82,8 @@ def _done(state: FixState, node: str, status: str, output: str, **extra) -> dict
 def build_fix_graph(llm: LLMPort, tools, ctx: RlsContext, *, load_photo=None, max_photo_mb: int | None = None,
                     top_k: int | None = None, checkpointer: Any = None, known_codes=None):
     """`known_codes(codes) -> set` checks codes read from a photo against the catalogue (core.catalogue)."""
+    llm = metered(llm)
+
     def step(state: FixState, node: str, **update) -> dict:
         return {**update, "path": [*state.get("path", []), node]}
 
@@ -159,7 +162,7 @@ def build_fix_graph(llm: LLMPort, tools, ctx: RlsContext, *, load_photo=None, ma
         messages = [{"role": "system", "content": _prompt("cited_answer.v1.txt")},
                     {"role": "user", "content": f"Question: {question}\n\nSources:\n{_numbered(sources)}"}]
         problems: list[str] = []
-        for _attempt in range(2):
+        for attempt in range(1, 3):
             try:
                 answer = llm.complete(messages).text.strip()
             except Exception:
@@ -173,10 +176,12 @@ def build_fix_graph(llm: LLMPort, tools, ctx: RlsContext, *, load_photo=None, ma
             answer = verify.normalise_labels(verify.remove_canaries(answer))
             problems = verify.check(answer, [verify.remove_canaries(t) for t in texts], question)
             if not problems:
+                note(verifier="passed", attempts=attempt)
                 return _answered(state, sources, answer)
             messages = [*messages, {"role": "assistant", "content": answer}, {"role": "user", "content":
                         "The answer failed these checks:\n- " + "\n- ".join(problems) + "\nWrite it again."}]
         log.warning("answer rejected by the verifier twice: %s", problems)
+        note(verifier="rejected", attempts=2, problems=[p[:80] for p in problems[:5]])
         return _done(state, "cited_answer", "no_source", NO_SOURCE, problems=problems)
 
     def _answered(state: FixState, sources: list[dict], answer: str) -> dict:
@@ -193,7 +198,7 @@ def build_fix_graph(llm: LLMPort, tools, ctx: RlsContext, *, load_photo=None, ma
 
     graph = StateGraph(FixState)
     for node in (vision_extract, search, sufficiency, cited_answer):
-        graph.add_node(node.__name__, node)
+        graph.add_node(node.__name__, traced(node.__name__, node))
     graph.add_edge(START, "vision_extract")
     graph.add_edge("vision_extract", "search")
     graph.add_edge("search", "sufficiency")

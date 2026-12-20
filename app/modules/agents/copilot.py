@@ -111,7 +111,8 @@ def _cited_path(engine: Engine, claims: Claims, question: str, job: dict) -> dic
     ctx = RlsContext.from_claims(claims)
     llm = providers.get_adapter("llm")
     graph = fix_path.build_fix_graph(llm, KnowledgeTools(ctx), ctx)
-    return graph.invoke({"input": question, "ticket_id": job.get("ticket_id"), "product_id": job.get("model_id")})
+    return run_graph(graph, "copilot_cited", {"input": question, "ticket_id": job.get("ticket_id"),
+                                               "product_id": job.get("model_id")}, tracer=PostgresAgentTracer(engine))
 
 
 def _proven_fix(engine: Engine, claims: Claims, query: str, job: dict, fault: dict | None, embedder) -> dict | None:
