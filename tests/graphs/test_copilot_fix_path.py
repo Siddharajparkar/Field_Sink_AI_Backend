@@ -13,6 +13,7 @@ from app.modules.agents.graphs.copilot.fix_path import (
     build_fix_graph,
 )
 from app.modules.agents.graphs.copilot.tools import KnowledgeTools, ToolNotAllowed
+from app.modules.agents.tracing import MemoryAgentTracer, run_graph
 from app.providers.llm.fake import FakeLLM
 
 ENGINEER = RlsContext(role="engineer", user_id="u-eng")
@@ -212,3 +213,30 @@ def test_a_code_that_is_not_in_the_catalogue_is_flagged():
     out, *_ = run([reply, "q", ENOUGH, GOOD], load_photo=lambda t, u: jpeg(), known_codes=lambda codes: {"E126"},
                   state={"input": "q", "ticket_id": "t-1", "upload_id": "up-1"})
     assert out["status"] == "answered" and "E999, which is not in the fault code list" in out["output"]
+
+
+class NoPrices:
+    def get(self, key):
+        return None
+
+
+def traced_run(replies):
+    tracer = MemoryAgentTracer()
+    graph = build_fix_graph(FakeLLM(replies), Tools(), ENGINEER)
+    run_graph(graph, "copilot_cited", {"input": "E126 and the belt does not start", "ticket_id": "t-1"},
+              tracer=tracer, config_service=NoPrices())
+    return tracer
+
+
+def test_the_verifier_result_is_written_to_the_trace():
+    steps = {step["node"]: step for step in traced_run(["q", ENOUGH, GOOD]).steps}
+    assert steps["cited_answer"]["notes"] == {"verifier": "passed", "attempts": 1}
+    assert "notes" not in steps["search"]
+
+
+def test_a_retry_and_a_rejection_are_both_counted():
+    retried = {s["node"]: s for s in traced_run(["q", ENOUGH, "Wait 9 minutes. [S1]", GOOD]).steps}
+    assert retried["cited_answer"]["notes"] == {"verifier": "passed", "attempts": 2}
+    rejected = {s["node"]: s for s in traced_run(["q", ENOUGH, "Wait 9 minutes. [S1]", "Wait 9 minutes. [S1]"]).steps}
+    notes = rejected["cited_answer"]["notes"]
+    assert (notes["verifier"], notes["attempts"]) == ("rejected", 2) and notes["problems"]
