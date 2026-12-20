@@ -46,7 +46,8 @@ def run(engine: Engine, config: ConfigService, ticket_id: str, notify: tk.Notify
         return "needs_review"
     passages = search(engine, RlsContext.system(), said, providers.get_adapter("embedder"),
                       product_id=context["model_id"], top_k=8)
-    state = run_graph(registry.get_graph("triage"), "triage", {
+    triage_model = config.get("agents.triage_model") or None
+    state = run_graph(registry.get_graph("triage", model=triage_model), "triage", {
         "passages": [{"chunk_id": c.chunk_id, "text": c.text} for c in passages],
         "ticket_id": ticket_id, "summary": said, "priority": ticket.get("priority") or "medium",
         "faults": context["faults"],
