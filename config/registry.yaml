@@ -78,7 +78,9 @@ keys:
   policy.rules:
     {type: array, default: [{category: safety, words: ["smoke", "on fire", "caught fire", "electric shock", "gas leak", "burning smell", "sparks", "sparking"]}, {category: legal, words: ["lawyer", "legal notice", "legal action", "court case", "compensation"]}], owner: M3, note: "A ticket with any of these words goes to the lead instead of an engineer."}
   agents.mini_model:
-    {type: string, default: "", owner: M1, note: "Cheaper model used once a budget is spent; empty means no model call."}
+    {type: string, default: "", owner: M1, note: "Cheaper model deployment used once a budget is spent; empty means no model call."}
+  agents.triage_model:
+    {type: string, default: "", owner: M1, note: "Model deployment for the triage graph; empty means use the main chat model."}
   learning.repeat_fault_days:
     {type: integer, min: 1, max: 365, default: 30, owner: M1, note: "The same fault on the same machine within this many days counts as a repeat."}
   proof.after_photo_required:
