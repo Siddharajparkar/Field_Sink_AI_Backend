@@ -97,7 +97,7 @@ def check_estimate(estimate: dict, fault: dict, labour_rate: float) -> str | Non
     return None
 
 
-def build(llm, checkpointer=None):
+def build(llm, checkpointer=None, *, model: str | None = None):
     llm = metered(llm)
 
     def step(state: TriageState, name: str, **changes) -> TriageState:
@@ -117,7 +117,7 @@ def build(llm, checkpointer=None):
                 {"role": "system", "content": prompts.load(PROMPT)},
                 {"role": "user", "content": f"FAULTS:\n{listing}\nCUSTOMER SAYS:\n{summary}"
                  + (f"\nKNOWLEDGE BASE PASSAGES:{found}" if found else "")},
-            ]).text
+            ], model=model).text
             try:
                 chosen = json.loads(reply[reply.find("{"):reply.rfind("}") + 1])["fault_id"]
             except (ValueError, KeyError, TypeError):

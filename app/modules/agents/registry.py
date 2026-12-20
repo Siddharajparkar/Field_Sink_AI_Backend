@@ -16,11 +16,11 @@ class UnknownGraphError(LookupError):
     pass
 
 
-def get_graph(name: str, llm=None, checkpointer=None):
+def get_graph(name: str, llm=None, checkpointer=None, **kwargs):
     if name not in GRAPHS:
         raise UnknownGraphError(name)
     if llm is None:
         from app.providers import registry
 
         llm = registry.get_adapter("llm")
-    return importlib.import_module(GRAPHS[name]).build(llm, checkpointer)
+    return importlib.import_module(GRAPHS[name]).build(llm, checkpointer, **kwargs)
