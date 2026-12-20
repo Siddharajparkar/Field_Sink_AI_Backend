@@ -169,9 +169,10 @@ class MeteredLLM:
         run = _run.get()
         if run is not None and (which := budget.over_limit(run.ticket_id)):
             budget.tell_leads(which)
-            model = get_config_service().get("agents.mini_model")
-            if not model:
+            mini = get_config_service().get("agents.mini_model")
+            if not mini or model == mini:
                 return LLMResult(text="", tokens_in=0, tokens_out=0)  # the agents' rules answer instead
+            model = mini
         result = self.llm.complete(messages, model=model)
         usage = _usage.get()
         if usage is not None:
