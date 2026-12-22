@@ -33,7 +33,7 @@ def api(scratch_db, monkeypatch):
             "INSERT INTO svc.engineer_skills VALUES ('e-1','m1','2099-12-31')",
         ]:
             c.execute(text(sql))
-    config, _, _ = make_config(offer__expiry_minutes=30)
+    config, _, _ = make_config()
     from app.modules.notifications import service as notices
     monkeypatch.setattr(tickets_router, "get_engine", lambda: engine)
     monkeypatch.setattr(tickets_router, "get_config_service", lambda: config)
@@ -106,7 +106,7 @@ def test_timer_job_escalates_a_late_approval_and_the_queue_script_queues_it(api,
     from scripts import queue_timers
 
     _, engine, _ = api
-    config, _, _ = make_config(offer__expiry_minutes=30)
+    config, _, _ = make_config()
     monkeypatch.setattr(ticket_timers, "get_engine", lambda: engine)
     monkeypatch.setattr(ticket_timers, "get_config_service", lambda: config)
     monkeypatch.setattr(queue_timers, "get_engine", lambda: engine)

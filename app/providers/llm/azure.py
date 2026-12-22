@@ -7,6 +7,7 @@ Not tested against a real resource in the normal tests; they use a stub client. 
 """
 import os
 
+from app.core.llm_limits import output_cap
 from app.providers.llm.interface import LLMResult
 
 IS_FAKE = False
@@ -21,7 +22,8 @@ class AzureLLM:
         self.max_output_tokens = max_output_tokens
 
     def complete(self, messages: list[dict], *, model: str | None = None) -> LLMResult:
-        extra = {"max_completion_tokens": self.max_output_tokens} if self.max_output_tokens else {}
+        caps = [c for c in (self.max_output_tokens, output_cap.get()) if c]  # the shorter cap wins
+        extra = {"max_completion_tokens": min(caps)} if caps else {}
         resp = self.client.chat.completions.create(model=model or self.deployment, messages=messages, **extra)
         usage = resp.usage
         text = resp.choices[0].message.content if resp.choices else ""

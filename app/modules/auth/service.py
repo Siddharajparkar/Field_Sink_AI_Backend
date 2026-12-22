@@ -10,6 +10,7 @@ from datetime import UTC, date, datetime, timedelta
 
 from fastapi import HTTPException, Response
 
+from app.core.contract import operations
 from app.core.deps import get_config_service, get_engine
 from app.core.fixtures import load
 from app.core.passwords import verify_password
@@ -227,6 +228,15 @@ def public_view(user: dict) -> dict:
 
 def me_view(user: dict) -> dict:
     return {**public_view(user), "permissions": permissions_for(user["role"])}
+
+
+def session_view(user: dict) -> dict:
+    """The signed-in person, for the screens: the role's stored permissions plus every operation the API contract
+    allows that role. The screens ask by operation name, and the routes are guarded by the same contract."""
+    view = me_view(user)
+    allowed = [name for name, operation in operations().items() if user["role"] in operation["roles"]]
+    view["permissions"] = sorted(set(view["permissions"]) | set(allowed))
+    return view
 
 
 def token_response(user: dict, settings: Settings, response: Response) -> dict:

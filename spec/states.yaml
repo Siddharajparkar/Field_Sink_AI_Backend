@@ -1,5 +1,5 @@
 contract_id: C4
-version: 2.1.0
+version: 2.2.0
 status: DRAFT-M1   # The plan says "12 states" but does not list them. M1 reviews and edits this list.
 initial: new
 terminal: [closed, cancelled]
@@ -30,6 +30,7 @@ transitions:
   - {from: offered, to: escalated, by: [system]}
   - {from: assigned, to: scheduled, by: [system, lead]}
   - {from: assigned, to: offered, by: [engineer, system]}
+  - {from: scheduled, to: offered, by: [engineer, lead, system]}   # handed back, or moved by the lead, before the visit starts
   - {from: scheduled, to: in_progress, by: [engineer]}
   - {from: in_progress, to: awaiting_review, by: [engineer]}
   - {from: awaiting_review, to: closed, by: [customer, system]}   # customer says fixed = yes, or the 48 h review deadline passes (flagged 'no review')

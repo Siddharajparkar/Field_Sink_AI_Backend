@@ -15,7 +15,8 @@ log = logging.getLogger(__name__)
 # words that ask for something the job record holds
 _TOPICS = re.compile(r"\b(part|parts|stock|spare|cause|causes|fix|repair|replace|fault|error|code|history|before|"
                      r"previous|similar|hour|hours|long|time|job|jobs|work|schedule|customer|said|report|reported|"
-                     r"problem|detail|details|procedure|safety|step|steps|tool|tools|check|test|machine|unit)\b", re.IGNORECASE)
+                     r"problem|detail|details|procedure|safety|step|steps|tool|tools|check|test|machine|unit|issue|issues|solution|"
+                     r"wrong|happening|explain|summary|overview|status)\b", re.IGNORECASE)
 NO_PHOTO = "I could not read the photo: {reason}. Type the code on the screen instead."
 UNKNOWN_CODE = "The photo shows {codes}, which is not a fault code of this machine."
 

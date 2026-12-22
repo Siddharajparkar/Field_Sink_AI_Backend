@@ -1,7 +1,7 @@
 {
   "contract_id": "C3",
   "server": "sms-mcp",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "owner": "M2",
   "status": "DRAFT-M1: the plan names only the groups (assets, contracts, stock, tickets, work orders). Tool names below are proposed; M2 confirms on Day 1.",
   "tools": [

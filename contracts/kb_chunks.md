@@ -1,6 +1,6 @@
 # C2: `kb.chunks` table contract
 
-**Version:** 2.1.0
+**Version:** 2.2.0
 **Owner:** M1 (retrieval and ingestion). Approves a change: M1 + any backend consumer.
 **Source of truth:** this file and the migrations `0002_kb_pgvector` (table) and `0004_row_level_security` (access). The ingestion repo keeps a pinned read-only copy.
 
@@ -21,7 +21,7 @@ Access is filtered in the same query by `acl_role` and by the document being act
 {
   "$comment": "Contract C2. PostgreSQL knowledge chunks shared by the backend and ingestion repo.",
   "contract_id": "C2",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "storage": {
     "engine": "PostgreSQL",
     "extension": "vector",

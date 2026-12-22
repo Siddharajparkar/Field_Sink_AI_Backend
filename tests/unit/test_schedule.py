@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime, time, timedelta, timezone
 from app.modules.tickets.schedule import Rules, first_free, on_shift_hours, windows_for
 
 IST = timezone(timedelta(hours=5, minutes=30))
-CFG = Rules(IST, time(9), time(18), 7, 2, 3, ("day",))
+CFG = Rules(IST, time(9), time(18), 7, 2, 3)
 D = date(2026, 12, 21)
 
 

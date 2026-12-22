@@ -3,7 +3,7 @@
 # Frontend integration guide (for M4 Priyanshu)
 
 **Purpose:** build the complete API layer of the frontend and connect it to the backend, end to end.
-**Owner of this file:** M1 Siddharaj. **Written:** 16 Dec 2026, from the backend working branch (contract C1 version 2.1.0, additive change CC-005).
+**Owner of this file:** M1 Siddharaj. **Written:** 16 Dec 2026, from the backend working branch (contract C1 version 2.2.0, additive change CC-005).
 **Deadline:** Sun 20 Dec 2026, freeze 12:00. Integration Day 2 is today, Wed 16 Dec.
 
 ## 1. The three rules

@@ -6,6 +6,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
+from mcp.server.mcpserver.exceptions import UnexpectedToolError
 
 from app.core import deps
 from app.core.settings import Settings
@@ -76,6 +77,11 @@ SAMPLE_ARGS = {
     "multiply": {
         "a": 2.5,
         "b": 4,
+    },
+    "divide": {
+        "a": 9,
+        "b": 4,
+        "places": 2,
     },
     "percent": {
         "value": 1200,
@@ -200,6 +206,11 @@ def test_calculator_tools_are_exact_and_have_no_side_effects():
     assert call(server, "sum", {"numbers": [0.5, 0.25, 4]})["result"] == 4.75
     assert call(server, "multiply", {"a": 2.5, "b": 1200})["result"] == 3000
     assert call(server, "percent", {"value": 1200, "percent": 18})["result"] == 216
+    assert call(server, "sum", {"numbers": [0.1, 0.2]})["result"] == 0.3  # decimals, not floats
+    assert call(server, "divide", {"a": 10, "b": 3, "places": 2})["result"] == 3.33
+    assert call(server, "multiply", {"a": 2.675, "b": 1, "places": 2})["result"] == 2.68  # half up
+    with pytest.raises(UnexpectedToolError):  # the Triage Calculator turns this into an error the model reads
+        asyncio.run(server.call_tool("divide", {"a": 1, "b": 0}))
     late = call(
         server,
         "hours_to_sla",

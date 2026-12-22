@@ -22,7 +22,8 @@ def world(api):  # noqa: F811
         ]:
             c.execute(text(sql))
     config = deps.get_config_service()
-    for key, value in {"approval.cost_threshold": 500, "offer.expiry_minutes": 30, "estimate.labour_rate_per_hour": 40,
+    for key, value in {"bot.rate_limit": {"per_minute": 1000, "per_day": 10000},  # several reports in one test
+                       "approval.cost_threshold": 500, "estimate.labour_rate_per_hour": 40,
                        "approval.timer_minutes_by_priority": {"critical": 15, "high": 60, "medium": 240, "low": 480}
                        }.items():
         config.set(key, value, "test", "test")
@@ -37,8 +38,11 @@ def raise_ticket(client, words):
         return client.get(f"{API}/chat/threads/{thread}", headers=head).json()["messages"][-1]["text"]
 
     reply = say(words)
-    while "Please confirm" not in reply:  # the follow-up questions
+    for _ in range(8):  # the follow-up questions
+        if "Please confirm" in reply:
+            break
         reply = say("skip")
+    assert "Please confirm" in reply, reply
     say("yes")
     return client.get(f"{API}/chat/threads/{thread}", headers=head).json()["ticket_id"]
 
@@ -79,6 +83,7 @@ def test_an_expensive_job_waits_for_the_lead_and_is_offered_after_approval(world
     r = client.post(f"{API}/approvals/{ap}/decide", headers=lead, json={"decision": "approve"})
     assert r.status_code == 200, r.text
     assert one(admin, "SELECT status FROM svc.tickets") == "offered"
+    work_the_queue()  # the assignment model chooses the engineer
     assert one(admin, "SELECT count(*) FROM app.offers") == 1
 
 

@@ -11,3 +11,7 @@ class GuardResult:
 
 class GuardPort(Protocol):
     def check(self, text: str, *, direction: str = "input") -> GuardResult: ...
+
+    def check_documents(self, texts: list[str]) -> list[bool]:
+        """For each retrieved passage: may the assistant read it."""
+        ...

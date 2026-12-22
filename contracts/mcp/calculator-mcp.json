@@ -1,7 +1,7 @@
 {
   "contract_id": "C3",
   "server": "calculator-mcp",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "owner": "M2",
   "note": "Deterministic arithmetic for estimates (decision D-020). No side effects. Allow-listed for Triage only.",
   "tools": [
@@ -19,6 +19,13 @@
             "items": {
               "type": "number"
             }
+          },
+          "places": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Round half up to this many decimal places."
           }
         }
       },
@@ -49,6 +56,50 @@
           },
           "b": {
             "type": "number"
+          },
+          "places": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Round half up to this many decimal places."
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "required": [
+          "result"
+        ],
+        "properties": {
+          "result": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "divide",
+      "description": "Divide a by b, for example total hours by the number of jobs.",
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "a",
+          "b"
+        ],
+        "properties": {
+          "a": {
+            "type": "number"
+          },
+          "b": {
+            "type": "number"
+          },
+          "places": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Round half up to this many decimal places."
           }
         }
       },
@@ -79,6 +130,13 @@
           },
           "percent": {
             "type": "number"
+          },
+          "places": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Round half up to this many decimal places."
           }
         }
       },
