@@ -23,6 +23,21 @@ def is_question(message: str) -> bool:
     return bool(_QUESTION.match(message)) and not _TROUBLE.search(message)
 
 
+_ASKING = re.compile(r"^\W*(please\s+|can you\s+|could you\s+)?(explain|describe|define|tell me|teach me|help me understand|"
+                     r"give me|summari[sz]e|what|why|how|when|where|which|who|is|are|does|do|should|can|could)\b", re.IGNORECASE)
+
+
+def asks(message: str, assets: list[dict] | None = None) -> bool:
+    """The customer wants something explained or looked up, rather than reporting a fault. One that names their own
+    machine and says it is not working is a fault report even when it is worded as a question."""
+    text = message.strip()
+    if not (_ASKING.match(text) or text.endswith("?")):
+        return False
+    from app.modules.agents.graphs.intake import rules
+
+    return not (_TROUBLE.search(text) and rules.find_asset([text], assets or []))
+
+
 def answer(engine: Engine, ctx: RlsContext, message: str) -> str | None:
     """A quoted passage with its source, or None when the message is no question or nothing public speaks of it."""
     words = [w for w in re.findall(r"[^\W_]+", message.lower()) if w not in _FILLER]

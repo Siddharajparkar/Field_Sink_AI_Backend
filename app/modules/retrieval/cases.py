@@ -5,6 +5,7 @@ are never shown. A candidate lesson is never shown either: failures shown here a
 """
 from sqlalchemy import Engine, text
 
+from app.core.deps import get_config_service
 from app.db.rls import RlsContext, rls_transaction
 from app.modules.feedback.service import confidence
 from app.modules.learning.pii import redact
@@ -81,18 +82,34 @@ def recommend(engine: Engine, ctx: RlsContext, fault_id: str, model_id: str | No
     return usable[0] if usable else None
 
 
+# who did it and what: the work order behind each history row is "hist-<wo_id>" (settle.py)
+_PAST_REPAIRS = """
+SELECT h.fix, h.hours::float8 AS hours, h.closed_at, count(*) OVER () AS times, w.wo_id, w.ticket_id, t.summary AS problem,
+       e.name AS engineer_name, rc.description AS root_cause, a.serial_no,
+       (SELECT array_agg(p.name || ' x' || wp.qty ORDER BY p.name) FROM svc.work_order_parts wp
+         JOIN svc.parts p ON p.part_id = wp.part_id WHERE wp.wo_id = w.wo_id) AS parts_used
+FROM svc.work_orders_history h
+LEFT JOIN svc.work_orders w ON w.wo_id = substr(h.history_id, 6) AND h.history_id LIKE 'hist-%'
+LEFT JOIN svc.tickets t ON t.ticket_id = w.ticket_id
+LEFT JOIN svc.engineers e ON e.engineer_id = w.engineer_id
+LEFT JOIN svc.root_causes rc ON rc.root_cause_id = h.root_cause_id
+LEFT JOIN svc.assets a ON a.asset_id = h.asset_id
+WHERE h.fault_id = :f AND h.fix IS NOT NULL
+ORDER BY h.closed_at DESC NULLS LAST LIMIT :n
+"""
+
+
 def seen_before(engine: Engine, fault_id: str | None, model_id: str | None, ticket_id: str) -> dict:
     """What happened the other times this machine model had this fault (572). The caller's access to the ticket
     must already be checked."""
     if not fault_id:
         return {"times": 0, "past_repairs": [], "worked": [], "failed": [], "already_tried": []}
     with rls_transaction(engine, RlsContext.system()) as conn:
-        past = conn.execute(text(
-            "SELECT h.fix, h.hours::float8 AS hours, h.closed_at, count(*) OVER () AS times "
-            "FROM svc.work_orders_history h WHERE h.fault_id = :f AND h.fix IS NOT NULL "
-            "ORDER BY h.closed_at DESC NULLS LAST LIMIT 3"), {"f": fault_id}).all()
+        past = conn.execute(text(_PAST_REPAIRS), {"f": fault_id, "n": int(get_config_service().require("history.shown"))}).all()
     advice = case_advice(engine, RlsContext.system(), fault_id, model_id, ticket_id)
     return {"times": past[0].times if past else 0,
-            "past_repairs": [{"fix": r.fix, "hours": r.hours,
-                              "closed_at": r.closed_at.isoformat() if r.closed_at else None} for r in past],
+            "past_repairs": [{"fix": r.fix, "hours": r.hours, "closed_at": r.closed_at.isoformat() if r.closed_at else None,
+                              "ticket_id": r.ticket_id, "wo_id": r.wo_id, "problem": r.problem, "engineer_name": r.engineer_name,
+                              "root_cause": r.root_cause, "serial_no": r.serial_no, "parts_used": r.parts_used or []}
+                             for r in past],
             **advice}

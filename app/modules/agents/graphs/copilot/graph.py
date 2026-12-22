@@ -20,6 +20,7 @@ class CopilotState(BaseState, total=False):
     question: str
     facts: dict  # facts.job_facts
     sections: list[dict]  # {"doc_type", "title", "text"} from the knowledge base
+    history: list[dict]  # the conversation so far: {"role": "user"|"assistant", "content"}
     use_model: bool
     safety_verbatim: bool
 
@@ -32,10 +33,6 @@ def factual_answer(question: str, facts: dict) -> str:
     job, fault = facts.get("job"), facts.get("fault")
     if not job:
         return ""
-    if _wants(question, "my job", "other job", "my work", "my schedule"):
-        listed = [f"- {j['wo_id']}: {j['summary']} ({j['status']}, {j.get('priority') or 'medium'})"
-                  for j in facts.get("my_jobs") or []]
-        return "\n".join(["Your open jobs:", *listed]) if listed else "You have no open jobs."
     lines = [f"{job.get('model_name') or 'Equipment'} (serial {job.get('serial_no')}): {job['summary']}"]
     if job.get("description") and _wants(question, "customer", "said", "report", "problem", "detail"):
         lines.append("The customer told us:\n" + job["description"])
@@ -81,11 +78,13 @@ def build(llm, checkpointer=None):
         question = state.get("question") or state.get("input", "")
         answer = factual_answer(question, state.get("facts") or {})
         sections = state.get("sections") or []
-        if state.get("use_model") and (answer or sections):
+        if state.get("use_model"):  # a real model answers every question itself, like a colleague would
             material = answer + "\n\n" + "\n\n".join(s["text"] for s in sections)
+            talk = [m for m in state.get("history") or [] if m.get("role") in ("user", "assistant")]
             answer = llm.complete([
-                {"role": "system", "content": prompts.load(PROMPT)},
-                {"role": "user", "content": f"FACTS:\n{material}\n\nQUESTION:\n{question}"}]).text
+                {"role": "system", "content": prompts.load(PROMPT)}, *talk,
+                {"role": "user", "content": f"FACTS ABOUT THIS JOB:\n{material.strip() or '(none recorded)'}"
+                                            f"\n\nQUESTION:\n{question}"}]).text
         return step(state, "compose", output=answer)
 
     def verify(state: CopilotState) -> CopilotState:

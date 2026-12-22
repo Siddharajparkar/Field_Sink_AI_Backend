@@ -28,7 +28,7 @@ def test_a_closed_job_becomes_a_case_that_outcomes_then_score(api, monkeypatch):
                        "VALUES ('f1','m1','E202','Belt stopped','high')"))
         c.execute(text("INSERT INTO svc.root_causes (root_cause_id, fault_id, description, typical_fix, typical_hours) "
                        "VALUES ('rc1','f1','Worn conveyor belt motor','Replace the conveyor belt motor',1)"))
-    config, _, _ = make_config(offer__expiry_minutes=30, approval__cost_threshold=100000,
+    config, _, _ = make_config(approval__cost_threshold=100000,
                                approval__timer_minutes_by_priority={"high": 60, "medium": 240},
                                estimate__labour_rate_per_hour=1000, flags__learning_enabled=True)
     for name, value in (("get_engine", lambda: engine), ("get_config_service", lambda: config)):

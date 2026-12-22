@@ -1,10 +1,16 @@
 contract_id: C9
-version: 2.1.0
+version: 2.2.0
 owner: M3
 status: DRAFT-M1   # Plan names the ticket.created webhook and these handlers; payloads are proposed.
 jobs:
   triage_ticket:
     description: Run the Triage graph for a new ticket (enqueued by the ticket.created webhook).
+    payload:
+      type: object
+      required: [ticket_id]
+      properties: {ticket_id: {type: string}}
+  assign_engineer:
+    description: Choose the next engineer for a ticket whose offer was declined, ran out or was handed back.
     payload:
       type: object
       required: [ticket_id]

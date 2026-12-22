@@ -11,7 +11,7 @@ from fastapi.responses import StreamingResponse
 
 from app.core.contract import contract_roles
 from app.core.deps import get_engine
-from app.core.fixtures import NOW, load
+from app.core.fixtures import NOW, cursor_param, limit_param, load
 from app.core.security import Claims
 from app.modules.agents import actions, chat, copilot
 from app.modules.tickets import service as tk
@@ -30,7 +30,8 @@ def sse(events: list[tuple[str, dict]]) -> StreamingResponse:
 
 
 # ---------------- customer chat ----------------
-CHAT = {op: contract_roles(op) for op in ("createChatThread", "getChatThread", "postChatMessage", "streamChatThread")}
+CHAT = {op: contract_roles(op) for op in ("createChatThread", "getChatThread", "postChatMessage", "streamChatThread",
+                                           "listChatThreads")}
 
 
 def _thread(id: str = "th-1") -> dict:
@@ -56,6 +57,17 @@ def create_chat_thread(body: dict | None = None, claims: Claims = Depends(CHAT["
     if engine := get_engine():
         return chat.create_thread(engine, claims, (body or {}).get("language"))
     return _thread()
+
+
+@router.get("/chat/threads", operation_id="listChatThreads")
+def list_chat_threads(limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param),
+                      claims: Claims = Depends(CHAT["listChatThreads"])):
+    """The customer's chat history. A new chat starts empty; this list is read only when the customer opens history."""
+    if engine := get_engine():
+        start = int(cursor) if cursor and cursor.isdigit() else 0
+        items, more = chat.list_threads(engine, claims, limit, start)
+        return {"items": items, "next_cursor": str(start + limit) if more else None}
+    return {"items": [], "next_cursor": None}
 
 
 @router.get("/chat/latest", operation_id="getLatestChat")

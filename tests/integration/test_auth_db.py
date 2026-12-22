@@ -138,3 +138,15 @@ def test_the_lead_manages_users_and_certifications_in_the_database(api):
     with admin.connect() as c:
         assert c.execute(text("SELECT count(*) FROM svc.engineer_skills")).scalar_one() == 1
     assert client.get(f"{API}/admin/users", headers=auth(login(client, **CUSTOMER))).status_code == 403
+
+
+def test_an_engineer_added_by_the_lead_can_be_certified(api):
+    client, _ = api
+    lead = auth(login(client, **STAFF))
+    body = {"name": "New Engineer", "role": "engineer", "email": "new.engineer@example.invalid"}
+    added = client.post(f"{API}/admin/users", json=body, headers=lead)
+    assert added.status_code == 201, added.text
+    who = added.json()["user_id"]
+    assert added.json()["engineer_id"] == who
+    cert = {"engineer_id": who, "model_id": "m1", "expires_on": "2030-01-01"}
+    assert client.post(f"{API}/admin/certifications", json=cert, headers=lead).status_code == 201

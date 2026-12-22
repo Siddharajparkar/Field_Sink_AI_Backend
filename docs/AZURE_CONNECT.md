@@ -89,7 +89,7 @@ Sign in as admin and set these three, or the approval and offer routes answer `5
 |---|---|---|
 | `approval.cost_threshold` | jobs at or over this need the lead | a number |
 | `approval.timer_minutes_by_priority` | minutes the lead has | `{"critical": 15, "high": 60, "medium": 240, "low": 480}` (the team decides the numbers) |
-| `offer.expiry_minutes` | minutes an engineer has to accept | a whole number |
+| `offer.expiry_minutes_by_priority` | minutes an engineer has to accept, per priority | default critical 60, others 1440 |
 Use `PUT /api/v1/admin/config/{key}`.
 
 ## 8. Run the background worker (timers and ingestion jobs)

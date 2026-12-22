@@ -8,6 +8,11 @@ from app.modules.notifications import service as notifications
 log = logging.getLogger(__name__)
 
 
+def is_outage(reasons: list[str]) -> bool:
+    """The safety service could not be asked (busy or down): the message was not judged, so it is no attack."""
+    return any(r.startswith("guard unavailable") for r in reasons)
+
+
 def tell_lead(user_id: str, where: str, message: str, reasons: list[str]) -> None:
     """Never lets a failed notice change the refusal itself."""
     why = ", ".join(reasons) or "content safety"

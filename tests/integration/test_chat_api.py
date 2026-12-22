@@ -85,3 +85,45 @@ def test_a_typed_fault_code_goes_on_the_ticket_and_asking_for_a_person_tells_the
     with admin.connect() as c:
         assert c.execute(text("SELECT count(*) FROM app.notifications n JOIN app.users u USING (user_id) "
                               "WHERE u.role = 'lead' AND n.text LIKE 'A customer asked to speak%'")).scalar_one() >= 1
+
+
+def test_a_question_is_answered_in_plain_words_from_the_customers_own_data_only(chat, monkeypatch):
+    from app.providers import registry
+    from app.providers.llm.fake import FakeLLM
+
+    _, admin, _, _, say = chat
+    with admin.begin() as c:  # another customer's machine and ticket must never reach the model
+        c.execute(text("INSERT INTO svc.sites VALUES ('s2','c-2','Delhi',28.6,77.2)"))
+        c.execute(text("INSERT INTO svc.assets (asset_id, site_id, model_id, serial_no) VALUES ('a2','s2','m1','OTHER-99')"))
+    model, real = FakeLLM(['{"scope": "in"}', "Belt tracking keeps the belt centred. Call 9876543210 if unsure."]), registry.get_adapter
+    monkeypatch.setattr(registry, "get_adapter", lambda name, *a, **k: model if name == "llm" else real(name, *a, **k))
+    monkeypatch.setattr(registry, "is_fake", lambda *a: False)  # as if a real model were selected
+    reply = say("Explain in simple words what belt tracking is")["messages"][-1]["text"]
+    assert reply == "Belt tracking keeps the belt centred. Call [phone] if unsure."  # contact details are taken out
+    sent = model.calls[1][0]["content"]  # the first call only judged whether it may be answered
+    assert "SN-1" in sent and "OTHER-99" not in sent
+    assert count(admin, "svc.tickets") == 0  # explaining raises nothing
+    with admin.connect() as c:
+        assert c.execute(text("SELECT count(*) FROM app.agent_runs WHERE graph = 'assist'")).scalar_one() == 1
+
+
+def test_when_the_model_says_it_is_a_fault_report_the_ticket_flow_goes_on(chat, monkeypatch):
+    from app.providers import registry
+    from app.providers.llm.fake import FakeLLM
+
+    _, admin, _, _, say = chat
+    model, real = FakeLLM(['{"scope": "in"}', "RAISE_TICKET"]), registry.get_adapter
+    monkeypatch.setattr(registry, "get_adapter", lambda name, *a, **k: model if name == "llm" else real(name, *a, **k))
+    monkeypatch.setattr(registry, "is_fake", lambda *a: False)  # as if a real model were selected
+    reply = say("Why is my chiller SN-1 not cooling?")["messages"][-1]["text"]
+    assert "RAISE_TICKET" not in reply and ("Please confirm" in reply or "?" in reply)
+    assert count(admin, "svc.tickets") == 0
+
+
+def test_history_is_a_list_only_the_customer_asks_for(chat):
+    client, _admin, headers, _, say = chat
+    say("Hello there")
+    first = client.get(f"{API}/chat/threads", headers=headers).json()
+    assert [(t["messages"], t["first_message"]) for t in first["items"]] == [(2, "Hello there")]
+    client.post(f"{API}/chat/threads", headers=headers, json={})  # a new chat starts empty and is not listed until it has words
+    assert len(client.get(f"{API}/chat/threads", headers=headers).json()["items"]) == 1

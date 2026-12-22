@@ -26,12 +26,28 @@ from app.providers import registry as providers
 log = logging.getLogger(__name__)
 
 
+def hand_to_lead(engine: Engine, ticket_id: str, reason: str, notify: tk.Notify | None = None) -> bool:
+    """A triage that broke must not leave the ticket unseen: the lead gets it with the reason. False when it could not."""
+    try:
+        status = tk.get_ticket(engine, RlsContext.system(), ticket_id)["status"]
+        if status == "new":
+            tk.triage(engine, ticket_id)
+        if status in ("new", "triaged"):
+            tk.send_to_lead(engine, ticket_id, reason, notify)
+            return True
+    except Exception:
+        log.exception("could not hand ticket %s to the lead", ticket_id)
+    return False
+
+
 def run(engine: Engine, config: ConfigService, ticket_id: str, notify: tk.Notify | None = None) -> str:
     """Returns what happened: skipped, offered, awaiting_approval or needs_review."""
     context = tk.triage_context(engine, ticket_id)
     ticket = context["ticket"]
     if ticket["status"] not in ("new", "triaged") or context["has_work_order"]:
         return "skipped"
+    tk.tell_customer(engine, notify, ticket_id, "ticket_created",
+                     f"We received your report (ticket {ticket_id}). We are finding the right engineer.")
     answers = [line.split(": ", 1)[-1] for line in (ticket.get("description") or "").splitlines()]  # not the labels
     said = "\n".join([ticket["summary"], *answers, *context["photo_words"]])  # codes read from photos count too
     if not providers.get_adapter("guard").check(said, direction="input").allowed:
@@ -52,16 +68,17 @@ def run(engine: Engine, config: ConfigService, ticket_id: str, notify: tk.Notify
         "ticket_id": ticket_id, "summary": said, "priority": ticket.get("priority") or "medium",
         "faults": context["faults"],
         "labour_rate": context["labour_rate"] or config.get("estimate.labour_rate_per_hour"),
-        "max_retries": config.get("estimate.max_retries")}, tracer=PostgresAgentTracer(engine), config_service=config)
+        "max_retries": config.get("estimate.max_retries"),
+        "max_rounds": config.get("estimate.max_tool_rounds")}, tracer=PostgresAgentTracer(engine), config_service=config)
     action = state["action"]
     urgency = service_level.pressure(engine, ticket_id, action.get("est_cost"), config.get("approval.cost_threshold"))
     action["priority"] = highest(action["priority"], urgency)
     if ticket["status"] == "new":
         tk.triage(engine, ticket_id, action["fault_id"], action["priority"])
-    if action.get("fault_id"):
+    if action.get("fault_id") and not action.get("guessed"):  # a guess is not a diagnosis: no repeat alarm, no advice
         if earlier := outcomes.repeat_of(engine, ticket_id, action["fault_id"]):
             tk.tell_role(engine, notify, "lead", "escalation",
-                         f"Ticket {ticket_id} repeats the fault of {earlier}: the earlier fix did not hold.")
+                         f"Ticket {ticket_id} repeats the fault of {earlier}: the earlier fix did not hold.", ticket_id)
         outcomes.recommend(engine, ticket_id, action["fault_id"], said, providers.get_adapter("embedder"))
 
     threshold = config.get("approval.cost_threshold")
@@ -75,18 +92,13 @@ def run(engine: Engine, config: ConfigService, ticket_id: str, notify: tk.Notify
 
     def route() -> dict:
         return tk.route_by_cost(engine, ticket_id, action["est_cost"], action["est_hours"], threshold, timers,
-                                notify=notify)
+                                notify=notify, parts=action.get("parts"))
 
     if action["est_cost"] < threshold:
         execute_write("create_work_order",
                       {"ticket_id": ticket_id, "est_cost": action["est_cost"], "est_hours": action["est_hours"]},
                       actor=RlsContext.system(), idempotency_key=f"triage:{ticket_id}", operation=route)
-        expiry = config.get("offer.expiry_minutes")
-        if expiry is None:
-            log.warning("ticket %s: offer.expiry_minutes is not set, nobody was offered the job", ticket_id)
-        else:
-            tk.make_offer(engine, ticket_id, expiry, notify=notify)
-        return "offered"
+        return "offered" if tk.make_offer(engine, ticket_id, notify=notify) else "needs_review"
     result = route()  # a draft only: the gateway refuses a work order at or over the limit without an approval
     get_audit_writer().write(AuditEntry(actor="system", action="triage.approval_requested", entity=ticket_id,
                                         before=None, after=result, inverse_op=None))

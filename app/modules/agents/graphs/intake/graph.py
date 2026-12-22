@@ -18,6 +18,7 @@ PROMPT = "intake/extract.md"
 CONFIRM_MARK = "Reply yes to raise this ticket"
 RESTART_MARK = "Tell me what should change"
 CLOSED = ("closed", "cancelled")
+SHOWN = 50  # machines listed when the customer must pick one (all of them, in practice)
 
 
 class IntakeState(BaseState, total=False):
@@ -113,7 +114,9 @@ def build(llm, checkpointer=None):
         action = None
         asset, intent = slots["asset"], slots["intent"]
         open_ones = [t for t in tickets if t["status"] not in CLOSED]
-        same_asset = next((t for t in open_ones if asset and t["asset_id"] == asset["asset_id"]), None)
+        fault_now = (slots.get("fault") or {}).get("fault_id")
+        same_asset = next((t for t in open_ones if asset and t["asset_id"] == asset["asset_id"]
+                           and (not fault_now or not t.get("fault_id") or t["fault_id"] == fault_now)), None)
 
         if intent == "hidden_instructions":
             reply = rules.HIDDEN_REPLY
@@ -141,7 +144,7 @@ def build(llm, checkpointer=None):
             reply = "Hello. What is wrong, and with which equipment?"
         elif not asset:
             shown = rules.asset_choices([slots["told"]], assets)  # only the ones their words point at (H-3)
-            choices = "\n".join(f"{assets.index(a) + 1}. {_asset_name(a)}" for a in shown[:10])
+            choices = "\n".join(f"{assets.index(a) + 1}. {_asset_name(a)}" for a in shown[:SHOWN])
             reply = f"Which equipment is it? Reply with the number or the serial number:\n{choices}"
         elif same_asset:
             action = {"type": "link_ticket", "ticket_id": same_asset["ticket_id"]}
