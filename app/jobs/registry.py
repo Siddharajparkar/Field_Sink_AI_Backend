@@ -42,4 +42,4 @@ def handler_for(job_type: str):
     except ModuleNotFoundError as exc:
         if exc.name == f"app.jobs.handlers.{job_type}":
             return None
-        raise
+        raise 

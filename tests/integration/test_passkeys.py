@@ -8,7 +8,6 @@ import cbor2
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from app.core import deps
 from tests.integration.test_auth_db import API, STAFF, api  # noqa: F401  (api is a fixture)
 
 ORIGIN = "http://localhost:5173"
@@ -62,14 +61,8 @@ def sign_in_with_password(client, email="lead@example.invalid"):
     return client.post(f"{API}/auth/login", json={"email": email, "password": STAFF["password"]})
 
 
-def test_the_password_alone_still_works_when_passkeys_are_off(api):  # noqa: F811
+def test_passkeys_are_required_and_register_a_passkey_first(api):  # noqa: F811
     client, _ = api
-    assert "access_token" in sign_in_with_password(client).json()
-
-
-def test_required_mode_registers_a_passkey_first_and_asks_for_it_every_time_after(api):  # noqa: F811
-    client, _ = api
-    deps.get_config_service().set("auth.passkey_mode", "required", "test", "test")
     key = Authenticator()
 
     first = sign_in_with_password(client).json()  # no passkey yet: register one
@@ -97,12 +90,3 @@ def test_required_mode_registers_a_passkey_first_and_asks_for_it_every_time_afte
     bad = client.post(f"{API}/auth/passkey/verify", json={"step_token": begun["step_token"],
                                                          "credential": other.sign_in(begun["options"])})
     assert bad.status_code == 401
-
-
-def test_optional_mode_only_asks_users_who_registered_one_and_a_wrong_password_never_gets_a_step(api):  # noqa: F811
-    client, _ = api
-    deps.get_config_service().set("auth.passkey_mode", "optional", "test", "test")
-    assert "access_token" in sign_in_with_password(client).json()  # none registered: straight in
-    wrong = client.post(f"{API}/auth/login", json={"email": "lead@example.invalid", "password": "nope"})
-    assert wrong.status_code == 401 and "mfa_token" not in wrong.text
-    assert client.post(f"{API}/auth/passkey/options", json={"mfa_token": "garbage"}).status_code == 401

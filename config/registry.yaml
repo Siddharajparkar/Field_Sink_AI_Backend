@@ -83,8 +83,6 @@ keys:
     {type: object, default: {other_ticket: "I can only discuss your own tickets and equipment.", other_product: "I can only help with the equipment registered to you.", unknown_code: "That error code is not listed for your equipment.", restricted: "I can't share that.", unrelated: "I can only help with your equipment and tickets."}, owner: M1, note: "The customer assistant's one-line refusals."}
   copilot.history_messages:
     {type: integer, min: 0, max: 40, default: 10, owner: M1, note: "How many earlier messages of the conversation the Copilot reads when it answers."}
-  auth.passkey_mode:
-    {type: string, default: "off", owner: M2, note: "Second step after the password. off: password only. optional: a user who registered a passkey must use it. required: everyone; a user with none registers one at the next sign-in."}
   auth.passkey_rp_id:
     {type: string, default: "localhost", owner: M2, note: "The site name a passkey is tied to: the domain of the web address people use (no port, no https://). A passkey made for one value does not work for another."}
   auth.passkey_rp_name:

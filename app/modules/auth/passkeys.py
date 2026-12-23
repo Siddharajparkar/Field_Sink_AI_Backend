@@ -1,9 +1,8 @@
-"""Passkeys: the second step after the password (WebAuthn, no third-party service).
+"""Passkeys: the required second step after the password (WebAuthn, no third-party service).
 
-Setting auth.passkey_mode: off (password only), optional (a user who has registered a passkey must use it) or required
-(everyone; a user with none registers one first). After a good password the login answers with a short-lived "mfa
-token" instead of the session; the passkey screen trades it for options, the browser's authenticator signs them, and
-verify returns the session. A step token is spent once.
+After a good password the login answers with a short-lived "mfa token" instead of the session; the passkey screen
+trades it for options, the browser's authenticator signs them, and verify returns the session. A step token is spent
+once.
 """
 import json
 import uuid
@@ -39,14 +38,9 @@ def _config(key: str):
     return get_config_service().require(key)
 
 
-MODES = ("off", "optional", "required")
-
-
 def mode() -> str:
-    chosen = str(_config("auth.passkey_mode"))
-    if chosen not in MODES:  # a typo must never switch the second step off by accident
-        raise HTTPException(503, f"auth.passkey_mode must be one of: {', '.join(MODES)}")
-    return chosen
+    """Passkeys are mandatory and cannot be disabled by configuration."""
+    return "required"
 
 
 # ---------------- storage ----------------
@@ -111,12 +105,9 @@ def _read(settings: Settings, token: str, kind: str) -> dict:
 # ---------------- login: is a second step needed? ----------------
 def second_step(user: dict, settings: Settings) -> dict | None:
     """None: the password is enough. Otherwise what the login answers instead of the session."""
-    chosen = mode()
-    if chosen == "off":
-        return None
+    if mode() != "required":
+        raise HTTPException(503, "Passkey MFA must be enabled")
     has = bool(credentials_of(user["user_id"]))
-    if chosen == "optional" and not has:
-        return None
     minutes = int(_config("auth.passkey_step_minutes"))
     return {"mfa_required": True, "enroll": not has,
             "mfa_token": _sign(settings, "mfa", user["user_id"], minutes)}

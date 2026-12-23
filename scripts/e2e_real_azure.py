@@ -49,7 +49,7 @@ def req(method, path, tok=None, key=None, **kw):
 def login(**b):
     r = req("POST", "/auth/login", json=b)
     assert r.status_code == 200 and "access_token" in r.json(), (
-        "login failed or needs the passkey step (set auth.passkey_mode to off for this test): " + r.text[:120])
+        "login failed or needs the required passkey step, which this script cannot complete: " + r.text[:120])
     return r.json()["access_token"]
 
 
