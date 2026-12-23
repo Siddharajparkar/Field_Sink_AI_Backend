@@ -28,3 +28,19 @@ def test_services_built_while_preparing_are_forgotten(monkeypatch):
         os.environ.pop("DATABASE_URL", None)  # main() set it; monkeypatch would put it back
         get_settings.cache_clear()
         deps.reset_deps()
+
+
+def test_demo_values_are_set_for_what_was_never_stored_and_never_over_what_the_lead_set():
+    from app.core.audit import MemoryAuditWriter
+    from app.core.config_service import build_config_service
+    from app.core.config_service.store import MemoryConfigStore
+
+    store = MemoryConfigStore()
+    config = build_config_service(str(localdb.ROOT / "config" / "registry.yaml"), store, MemoryAuditWriter())
+    assert config.get("flags.learning_enabled") is False  # the registry default is off
+    localdb.apply_demo_config(config, store)
+    assert config.get("flags.learning_enabled") is True and config.get("auth.lockout_minutes") == 15
+    config.set("flags.learning_enabled", False, "lead")
+    config.set("approval.cost_threshold", 5, "lead")
+    localdb.apply_demo_config(config, store)  # the next start
+    assert config.get("flags.learning_enabled") is False and config.get("approval.cost_threshold") == 5

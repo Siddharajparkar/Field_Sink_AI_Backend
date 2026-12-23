@@ -7,8 +7,11 @@ import importlib
 GRAPHS = {
     "intake": "app.modules.agents.graphs.intake.graph",
     "triage": "app.modules.agents.graphs.triage.graph",
+    "assist": "app.modules.agents.graphs.assist.graph",
     "copilot": "app.modules.agents.graphs.copilot.graph",
     "finish_settle": "app.modules.agents.graphs.finish_settle.graph",
+    "dispatch": "app.modules.agents.graphs.dispatch.graph",
+    "scope": "app.modules.agents.graphs.scope.graph",
 }
 
 

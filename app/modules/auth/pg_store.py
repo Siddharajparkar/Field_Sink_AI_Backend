@@ -69,11 +69,26 @@ def save_user(engine: Engine, data: dict, user_id: str | None = None) -> dict:
                 "UPDATE app.users u SET engineer_id = e.engineer_id FROM svc.engineers e "
                 "WHERE u.user_id = :i AND u.role = 'engineer' AND u.engineer_id IS NULL "
                 "AND lower(e.email) = lower(u.email)"), {"i": new_id})
+            _add_engineer_record(conn, new_id)
             if fields.get("active") is False:
                 _revoke_all(conn, new_id)
     except IntegrityError as exc:
         raise Duplicate("That email or phone is already used, or the role does not exist") from exc
     return get_user(engine, new_id)
+
+
+def _add_engineer_record(conn, user_id: str) -> None:
+    """An engineer added on the Team screen also needs a row in svc.engineers, or they cannot be certified or given
+    a job. The screen has no depot field, so the first depot is used."""
+    person = conn.execute(text("SELECT name, email, phone FROM app.users WHERE user_id = :i AND role = 'engineer' "
+                               "AND engineer_id IS NULL"), {"i": user_id}).first()
+    depot = conn.execute(text("SELECT depot_id FROM svc.depots ORDER BY depot_id LIMIT 1")).scalar()
+    if person is None or depot is None:
+        return
+    conn.execute(text("INSERT INTO svc.engineers (engineer_id, depot_id, name, email, phone) "
+                      "VALUES (:i, :d, :n, :e, :p) ON CONFLICT (engineer_id) DO NOTHING"),
+                 {"i": user_id, "d": depot, "n": person.name, "e": person.email, "p": person.phone})
+    conn.execute(text("UPDATE app.users SET engineer_id = :i WHERE user_id = :i"), {"i": user_id})
 
 
 # ---------------- certifications ----------------

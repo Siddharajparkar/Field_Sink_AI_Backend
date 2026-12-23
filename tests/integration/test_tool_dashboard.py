@@ -44,6 +44,10 @@ def test_run_refuse_repeat_and_audit(api, monkeypatch):  # noqa: F811
     assert call("engineer", "create_ticket", ticket, "k-3", "e-1").status_code == 403
 
     tid = first.json()["result"]["ticket_id"]
+    with engine.connect() as c:  # the ticket is queued for triage once, not again for the repeated call
+        queued = c.execute(text("SELECT count(*) FROM app.jobs WHERE type = 'triage_ticket' AND payload->>'ticket_id' = :t"),
+                           {"t": tid}).scalar_one()
+    assert queued == 1
     tk.triage(engine, tid)
     wo = call("lead", "create_work_order", {"ticket_id": tid, "est_cost": 10}, "k-4").json()["result"]["wo_id"]
     status = {"wo_id": wo, "status": "cancelled"}

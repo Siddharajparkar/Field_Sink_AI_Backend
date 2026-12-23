@@ -8,6 +8,9 @@ class FakeGuard:
     def __init__(self, blocked_terms: tuple[str, ...] = ("[[block]]",)):
         self.blocked_terms = blocked_terms
 
+    def check_documents(self, texts: list[str]) -> list[bool]:
+        return [not any(t in text for t in self.blocked_terms) for text in texts]
+
     def check(self, text: str, *, direction: str = "input") -> GuardResult:
         hits = [t for t in self.blocked_terms if t in text]
         return GuardResult(allowed=not hits, reasons=[f"blocked term: {t}" for t in hits])

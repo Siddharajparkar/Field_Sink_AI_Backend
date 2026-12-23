@@ -1,7 +1,7 @@
 {
   "$comment": "Contract C2. PostgreSQL knowledge chunks shared by the backend and ingestion repo.",
   "contract_id": "C2",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "storage": {
     "engine": "PostgreSQL",
     "extension": "vector",

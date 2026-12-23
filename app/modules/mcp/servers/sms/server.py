@@ -12,6 +12,7 @@ from sqlalchemy import text
 
 from app.core.deps import get_config_service, get_engine
 from app.db.rls import rls_transaction
+from app.jobs.runner import enqueue
 from app.modules.mcp.acting_as import current
 from app.modules.mock_sms import service as sms
 from app.modules.tickets import service as tk
@@ -94,7 +95,9 @@ def build() -> MCPServer:
         """Create a ticket."""
         def create() -> dict:
             if engine := get_engine():
-                return _plain(tk.create_ticket(engine, customer_id, asset_id, summary))
+                made = _plain(tk.create_ticket(engine, customer_id, asset_id, summary))
+                enqueue(engine, "triage_ticket", {"ticket_id": made["ticket_id"]})  # a ticket nobody triages is never seen
+                return made
             return _service().create_ticket(customer_id, asset_id, summary)
 
         payload = {"customer_id": customer_id, "asset_id": asset_id, "summary": summary}

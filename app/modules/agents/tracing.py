@@ -31,6 +31,7 @@ from sqlalchemy import Engine, bindparam, text
 from sqlalchemy.dialects.postgresql import JSONB
 
 from app.core.deps import get_config_service
+from app.core.llm_limits import output_cap
 from app.modules.agents import budget
 from app.providers.llm.interface import LLMResult
 
@@ -145,6 +146,7 @@ class _Run:
     run_id: str
     meter: TokenCostMeter | None
     ticket_id: str | None = None
+    graph: str | None = None
 
 
 @dataclass
@@ -167,13 +169,18 @@ class MeteredLLM:
 
     def complete(self, messages: list[dict], *, model: str | None = None) -> LLMResult:
         run = _run.get()
-        if run is not None and (which := budget.over_limit(run.ticket_id)):
+        if run is not None and (which := budget.over_limit(run.ticket_id, run.graph)):
             budget.tell_leads(which)
             mini = get_config_service().get("agents.mini_model")
             if not mini or model == mini:
                 return LLMResult(text="", tokens_in=0, tokens_out=0)  # the agents' rules answer instead
             model = mini
-        result = self.llm.complete(messages, model=model)
+        cap = (get_config_service().get("agents.max_output_tokens") or {}).get(run.graph) if run else None
+        held = output_cap.set(int(cap) if cap else None)
+        try:
+            result = self.llm.complete(messages, model=model)
+        finally:
+            output_cap.reset(held)
         usage = _usage.get()
         if usage is not None:
             usage.tokens_in += result.tokens_in
@@ -243,7 +250,7 @@ def run_graph(graph, graph_name: str, payload: Any, *, tracer: AgentTracer | Non
         ticket_id = payload.get("ticket_id")
     run_id = str(uuid4())
     tracer.start_run(run_id, graph_name, ticket_id, prompt_version)
-    token = _run.set(_Run(tracer, run_id, TokenCostMeter(config_service), ticket_id))
+    token = _run.set(_Run(tracer, run_id, TokenCostMeter(config_service), ticket_id, graph_name))
     try:
         result = graph.invoke(payload, config=config)
     except Exception:

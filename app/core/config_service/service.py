@@ -3,6 +3,7 @@
 Nobody hard-codes a business value: ask the service. A value changed in the store (by any
 process) is seen here within `reload_seconds` (never more than 60) without a restart.
 """
+import os
 import time
 from collections.abc import Callable
 
@@ -12,6 +13,7 @@ from app.core.config_service.registry_file import (
     KeySpec,
     UnknownKeyError,
     load_registry,
+    parse_env,
     validate_value,
 )
 from app.core.config_service.store import ConfigStore, StoredValue
@@ -30,6 +32,9 @@ class ConfigService:
         self._clock = clock
         self._cache: dict[str, StoredValue] = {}
         self._loaded_at: float | None = None
+        # developer settings come from the server's environment (.env) and win over anything stored
+        self.from_env = {key: parse_env(spec, os.environ[spec.env_name]) for key, spec in specs.items()
+                         if spec.developer_only and os.environ.get(spec.env_name)}
 
     def _spec(self, key: str) -> KeySpec:
         if key not in self.specs:
@@ -44,6 +49,8 @@ class ConfigService:
 
     def get(self, key: str):
         spec = self._spec(key)
+        if key in self.from_env:
+            return self.from_env[key]
         self._refresh()
         stored = self._cache.get(key)
         return stored.value if stored else spec.default

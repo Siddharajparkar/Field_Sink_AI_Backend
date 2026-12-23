@@ -57,3 +57,32 @@ def test_a_spent_budget_stops_model_calls(world, monkeypatch):  # noqa: F811
 
     run_graph(Graph(), "intake", {}, tracer=MemoryAgentTracer())
     assert replies == [""] and model.calls == []
+
+
+def test_one_task_can_have_its_own_daily_limit_and_a_cap_on_its_answers(world, monkeypatch):  # noqa: F811
+    from app.core.llm_limits import output_cap
+    from app.modules.agents import tracing
+    from app.providers.llm.interface import LLMResult
+
+    _client, admin = world
+    with admin.begin() as c:
+        c.execute(text("INSERT INTO app.agent_runs (run_id, graph, status, cost) VALUES ('r-t', 'copilot', 'completed', 1.5)"))
+    settings = {"budget.per_day_by_task": {"copilot": 1}, "agents.max_output_tokens": {"copilot": 55}}
+    monkeypatch.setattr(budget, "get_config_service", lambda: settings)
+    monkeypatch.setattr(tracing, "get_config_service", lambda: settings)
+    assert budget.over_limit(None, "assist") is None and budget.over_limit(None, "copilot") == "this task today"
+    settings["budget.per_day_by_task"] = {}
+    seen = []
+
+    class Spy:
+        def complete(self, messages, *, model=None):
+            seen.append(output_cap.get())
+            return LLMResult(text="ok")
+
+    for graph in ("assist", "copilot"):
+        token = tracing._run.set(tracing._Run(MemoryAgentTracer(), "r", None, None, graph))
+        try:
+            MeteredLLM(Spy()).complete([])
+        finally:
+            tracing._run.reset(token)
+    assert seen == [None, 55] and output_cap.get() is None  # only the task with a cap, and only during its call

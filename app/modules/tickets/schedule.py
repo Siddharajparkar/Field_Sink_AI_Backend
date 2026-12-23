@@ -22,7 +22,6 @@ class Rules:
     days_ahead: int
     default_job_hours: float
     max_offers: int
-    rank_order: tuple[str, ...]
 
 
 def rules() -> Rules:
@@ -33,8 +32,7 @@ def rules() -> Rules:
                  shift_end=time.fromisoformat(get("assignment.shift_end")),
                  days_ahead=get("assignment.days_ahead"),
                  default_job_hours=float(get("assignment.default_job_hours")),
-                 max_offers=get("assignment.max_offers"),
-                 rank_order=tuple(get("assignment.rank_order")))
+                 max_offers=get("assignment.max_offers"))
 
 
 def first_free(windows: list[Interval], busy: list[Interval], hours: float, not_before: datetime) -> datetime | None:

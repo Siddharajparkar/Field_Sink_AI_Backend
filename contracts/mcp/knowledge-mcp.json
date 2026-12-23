@@ -1,7 +1,7 @@
 {
   "contract_id": "C3",
   "server": "knowledge-mcp",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "owner": "M1",
   "tools": [
     {

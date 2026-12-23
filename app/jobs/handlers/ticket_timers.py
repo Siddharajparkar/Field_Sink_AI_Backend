@@ -7,6 +7,7 @@ Without a database (development) it only logs.
 import logging
 
 from app.core.deps import get_config_service, get_engine
+from app.jobs.runner import enqueue
 from app.modules.notifications.service import get_service
 from app.modules.tickets import service
 
@@ -22,7 +23,11 @@ def handle(payload: dict) -> None:
         get_service().create(user_id, kind, text)
 
     escalated = service.escalate_overdue_approvals(engine, notify=notify)
-    expired = service.expire_offers(engine, get_config_service().require("offer.expiry_minutes"), notify=notify)
+    def assign(ticket_id: str) -> None:
+        enqueue(engine, "assign_engineer", {"ticket_id": ticket_id})
+
+    expired = service.expire_offers(engine, notify=notify, assign=assign)
+    service.remind_offers(engine, int(get_config_service().require("offer.reminder_minutes_before")), notify=notify)
     closed = service.close_unreviewed(engine)
     log.info("ticket_timers: %d escalated, %d offers expired, %d closed without review", len(escalated), expired, len(closed))
     if get_config_service().get("flags.learning_enabled"):  # learned cases whose probation is over (K5)

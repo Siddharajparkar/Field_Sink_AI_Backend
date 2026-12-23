@@ -23,7 +23,7 @@ Written 16 Dec 2026 by M1 (Siddharaj). Code: backend repo, `app/modules/tickets/
 
 ## Facts you may rely on
 - No new migration was added; migrations `0001` to `0006` are enough. The next free number is `0007`.
-- Three config keys have no default and must be set by the admin: `approval.cost_threshold`, `approval.timer_minutes_by_priority`, `offer.expiry_minutes`.
+- Three config keys have no default and must be set by the admin: `approval.cost_threshold`, `approval.timer_minutes_by_priority`.
 - Every ticket move goes through `app/modules/tickets/states.py` (reads `spec/states.yaml`). Do not change status with raw SQL.
 
 Branch rule: start from `main`, work on `feature/FSA-<task>-short-name`, one pull request per task, nobody pushes to `main`. Contract changes CC-005, CC-006 and CC-007 are in `team/CONTRACT_LOG.md` and need the consumers named there to approve.
