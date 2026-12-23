@@ -65,7 +65,8 @@ def _move_one(engine: Engine, ticket_id: str, state: str, option: dict, threshol
                      {option["priority"]: LONG}, now)
     if state == "awaiting_approval":
         return
-    offer = tk.make_offer(engine, ticket_id, LONG, now)
+    offer = tk.make_offer(engine, ticket_id, LONG, now,
+                          choose=lambda _e, _t, found: (found[0]["engineer_id"], "Sample data"))  # no model call while loading
     if offer is None or state == "offered":
         return
     tk.accept_offer(engine, offer["offer_id"], offer["engineer_id"], now)

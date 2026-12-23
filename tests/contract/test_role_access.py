@@ -15,7 +15,7 @@ CONTRACT = yaml.safe_load((Path(__file__).parents[2] / "contracts/openapi/fields
 ROLES = ("customer", "engineer", "lead", "admin")
 CASES = [(method.upper(), path, role)
          for path, item in CONTRACT["paths"].items() for method, op in item.items()
-         if isinstance(op, dict) and op.get("x-roles") and path not in ("/auth/login", "/auth/refresh", "/auth/dev-login")  # open: they sign in
+         if isinstance(op, dict) and op.get("x-roles") and path not in ("/auth/login", "/auth/refresh", "/auth/dev-login", "/auth/passkey/options", "/auth/passkey/verify")  # open: they sign in
          for role in ROLES if role not in op["x-roles"]]
 
 

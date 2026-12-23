@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from app.core.contract import contract_roles
 from app.core.security import REFRESH_COOKIE, Claims, clear_refresh_cookie
 from app.core.settings import Settings, request_settings
-from app.modules.auth import service
+from app.modules.auth import passkeys, service
 from app.modules.auth.admin_router import router as admin_router
 
 LOGOUT_ROLES = contract_roles("logout")
@@ -38,7 +38,30 @@ def login(body: LoginRequest, response: Response, settings: Settings = Depends(r
     service.record_login(body.email, user is not None)
     if user is None:
         raise HTTPException(401, "These details do not match a registered account for this entry")
+    if step := passkeys.second_step(user, settings):  # the password is right; a passkey is still to be confirmed
+        return step
     return service.token_response(user, settings, response)
+
+
+class PasskeyOptionsRequest(BaseModel):
+    mfa_token: str
+
+
+class PasskeyVerifyRequest(BaseModel):
+    step_token: str
+    credential: dict
+
+
+@router.post("/auth/passkey/options", operation_id="passkeyOptions")
+def passkey_options(body: PasskeyOptionsRequest, settings: Settings = Depends(request_settings)):
+    """What the browser's authenticator must sign (or register), after a good password."""
+    return passkeys.begin(settings, body.mfa_token)
+
+
+@router.post("/auth/passkey/verify", operation_id="passkeyVerify")
+def passkey_verify(body: PasskeyVerifyRequest, response: Response, settings: Settings = Depends(request_settings)):
+    """The signed answer: the session starts here."""
+    return passkeys.finish(settings, body.step_token, body.credential, response)
 
 
 @router.post("/auth/refresh", operation_id="refreshToken")
@@ -60,7 +83,7 @@ def logout(response: Response, refresh: str | None = Cookie(None, alias=REFRESH_
 
 @router.get("/me", operation_id="getMe")
 def get_me(claims: Claims = Depends(ME_ROLES)):
-    return service.me_view(service.user_from_claims(claims))
+    return service.session_view(service.user_from_claims(claims))
 
 
 @dev_router.post("/auth/dev-login", operation_id="devLogin")

@@ -23,7 +23,7 @@ ROLES = ["customer", "engineer", "lead"]
 
 PATH_VALUES = {
     "/tickets/{id}": "t-1", "/tickets/{id}/timeline": "t-1", "/tickets/{id}/feedback": "t-1",
-    "/engineer/jobs/{id}/visit-pack": "wo-1", "/engineer/jobs/{id}/start": "wo-1",
+    "/engineer/jobs/{id}/visit-pack": "wo-1", "/engineer/jobs/{id}/start": "wo-1", "/engineer/jobs/{id}/hand-back": "wo-1", "/engineer/jobs/{id}/hold": "wo-1", "/engineer/jobs/{id}/resume": "wo-1",
     "/jobs/{id}/notes": "wo-1", "/kb/documents/{id}/reingest": "man-x100", "/jobs/{id}/draft-log": "wo-1", "/jobs/{id}/confirm-log": "wo-1",
     "/jobs/{id}/request-review": "wo-1", "/jobs/{id}/review": "wo-1", "/jobs/{id}/fix-failed": "wo-1",
     "/admin/config/{key}": "review.deadline_hours", "/kb/sections/{chunk_id}": "man-x100:4.2:0",

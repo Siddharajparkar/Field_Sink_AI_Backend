@@ -34,8 +34,7 @@ def test_hold_and_no_way_around_the_approval(world):  # noqa: F811
     assert client.post(path, headers=lead, json={"decision": "hold"}).status_code == 422
     held = client.post(path, headers=lead, json={"decision": "hold", "note": "waiting for the customer"})
     assert held.status_code == 200 and held.json()["status"] == "pending", held.text
-    assert one(admin, "SELECT count(*) FROM app.approvals WHERE approval_id = 'ap-hold' "
-                      "AND due_at > now() + interval '23 hours'") == 1
+    assert one(admin, "SELECT count(*) FROM app.approvals WHERE approval_id = 'ap-hold' AND due_at IS NULL") == 1  # held until decided
 
     kinds = [e["type"] for e in client.get(f"{API}/tickets/{ticket}/timeline?limit=100", headers=lead).json()["items"]]
     assert "approval.on_hold" in kinds and "agent.triage" in kinds

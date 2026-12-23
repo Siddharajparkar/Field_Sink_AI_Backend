@@ -21,10 +21,19 @@ from sqlalchemy.engine import make_url
 
 ROOT = Path(__file__).resolve().parents[1]
 # Demo values for a laptop, not decisions; the lead changes them in the app. Set only on the first load.
-DEMO_CONFIG = {"approval.cost_threshold": 100000, "offer.expiry_minutes": 30, "auth.lockout_minutes": 15,
+DEMO_CONFIG = {"approval.cost_threshold": 100000, "auth.lockout_minutes": 15,
                "estimate.labour_rate_per_hour": 2200, "flags.learning_enabled": True,
                "approval.timer_minutes_by_priority": {"critical": 15, "high": 60, "medium": 240, "low": 480}}
 PHONE_PREFIX = "PLACEHOLDER-"  # the dataset marks its made-up numbers with this; removed so they can be typed
+
+
+def apply_demo_config(config, store) -> None:
+    """Demo values for what was never stored. A default is not a choice (learning is off by default), so it is
+    the stored values that count: what the lead has set stays."""
+    stored = store.load_all()
+    for key, value in DEMO_CONFIG.items():
+        if key not in stored:
+            config.set(key, value, "localdb", "demo values")
 
 
 def recover_database(bin_dir: Path, folder: Path) -> None:
@@ -147,9 +156,7 @@ def prepare(url: str, keys: dict, reseed: bool, reset_passwords: bool) -> tuple[
     app_engine = make_engine(as_role("app"))
     config = build_config_service(str(ROOT / "config" / "registry.yaml"), PgConfigStore(app_engine),
                                   PgAuditWriter(app_engine))
-    for key, value in DEMO_CONFIG.items():
-        if config.get(key) is None:  # never overwrite what the lead has set
-            config.set(key, value, "localdb", "demo values")
+    apply_demo_config(config, PgConfigStore(app_engine))
     if empty:  # only the first load: an existing database keeps its tickets as they are
         from scripts.seed import sample_states
 

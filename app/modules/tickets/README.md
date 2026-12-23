@@ -13,7 +13,7 @@ With `DATABASE_URL` the routes run the real lifecycle in `service.py` (state eng
 
 `webhook.py` checks the `ticket.created` signature and queues `triage_ticket`; it is not mounted on a URL yet (the path is not in the contract).
 
-Needs config values set by the admin: `approval.cost_threshold`, `approval.timer_minutes_by_priority`, `offer.expiry_minutes` (no defaults; D-102).
+Needs config values set by the admin: `approval.cost_threshold`, `approval.timer_minutes_by_priority`, (no defaults; D-102). How long an offer stays open is `offer.expiry_minutes_by_priority`.
 
 ## How to run
 ```

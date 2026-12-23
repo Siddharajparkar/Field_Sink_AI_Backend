@@ -130,7 +130,7 @@ def test_triage_finds_the_fault_through_the_knowledge_base(api, monkeypatch):  #
                       {"r": f"rc-{fid}", "f": fid, "d": cause})
     url = engine.url.render_as_string(hide_password=False)
     assert load_fault_records(engine, url, registry.get_adapter("embedder")) == 2
-    config, _, _ = make_config(offer__expiry_minutes=30, approval__cost_threshold=100000,
+    config, _, _ = make_config(approval__cost_threshold=100000,
                                approval__timer_minutes_by_priority={"high": 60, "medium": 240},
                                estimate__labour_rate_per_hour=1000)
     monkeypatch.setattr(deps, "get_engine", lambda: engine)

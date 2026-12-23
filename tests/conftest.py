@@ -74,3 +74,18 @@ def scratch_db(admin_url):
     finally:
         with psycopg.connect(admin_url, autocommit=True) as conn:
             conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name)))
+
+
+@pytest.fixture(autouse=True)
+def _no_open_ticket_limits(request, monkeypatch):
+    """Most tests raise several tickets on one machine; the open-ticket limits (B4) apply only where a test asks for
+    the fixture `real_open_limits`."""
+    if "real_open_limits" not in request.fixturenames:
+        from app.modules.tickets import service
+
+        monkeypatch.setattr(service, "open_limits", lambda: (1000, 1000))
+
+
+@pytest.fixture
+def real_open_limits():
+    return None

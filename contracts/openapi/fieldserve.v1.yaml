@@ -3,7 +3,7 @@ info:
   title: FieldServe AI API
   version: 1.0.0
   x-contract-id: C1
-  x-contract-version: 2.1.0
+  x-contract-version: 2.2.0
   description: |
     Contract C1. Build against this file, not against another person's code.
     Rules: every error is RFC 7807 (application/problem+json); every write accepts
@@ -69,6 +69,30 @@ paths:
       x-roles: [customer, engineer, lead]
       parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/LoginRequest"}}}}
+      responses:
+        "200": {description: "Tokens, or when a passkey must still be confirmed: mfa_required with an mfa_token.", content: {application/json: {schema: {$ref: "#/components/schemas/LoginResult"}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+  /auth/passkey/options:
+    post:
+      tags: [auth]
+      operationId: passkeyOptions
+      summary: What the authenticator must sign (or register) for the second step
+      security: []
+      x-roles: [customer, engineer, lead]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PasskeyOptionsRequest"}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/PasskeyOptions"}}}}
+        "401": {$ref: "#/components/responses/Problem"}
+  /auth/passkey/verify:
+    post:
+      tags: [auth]
+      operationId: passkeyVerify
+      summary: The authenticator's answer; the session starts here
+      security: []
+      x-roles: [customer, engineer, lead]
+      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/PasskeyVerifyRequest"}}}}
       responses:
         "200": {$ref: "#/components/responses/TokenResponse"}
         "401": {$ref: "#/components/responses/Problem"}
@@ -144,6 +168,14 @@ paths:
 
   # ---------------- Customer chat ----------------
   /chat/threads:
+    get:
+      tags: [chat]
+      operationId: listChatThreads
+      summary: The customer's earlier conversations (history). A new chat starts empty; call this only when history is opened.
+      x-roles: [customer]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ChatThreadPage"}}}}
     post:
       tags: [chat]
       operationId: createChatThread
@@ -246,6 +278,7 @@ paths:
       requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Feedback"}}}}
       responses:
         "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/Feedback"}}}}
+        "409": {$ref: "#/components/responses/Problem"}
 
   # ---------------- Approvals ----------------
   /approvals:
@@ -273,9 +306,18 @@ paths:
       tags: [engineer]
       operationId: listEngineerJobs
       x-roles: [engineer]
-      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}, {name: scope, in: query, description: "open: still to do. solved: closed jobs, the engineer's history. all: both (default).", schema: {type: string, enum: [all, open, solved]}}]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/WorkOrderPage"}}}}
+  /engineer/calendar:
+    get:
+      tags: [engineer]
+      operationId: getEngineerCalendar
+      summary: The engineer's accepted jobs by day, with the jobs that have no visit time yet
+      x-roles: [engineer]
+      parameters: [{name: start, in: query, schema: {type: string, format: date}}, {name: end, in: query, schema: {type: string, format: date}}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/EngineerCalendar"}}}}
   /engineer/jobs/{id}/visit-pack:
     get:
       tags: [engineer]
@@ -298,7 +340,72 @@ paths:
       operationId: rejectOffer
       x-roles: [engineer]
       parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
-      requestBody: {required: false, content: {application/json: {schema: {$ref: "#/components/schemas/OfferReject"}}}}
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/OfferReject"}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Offer"}}}}
+  /engineer/decline-categories:
+    get:
+      tags: [engineer]
+      operationId: listDeclineCategories
+      x-roles: [engineer]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/DeclineCategories"}}}}
+  /engineer/hold-categories:
+    get:
+      tags: [engineer]
+      operationId: listHoldCategories
+      x-roles: [engineer]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/DeclineCategories"}}}}
+  /engineer/jobs/{id}/hold:
+    post:
+      tags: [engineer]
+      operationId: holdJob
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/OfferReject"}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/WorkOrder"}}}}
+  /engineer/jobs/{id}/resume:
+    post:
+      tags: [engineer]
+      operationId: resumeJob
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/WorkOrder"}}}}
+  /engineer/jobs/{id}/hand-back:
+    post:
+      tags: [engineer]
+      operationId: handBackJob
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/OfferReject"}}}}
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/WorkOrder"}}}}
+  /lead/reassignments:
+    get:
+      tags: [lead]
+      operationId: listReassignments
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/ReassignmentPage"}}}}
+  /lead/tickets/{id}/engineers:
+    get:
+      tags: [lead]
+      operationId: listEligibleEngineers
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/EligibleEngineers"}}}}
+  /lead/tickets/{id}/reassign:
+    post:
+      tags: [lead]
+      operationId: reassignTicket
+      x-roles: [lead]
+      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [engineer_id, reason], properties: {engineer_id: {type: string}, reason: {type: string}}}}}}
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Offer"}}}}
   /engineer/jobs/{id}/start:
@@ -974,6 +1081,35 @@ components:
       required: [role]
       properties:
         role: {type: string, description: "Role name (roles are data). Default roles: customer, engineer, lead."}
+    LoginResult:
+      type: object
+      description: "Either the tokens (access_token...) or, when a passkey must still be confirmed, mfa_required with an mfa_token."
+      properties:
+        access_token: {type: string}
+        token_type: {type: string, enum: [bearer]}
+        expires_in: {type: integer}
+        role: {type: string}
+        mfa_required: {type: boolean}
+        mfa_token: {type: string, description: "Short-lived. Give it to /auth/passkey/options."}
+        enroll: {type: boolean, description: "True when the person has no passkey yet and must register one now."}
+    PasskeyOptionsRequest:
+      type: object
+      required: [mfa_token]
+      properties:
+        mfa_token: {type: string}
+    PasskeyOptions:
+      type: object
+      required: [step_token, kind, options]
+      properties:
+        step_token: {type: string}
+        kind: {type: string, enum: [register, authenticate]}
+        options: {type: object, description: "WebAuthn creation or request options (JSON form)."}
+    PasskeyVerifyRequest:
+      type: object
+      required: [step_token, credential]
+      properties:
+        step_token: {type: string}
+        credential: {type: object, description: "The authenticator's answer, with binary fields base64url encoded."}
     TokenResponse:
       type: object
       required: [access_token, token_type, expires_in, role]
@@ -991,6 +1127,7 @@ components:
         name: {type: string}
         email: {type: string, nullable: true}
         phone: {type: string, nullable: true}
+        engineer_id: {type: string, nullable: true}
         permissions: {type: array, items: {type: string}}
     UserWrite:
       type: object
@@ -1058,6 +1195,19 @@ components:
         ticket_id: {type: string, nullable: true}
         language: {type: string}
         created_at: {type: string, format: date-time}
+    ChatThreadSummary:
+      type: object
+      required: [thread_id, created_at, messages]
+      properties:
+        thread_id: {type: string}
+        ticket_id: {type: string, nullable: true}
+        created_at: {type: string, format: date-time}
+        messages: {type: integer}
+        first_message: {type: string, description: "The customer's first words, shortened"}
+    ChatThreadPage:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/ChatThreadSummary"}}}}
     ChatMessageCreate:
       type: object
       required: [text]
@@ -1205,8 +1355,34 @@ components:
         est_cost: {type: number}
         est_hours: {type: number}
         scheduled_at: {type: string, format: date-time, nullable: true}
+        summary: {type: string, description: "What the ticket is about"}
         offer_id: {type: string, description: "Set when the job is offered to this engineer and not yet answered. Use it to accept or reject."}
         offer_expires_at: {type: string, format: date-time}
+    CalendarJob:
+      type: object
+      required: [wo_id, ticket_id, status]
+      properties:
+        wo_id: {type: string}
+        ticket_id: {type: string}
+        status: {type: string}
+        summary: {type: string, nullable: true}
+        priority: {type: string, nullable: true}
+        serial_no: {type: string, nullable: true}
+        address: {type: string, nullable: true}
+        scheduled_at: {type: string, format: date-time, nullable: true}
+    EngineerCalendar:
+      type: object
+      required: [days, unscheduled]
+      properties:
+        days:
+          type: array
+          items:
+            type: object
+            required: [date, jobs]
+            properties:
+              date: {type: string, format: date}
+              jobs: {type: array, items: {$ref: "#/components/schemas/CalendarJob"}}
+        unscheduled: {type: array, items: {$ref: "#/components/schemas/CalendarJob"}}
     EngineerProfile:
       type: object
       required: [engineer_id, name, certifications, products, open_jobs]
@@ -1342,8 +1518,63 @@ components:
         expires_at: {type: string, format: date-time, nullable: true}
     OfferReject:
       type: object
+      required: [category, reason]
       properties:
-        reason: {type: string}
+        category: {type: string, description: "One of GET /engineer/decline-categories."}
+        reason: {type: string, minLength: 1, maxLength: 500}
+    EligibleEngineers:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [engineer_id]
+            properties:
+              engineer_id: {type: string}
+              name: {type: string, nullable: true}
+              free_from: {type: string, format: date-time, nullable: true}
+              distance_km: {type: number, nullable: true}
+              open_jobs: {type: integer}
+              same_fault_jobs: {type: integer}
+              declined_recently: {type: integer}
+              expired_recently: {type: integer}
+    DeclineCategories:
+      type: object
+      required: [categories]
+      properties:
+        categories: {type: array, items: {type: string}}
+    Reassignment:
+      type: object
+      required: [ticket_id, summary, status, offers]
+      properties:
+        ticket_id: {type: string}
+        summary: {type: string}
+        status: {type: string}
+        priority: {type: string, nullable: true}
+        offers:
+          type: array
+          items:
+            type: object
+            required: [offer_id, engineer_id, status]
+            properties:
+              offer_id: {type: string}
+              engineer_id: {type: string}
+              engineer_name: {type: string, nullable: true}
+              status: {type: string}
+              category: {type: string, nullable: true}
+              reason: {type: string, nullable: true}
+              chosen_why: {type: string, nullable: true}
+              created_at: {type: string, format: date-time, nullable: true}
+              ended_at: {type: string, format: date-time, nullable: true}
+              expires_at: {type: string, format: date-time, nullable: true}
+    ReassignmentPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/Reassignment"}}
+        next_cursor: {type: string, nullable: true}
     VisitPack:
       type: object
       required: [wo_id, procedure, parts, tools, est_hours]
@@ -1530,7 +1761,7 @@ components:
       required: [times, past_repairs, worked, failed, already_tried]
       properties:
         times: {type: integer, description: earlier closed jobs with this fault}
-        past_repairs: {type: array, items: {type: object, properties: {fix: {type: string}, hours: {type: number, nullable: true}, closed_at: {type: string, nullable: true}}}}
+        past_repairs: {type: array, items: {type: object, properties: {fix: {type: string}, hours: {type: number, nullable: true}, closed_at: {type: string, nullable: true}, ticket_id: {type: string, nullable: true}, wo_id: {type: string, nullable: true}, problem: {type: string, nullable: true}, engineer_name: {type: string, nullable: true, description: who did the repair}, root_cause: {type: string, nullable: true}, serial_no: {type: string, nullable: true}, parts_used: {type: array, items: {type: string}}}}}
         worked: {type: array, items: {type: object, properties: {case_id: {type: string}, fix: {type: string}, successes: {type: integer}, failures: {type: integer}, occurrences: {type: integer}, caution: {type: boolean}, confidence: {type: number}}}}
         failed: {type: array, items: {type: object, properties: {fix: {type: string}, note: {type: string}}}}
         already_tried: {type: array, items: {type: object, properties: {fix: {type: string}, note: {type: string}}}}
@@ -1696,9 +1927,9 @@ components:
       properties:
         notification_id: {type: string}
         user_id: {type: string}
-        kind: {type: string, enum: [ticket_done, approval_needed, escalation, ticket_created, ticket_resolved, job_assigned, job_done, review.requested]}
+        kind: {type: string, enum: [ticket_done, approval_needed, escalation, ticket_created, ticket_resolved, job_assigned, job_done, review.requested, job_on_hold, job_resumed]}
         text: {type: string}
-        payload: {type: object}
+        payload: {type: object, description: "ticket_id (and wo_id, when a work order exists) when the notice is about a ticket: open it when the notice is tapped."}
         read: {type: boolean}
         created_at: {type: string, format: date-time}
     NotificationCreate:
@@ -1706,7 +1937,7 @@ components:
       required: [user_id, kind, text]
       properties:
         user_id: {type: string}
-        kind: {type: string, enum: [ticket_done, approval_needed, escalation, ticket_created, ticket_resolved, job_assigned, job_done, review.requested]}
+        kind: {type: string, enum: [ticket_done, approval_needed, escalation, ticket_created, ticket_resolved, job_assigned, job_done, review.requested, job_on_hold, job_resumed]}
         text: {type: string}
         payload: {type: object}
     NotificationPage:

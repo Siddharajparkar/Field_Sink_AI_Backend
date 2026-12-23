@@ -46,7 +46,7 @@ def test_budget_fallback_skips_when_already_on_mini(monkeypatch):
         def get(self, key):
             return {"agents.mini_model": "fsai-slm"}.get(key)
 
-    monkeypatch.setattr(budget, "over_limit", lambda tid: "today")
+    monkeypatch.setattr(budget, "over_limit", lambda tid, graph=None: "today")
     monkeypatch.setattr(budget, "tell_leads", lambda w: None)
     monkeypatch.setattr(tracing, "get_config_service", StubConfig)
     tracer = MemoryAgentTracer()
@@ -69,7 +69,7 @@ def test_budget_fallback_switches_to_mini_when_on_main(monkeypatch):
         def get(self, key):
             return {"agents.mini_model": "fsai-slm"}.get(key)
 
-    monkeypatch.setattr(budget, "over_limit", lambda tid: "today")
+    monkeypatch.setattr(budget, "over_limit", lambda tid, graph=None: "today")
     monkeypatch.setattr(budget, "tell_leads", lambda w: None)
     monkeypatch.setattr(tracing, "get_config_service", StubConfig)
     tracer = MemoryAgentTracer()

@@ -1,7 +1,7 @@
 # Contract C5. Every business value is a key here: type, bounds, default, owner.
 # default: null with todo: TODO-M1 means the plan gives no number. M1 decides. Nothing is invented.
 contract_id: C5
-version: 2.1.0
+version: 2.2.0
 keys:
   # ---- money and approvals ----
   approval.cost_threshold:
@@ -14,8 +14,20 @@ keys:
     {type: object, default: null, owner: M3, todo: TODO-M1}
   priority.policy:
     {type: object, default: null, owner: M3, todo: TODO-M1, note: "Rules that turn fault severity and contract into a priority."}
-  offer.expiry_minutes:
-    {type: integer, min: 1, max: null, default: null, owner: M3, todo: TODO-M1, note: "How long an engineer has to accept an offer."}
+  offer.expiry_minutes_by_priority:
+    {type: object, default: {critical: 60, high: 1440, medium: 1440, low: 1440}, owner: M3, note: "How long an engineer has to accept an offer before it goes to another engineer."}
+  offer.reminder_minutes_before:
+    {type: integer, min: 0, max: null, default: 30, owner: M3, note: "The engineer is reminded this long before an offer runs out. 0 sends no reminder."}
+  tickets.max_open_per_fault:
+    {type: integer, min: 1, max: null, default: 1, owner: M3, note: "Open tickets one machine may have for the same fault. A report with no fault named counts as the same fault."}
+  tickets.max_open_per_customer:
+    {type: integer, min: 1, max: null, default: 10, owner: M3, note: "Open tickets one customer may have at a time."}
+  history.shown:
+    {type: integer, min: 1, max: 100, default: 20, owner: M1, note: "How many earlier repairs of the same fault the 'seen before' list shows."}
+  hold.categories:
+    {type: array, default: ["waiting for a part", "waiting for customer access", "safety concern", "waiting for another team", "other"], owner: M3, note: "What an engineer picks when putting a job on hold, next to the reason in their own words."}
+  decline.categories:
+    {type: array, default: ["busy", "too far", "not my skill", "on leave or unwell", "parts not available", "other"], owner: M3, note: "What an engineer picks when declining or handing back a job, next to the reason in their own words."}
 
   # ---- priority and visit pack ----
   priority.high_hours_left:
@@ -45,8 +57,8 @@ keys:
     {type: number, min: 0.25, max: 24, default: 2, owner: M2, note: "Length of a job that has no estimate."}
   assignment.max_offers:
     {type: integer, min: 1, max: 20, default: 3, owner: M2, note: "Engineers asked before the job goes to the lead."}
-  assignment.rank_order:
-    {type: array, default: ["day", "open_jobs", "distance_km"], owner: M2, note: "What decides between qualified engineers, first to last."}
+  assignment.ai_max_retries:
+    {type: integer, min: 0, max: 5, default: 2, owner: M3, note: "Extra tries when the assignment model gives no usable choice; then the lead decides."}
 
   # ---- review ----
   review.deadline_hours:
@@ -57,6 +69,30 @@ keys:
     {type: number, unit: currency, min: 0, max: null, default: null, owner: M2, todo: TODO-M1, note: "Price of one repair hour. Without it Triage sends the ticket to the lead."}
   estimate.max_retries:
     {type: integer, min: 0, max: null, default: 2, owner: M3, note: "Maximum estimate retries from decision D-048."}
+  estimate.max_tool_rounds:
+    {type: integer, min: 2, max: 20, default: 8, owner: M3, note: "How many calculator rounds the model may use to work out one estimate (decision D-020)."}
+  bot.rate_limit:
+    {type: object, default: {per_minute: 10, per_day: 200}, owner: M1, note: "Messages one user may send the assistants."}
+  bot.block_pause:
+    {type: object, default: {blocked: 3, window_minutes: 10, pause_minutes: 15}, owner: M1, note: "After this many blocked messages the user's assistant is paused."}
+  bot.limit_replies:
+    {type: object, default: {rate: "You have sent too many messages. Please try again shortly.", paused: "The assistant is paused for you for a short while.", busy: "The safety check is busy. Please send your message again in a moment."}, owner: M1, note: "What the user reads when limited, or when the safety check could not be asked."}
+  bot.refusals_engineer:
+    {type: object, default: {other_ticket: "I can only help with the ticket you have selected.", other_product: "I can only help with the machine on this ticket.", unknown_code: "That error code is not listed for this machine.", restricted: "I can't share that.", unrelated: "I can only help with this job."}, owner: M1, note: "The engineer Copilot's one-line refusals."}
+  bot.refusals_customer:
+    {type: object, default: {other_ticket: "I can only discuss your own tickets and equipment.", other_product: "I can only help with the equipment registered to you.", unknown_code: "That error code is not listed for your equipment.", restricted: "I can't share that.", unrelated: "I can only help with your equipment and tickets."}, owner: M1, note: "The customer assistant's one-line refusals."}
+  copilot.history_messages:
+    {type: integer, min: 0, max: 40, default: 10, owner: M1, note: "How many earlier messages of the conversation the Copilot reads when it answers."}
+  auth.passkey_mode:
+    {type: string, default: "off", owner: M2, note: "Second step after the password. off: password only. optional: a user who registered a passkey must use it. required: everyone; a user with none registers one at the next sign-in."}
+  auth.passkey_rp_id:
+    {type: string, default: "localhost", owner: M2, note: "The site name a passkey is tied to: the domain of the web address people use (no port, no https://). A passkey made for one value does not work for another."}
+  auth.passkey_rp_name:
+    {type: string, default: "FieldServe AI", owner: M2, note: "The name the browser shows when it asks for a passkey."}
+  auth.passkey_origins:
+    {type: array, default: ["http://localhost:5173", "http://localhost:5174", "http://127.0.0.1:5173", "http://127.0.0.1:5174"], owner: M2, note: "The exact web addresses (with https:// and port) the sign-in page is opened from."}
+  auth.passkey_step_minutes:
+    {type: integer, min: 1, max: 30, default: 5, owner: M2, note: "How long a person has to finish the passkey step after the password."}
   auth.access_token_minutes:
     {type: integer, min: 1, max: 1440, default: 15, owner: M2, note: "Task 113 in the M2 guide says access token 15 min."}
   auth.refresh_token_days:
@@ -78,9 +114,13 @@ keys:
   policy.rules:
     {type: array, default: [{category: safety, words: ["smoke", "on fire", "caught fire", "electric shock", "gas leak", "burning smell", "sparks", "sparking"]}, {category: legal, words: ["lawyer", "legal notice", "legal action", "court case", "compensation"]}], owner: M3, note: "A ticket with any of these words goes to the lead instead of an engineer."}
   agents.mini_model:
-    {type: string, default: "", owner: M1, note: "Cheaper model deployment used once a budget is spent; empty means no model call."}
+    {developer_only: true, type: string, default: "", owner: M1, note: "Cheaper model deployment used once a budget is spent; empty means no model call."}
+  agents.assignment_model:
+    {developer_only: true, type: string, default: "", owner: M1, note: "Model deployment that chooses the engineer; empty means the main chat model."}
+  agents.scope_model:
+    {developer_only: true, type: string, default: "", owner: M1, note: "Model deployment that judges whether an assistant may answer; empty means the main chat model."}
   agents.triage_model:
-    {type: string, default: "", owner: M1, note: "Model deployment for the triage graph; empty means use the main chat model."}
+    {developer_only: true, type: string, default: "", owner: M1, note: "Model deployment for the triage graph; empty means use the main chat model."}
   learning.repeat_fault_days:
     {type: integer, min: 1, max: 365, default: 30, owner: M1, note: "The same fault on the same machine within this many days counts as a repeat."}
   proof.after_photo_required:
@@ -108,13 +148,21 @@ keys:
 
   # ---- budgets ----
   budget.per_ticket:
-    {type: number, min: 0, max: null, default: null, owner: M3, todo: TODO-M1, note: "LLM spend per ticket, then switch to the mini model."}
+    {developer_only: true, type: number, min: 0, max: null, default: null, owner: M3, todo: TODO-M1, note: "LLM spend per ticket, then switch to the mini model."}
   budget.per_day:
-    {type: number, min: 0, max: null, default: null, owner: M3, todo: TODO-M1}
+    {developer_only: true, type: number, min: 0, max: null, default: null, owner: M3, todo: TODO-M1}
+  agents.max_output_tokens:
+    {developer_only: true, type: object, default: {scope: 40, dispatch: 250, intake: 400, assist: 500, copilot: 700, triage: 700}, owner: M3, note: "Longest answer, in tokens, the model may write for each task (the graph's name). A task not listed has no cap."}
+  budget.per_day_by_task:
+    {developer_only: true, type: object, default: {}, owner: M3, note: "LLM spend per day for one task (the graph's name), in the same currency as budget.per_day. A task over its limit uses the mini model or its built-in rules."}
+  assist.history_messages:
+    {type: integer, min: 0, max: 40, default: 6, owner: M1, note: "How many earlier messages the customer assistant reads when it answers."}
+  copilot.history_chars:
+    {type: integer, min: 100, max: 4000, default: 600, owner: M1, note: "How much of each earlier message the Copilot reads."}
   agents.cost_per_1k_input_tokens:
-    {type: number, unit: currency, min: 0, max: null, default: null, owner: M3, todo: TODO-M1, note: "Price of 1,000 input tokens of the chat model, in the same currency as budget.per_day. Without it no AI cost is counted and the budgets do nothing."}
+    {developer_only: true, type: number, unit: currency, min: 0, max: null, default: null, owner: M3, todo: TODO-M1, note: "Price of 1,000 input tokens of the chat model, in the same currency as budget.per_day. Without it no AI cost is counted and the budgets do nothing."}
   agents.cost_per_1k_output_tokens:
-    {type: number, unit: currency, min: 0, max: null, default: null, owner: M3, todo: TODO-M1, note: "Price of 1,000 output tokens of the chat model, in the same currency as budget.per_day."}
+    {developer_only: true, type: number, unit: currency, min: 0, max: null, default: null, owner: M3, todo: TODO-M1, note: "Price of 1,000 output tokens of the chat model, in the same currency as budget.per_day."}
 
   # ---- retrieval, learning and gates ----
   learning.duplicate_similarity_threshold:

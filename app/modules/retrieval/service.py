@@ -350,9 +350,23 @@ def run_search(engine: Engine, ctx: RlsContext, question: str, embedder: Embedde
                              product_id=product_id, doc_types=doc_types)
     if reordering:
         hits = reranker.rerank(question, hits, top_k, product_hint or product_id)
+    hits = _without_orders(hits)
     tier = "hybrid+rewrite" if rewrite and rewrite.rewritten else "hybrid"
     log_search(engine, question, tier, len(hits), int((time.perf_counter() - started) * 1000))
     return SearchResult(hits, query_used, rewrite)
+
+
+def _without_orders(hits: list[Chunk]) -> list[Chunk]:
+    """A passage that tries to give the assistant orders is never used, whoever asked (B3)."""
+    if not hits:
+        return hits
+    from app.providers import registry
+
+    safe = registry.get_adapter("guard").check_documents([h.text for h in hits])
+    for hit, ok in zip(hits, safe, strict=True):
+        if not ok:
+            log.warning("passage %s looks like hidden instructions; left out", hit.chunk_id)
+    return [hit for hit, ok in zip(hits, safe, strict=True) if ok]
 
 
 def search(engine: Engine, ctx: RlsContext, query: str, embedder: EmbedderPort, **kwargs) -> list[Chunk]:

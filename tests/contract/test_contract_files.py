@@ -231,7 +231,7 @@ def test_states_spec():
 # ---------- C5 config registry ----------
 TYPES = {"number": (int, float), "integer": (int,), "string": (str,), "boolean": (bool,),
          "object": (dict,), "array": (list,)}
-ALLOWED_FIELDS = {"type", "unit", "min", "max", "default", "owner", "todo", "note"}
+ALLOWED_FIELDS = {"developer_only", "type", "unit", "min", "max", "default", "owner", "todo", "note"}
 
 
 def test_config_registry():

@@ -16,6 +16,7 @@ from functools import lru_cache
 from sqlalchemy import Engine
 from sqlalchemy import text as sql_text
 
+from app.core import notice_context
 from app.core.deps import on_reset
 from app.modules.auth.service import users_with_role
 from app.modules.notifications.models import Kind, Notification
@@ -33,13 +34,21 @@ class NotificationService:
         self._clock = clock
 
     def create(self, user_id: str, kind: Kind, text: str, payload: dict | None = None) -> Notification:
+        about = notice_context.ticket.get()
+        payload = {**(payload or {}), **({"ticket_id": about} if about and "ticket_id" not in (payload or {}) else {})}
+        if self._engine is not None and payload.get("ticket_id") and "wo_id" not in payload:
+            with self._engine.connect() as conn:  # an engineer's screens are opened by work order
+                wo_id = conn.execute(sql_text("SELECT wo_id FROM svc.work_orders WHERE ticket_id = :t "
+                                              "ORDER BY created_at DESC LIMIT 1"), {"t": payload["ticket_id"]}).scalar()
+            payload = {**payload, **({"wo_id": wo_id} if wo_id else {})}
         note = Notification(notification_id=f"n-{uuid.uuid4().hex[:12]}", user_id=user_id, kind=kind, text=text,
-                            payload=payload or {}, created_at=self._clock())
+                            payload=payload, created_at=self._clock())
         if self._engine is not None:
             with self._engine.begin() as conn:
-                conn.execute(sql_text("INSERT INTO app.notifications (notification_id, user_id, kind, text, created_at) "
-                                  "VALUES (:i, :u, :k, :t, :c)"),
-                             {"i": note.notification_id, "u": user_id, "k": kind, "t": note.text, "c": note.created_at})
+                conn.execute(sql_text("INSERT INTO app.notifications (notification_id, user_id, kind, text, created_at, "
+                                      "payload) VALUES (:i, :u, :k, :t, :c, CAST(:p AS jsonb))"),
+                             {"i": note.notification_id, "u": user_id, "k": kind, "t": note.text, "c": note.created_at,
+                              "p": json.dumps(payload)})
             return note
         with self._lock:
             self._items.append(note)
@@ -51,12 +60,12 @@ class NotificationService:
         return [self.create(u["user_id"], kind, text, payload) for u in users_with_role(role)]
 
     def _rows(self, user_id: str, order: str, unread_only: bool = False, offset: int = 0) -> list[Notification]:
-        sql = ("SELECT notification_id, user_id, kind, text, read_at, created_at FROM app.notifications "
+        sql = ("SELECT notification_id, user_id, kind, text, payload, read_at, created_at FROM app.notifications "
                "WHERE user_id = :u" + (" AND read_at IS NULL" if unread_only else "") +
                f" ORDER BY created_at {order}, notification_id {order} OFFSET :o")
         with self._engine.connect() as conn:
             rows = conn.execute(sql_text(sql), {"u": user_id, "o": offset}).all()
-        return [Notification(notification_id=r.notification_id, user_id=r.user_id, kind=r.kind, text=r.text, payload={},
+        return [Notification(notification_id=r.notification_id, user_id=r.user_id, kind=r.kind, text=r.text, payload=r.payload or {},
                              read=r.read_at is not None, created_at=r.created_at) for r in rows]
 
     def list_for(self, user_id: str, unread_only: bool = False) -> list[Notification]:
