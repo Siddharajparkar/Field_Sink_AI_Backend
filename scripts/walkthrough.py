@@ -27,7 +27,6 @@ def main() -> int:
     ap.add_argument("--base", default="http://127.0.0.1:8000")
     ap.add_argument("--password", default=os.environ.get("SEED_DEMO_PASSWORD"), help="the staff password")
     ap.add_argument("--customer", default="sunil.naidu.westerngateway@example.invalid")
-    ap.add_argument("--phone", default="91-90000-74989")
     ap.add_argument("--lead", default="rohan.deshpande.fieldserve-demo@example.invalid")
     # a real fault code of that customer's machine, so that triage can identify it
     ap.add_argument("--problem", default="64DV-0825 is not working, it shows error E230")
@@ -38,11 +37,11 @@ def main() -> int:
     c = httpx.Client(timeout=30)
 
     def login(email: str, secret: str) -> dict | None:
-        # one form for everyone: the server uses the phone for a customer and the password for staff
-        r = c.post(f"{base}/auth/login", json={"email": email, "password": secret, "phone": secret})
+        # one form for everyone: email or phone, and the password
+        r = c.post(f"{base}/auth/login", json={"identifier": email, "password": secret})
         return {"Authorization": "Bearer " + r.json()["access_token"]} if r.status_code == 200 else None
 
-    cust, lead = login(args.customer, args.phone), login(args.lead, args.password)
+    cust, lead = login(args.customer, args.password), login(args.lead, args.password)
     check("customer and lead log in", bool(cust and lead), "wrong password or phone")
     if not (cust and lead):
         return 1

@@ -9,6 +9,18 @@ jobs:
       type: object
       required: [ticket_id]
       properties: {ticket_id: {type: string}}
+  rework_ticket:
+    description: The customer said a finished job is not fixed. Write the brief of what happened before, triage the ticket again and offer the next round.
+    payload:
+      type: object
+      required: [ticket_id, rework_id]
+      properties: {ticket_id: {type: string}, rework_id: {type: string}}
+  analyse_upload:
+    description: Read a stored photo once (text, codes, what it shows, brightness and sharpness) and save the result.
+    payload:
+      type: object
+      required: [upload_id]
+      properties: {upload_id: {type: string}}
   assign_engineer:
     description: Choose the next engineer for a ticket whose offer was declined, ran out or was handed back.
     payload:

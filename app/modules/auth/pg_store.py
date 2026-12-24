@@ -36,11 +36,18 @@ def get_user(engine: Engine, user_id: str) -> dict | None:
     return _row(row) if row else None
 
 
-def user_by_email(engine: Engine, email: str) -> dict | None:
+def user_by_identifier(engine: Engine, identifier: str) -> dict | None:
+    """The one active user whose email, or phone number, is this text (a phone matches whatever the punctuation).
+
+    Email and phone belong to the same row, so either one finds the same account. Two accounts sharing a phone give
+    no match at all: nobody may sign in as the wrong person."""
+    who = identifier.strip().lower()
+    digits = "".join(ch for ch in who if ch.isalnum())
     with engine.connect() as conn:
-        row = conn.execute(text(f"{_USER} WHERE lower(u.email) = :e AND u.active"),
-                           {"e": email.strip().lower()}).first()
-    return _row(row) if row else None
+        rows = conn.execute(text(
+            f"{_USER} WHERE u.active AND (lower(u.email) = :e OR (:d <> '' AND "
+            "regexp_replace(lower(u.phone), '[^a-z0-9]', '', 'g') = :d)) LIMIT 2"), {"e": who, "d": digits}).all()
+    return _row(rows[0]) if len(rows) == 1 else None
 
 
 def save_user(engine: Engine, data: dict, user_id: str | None = None) -> dict:
@@ -127,8 +134,9 @@ def _hash(token: str) -> str:
 
 
 def _revoke_all(conn, user_id: str) -> None:
-    conn.execute(text("UPDATE app.refresh_tokens SET revoked_at = now() WHERE user_id = :u AND revoked_at IS NULL"),
-                 {"u": user_id})
+    # revoked_at in the past: the reuse grace time (a token spent a moment ago) must not apply to these
+    conn.execute(text("UPDATE app.refresh_tokens SET revoked_at = now() - interval '1 day' "
+                      "WHERE user_id = :u AND revoked_at IS NULL"), {"u": user_id})
 
 
 class PgTokenStore:
@@ -143,9 +151,11 @@ class PgTokenStore:
                 "SELECT :t, user_id, :h, :x FROM app.users WHERE user_id = :u"),
                 {"t": token_id, "u": user_id, "h": _hash(token), "x": expires_at})
 
-    def use(self, token_id: str, user_id: str, token: str) -> bool | None:
-        """Spend a token once. True: good. False: already used or revoked. None: never stored.
-        Using a spent token again (after the grace time) signs the user out everywhere."""
+    def use(self, token_id: str, user_id: str, token: str, grace: timedelta | None = None) -> bool | None:
+        """Spend a token once. True: good. False: revoked, or spent longer ago than the grace time. None: never stored.
+        A token spent a moment ago still works (a reload that cut the answer off, two tabs at once): the browser may
+        not have received the new one. Using a spent token again after the grace time signs the user out everywhere."""
+        grace = REUSE_GRACE if grace is None else grace
         with self.engine.begin() as conn:
             row = conn.execute(text(
                 "SELECT token_hash, revoked_at FROM app.refresh_tokens WHERE token_id = :t AND user_id = :u "
@@ -155,15 +165,16 @@ class PgTokenStore:
             if row.token_hash != _hash(token):
                 return False
             if row.revoked_at is not None:
-                if datetime.now(UTC) - row.revoked_at > REUSE_GRACE:
-                    _revoke_all(conn, user_id)
+                if datetime.now(UTC) - row.revoked_at <= grace:
+                    return True
+                _revoke_all(conn, user_id)
                 return False
             conn.execute(text("UPDATE app.refresh_tokens SET revoked_at = now() WHERE token_id = :t"), {"t": token_id})
         return True
 
     def revoke(self, token_id: str) -> None:
         with self.engine.begin() as conn:
-            conn.execute(text("UPDATE app.refresh_tokens SET revoked_at = coalesce(revoked_at, now()) "
+            conn.execute(text("UPDATE app.refresh_tokens SET revoked_at = now() - interval '1 day' "
                               "WHERE token_id = :t"), {"t": token_id})
 
 
