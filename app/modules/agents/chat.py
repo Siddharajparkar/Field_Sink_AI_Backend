@@ -184,7 +184,8 @@ def _ask_for_a_person(claims: Claims, thread, said: str) -> None:
     about = f" about ticket {thread.ticket_id}" if thread.ticket_id else ""
     try:
         notifications.get_service().notify_role(
-            "lead", "escalation", f"A customer asked to speak to a person{about} (chat {thread.thread_id}): {said[:120]}")
+            "lead", "escalation", f"A customer asked to speak to a person{about} (chat {thread.thread_id}): {said[:120]}",
+            {"thread_id": thread.thread_id, **({"ticket_id": thread.ticket_id} if thread.ticket_id else {})})
     except Exception:
         log.exception("could not tell the leads that a customer wants a person")
 

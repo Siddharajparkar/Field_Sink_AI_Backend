@@ -11,6 +11,7 @@ GRAPHS = {
     "copilot": "app.modules.agents.graphs.copilot.graph",
     "finish_settle": "app.modules.agents.graphs.finish_settle.graph",
     "dispatch": "app.modules.agents.graphs.dispatch.graph",
+    "rework": "app.modules.agents.graphs.rework.graph",
     "scope": "app.modules.agents.graphs.scope.graph",
 }
 

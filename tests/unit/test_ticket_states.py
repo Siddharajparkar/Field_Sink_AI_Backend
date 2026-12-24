@@ -41,7 +41,10 @@ def test_unknown_state_and_skipping_are_refused():
 
 def test_customer_review_moves():
     assert states.move("awaiting_review", "closed", "customer") == "closed"
-    assert states.move("awaiting_review", "in_progress", "customer") == "in_progress"
+    assert states.move("awaiting_review", "triaged", "customer") == "triaged"  # not fixed: the next round starts with triage
+    assert states.move("awaiting_review", "in_progress", "engineer") == "in_progress"
+    with pytest.raises(states.InvalidTransition):  # only the engineer puts a finished job back to work
+        states.move("awaiting_review", "in_progress", "customer")
 
 
 def test_check_spec_finds_problems():

@@ -42,10 +42,8 @@ def test_seed_twice_is_idempotent(cfg, seed_db, monkeypatch):
 
     with psycopg.connect(url) as conn:
         assert dict(conn.execute("SELECT user_id, password_hash FROM app.users").fetchall()) == hashes
-        staff = conn.execute("SELECT count(*) FROM app.users WHERE role <> 'customer' AND password_hash IS NULL")
-        assert staff.fetchone()[0] == 0
-        customers = conn.execute("SELECT count(*) FROM app.users WHERE role = 'customer' AND password_hash IS NOT NULL")
-        assert customers.fetchone()[0] == 0
+        nobody = conn.execute("SELECT count(*) FROM app.users WHERE password_hash IS NULL")  # customers sign in too
+        assert nobody.fetchone()[0] == 0
 
 
 def test_every_required_table_is_in_the_migration(cfg, seed_db):

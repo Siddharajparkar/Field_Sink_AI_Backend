@@ -6,8 +6,10 @@ token" instead of the session; the passkey screen trades it for options, the bro
 verify returns the session. A step token is spent once.
 """
 import json
+import logging
 import uuid
 from datetime import UTC, datetime, timedelta
+from urllib.parse import urlsplit
 
 import jwt
 from fastapi import HTTPException, Response
@@ -31,6 +33,7 @@ from app.core.security import signing_secret
 from app.core.settings import Settings
 from app.modules.auth import service
 
+log = logging.getLogger(__name__)
 _memory: dict[str, dict] = {}  # credential_id -> row, without a database
 _spent: set[str] = set()
 
@@ -130,14 +133,34 @@ def _user(user_id: str) -> dict:
     return user
 
 
-def _relying_party() -> tuple[str, str, list[str]]:
-    return str(_config("auth.passkey_rp_id")), str(_config("auth.passkey_rp_name")), list(_config("auth.passkey_origins"))
+def _relying_party(settings: Settings, origin: str | None = None) -> tuple[str, str, list[str]]:
+    """(site name, display name, the web addresses the sign-in page may be opened from).
+
+    Outside production, a page opened on localhost at any port is accepted, so a dev server that picked another port
+    (5175 because 5173 was busy) still works. In production only the addresses in auth.passkey_origins count."""
+    rp_id, rp_name, origins = str(_config("auth.passkey_rp_id")), str(_config("auth.passkey_rp_name")), list(_config("auth.passkey_origins"))
+    if settings.app_profile != "production" and origin and rp_id == "localhost" and origin not in origins:
+        parts = urlsplit(origin)
+        if parts.scheme in ("http", "https") and parts.hostname == "localhost":
+            origins.append(origin)
+    return rp_id, rp_name, origins
 
 
-def begin(settings: Settings, mfa_token: str) -> dict:
+def reset(user_id: str) -> int:
+    """Forget every passkey of this person; at the next sign-in they register a new one. How many were removed."""
+    if engine := get_engine():
+        with engine.begin() as conn:
+            return conn.execute(text("DELETE FROM app.passkeys WHERE user_id = :u"), {"u": user_id}).rowcount
+    gone = [k for k, c in _memory.items() if c["user_id"] == user_id]
+    for k in gone:
+        del _memory[k]
+    return len(gone)
+
+
+def begin(settings: Settings, mfa_token: str, origin: str | None = None) -> dict:
     data = _read(settings, mfa_token, "mfa")
     user = _user(data["sub"])
-    rp_id, rp_name, _ = _relying_party()
+    rp_id, rp_name, _ = _relying_party(settings, origin)
     existing = credentials_of(user["user_id"])
     minutes = int(_config("auth.passkey_step_minutes"))
     if existing:
@@ -155,12 +178,13 @@ def begin(settings: Settings, mfa_token: str) -> dict:
     return {"step_token": step, "kind": kind, "options": json.loads(options_to_json(options))}
 
 
-def finish(settings: Settings, step_token: str, credential: dict, response: Response) -> dict:
+def finish(settings: Settings, step_token: str, credential: dict, response: Response, cookie: str,
+           origin: str | None = None) -> dict:
     data = _read(settings, step_token, "passkey_step")
     if not _spend(data["jti"]):
         raise HTTPException(401, "This step was already used. Sign in again.")
     user = _user(data["sub"])
-    rp_id, _, origins = _relying_party()
+    rp_id, _, origins = _relying_party(settings, origin)
     challenge = base64url_to_bytes(data["challenge"])
     try:
         if data["kind"] == "register":
@@ -180,6 +204,8 @@ def finish(settings: Settings, step_token: str, credential: dict, response: Resp
             _touch(used["credential_id"], proof.new_sign_count)
     except HTTPException:
         raise
-    except Exception as exc:  # a bad signature, wrong origin, a repeated counter: all the same answer
+    except Exception as exc:  # a bad signature, wrong origin, a repeated counter: all the same answer to the caller
+        log.warning("passkey refused for %s: %s: %s (expected rp_id=%s, origins=%s)", user["user_id"],
+                    type(exc).__name__, exc, rp_id, origins)  # the reason is for the log, never for the caller
         raise HTTPException(401, "The passkey could not be checked") from exc
-    return service.token_response(user, settings, response)
+    return service.token_response(user, settings, response, cookie)

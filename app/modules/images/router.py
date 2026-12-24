@@ -13,6 +13,8 @@ from starlette.datastructures import UploadFile
 from app.core.contract import contract_roles
 from app.core.deps import get_config_service, get_engine
 from app.core.security import Claims
+from app.db.rls import RlsContext, rls_transaction
+from app.jobs.runner import enqueue
 from app.modules.images import checks
 from app.modules.images.access import Viewer
 from app.modules.images.service import ImagesService, UploadError, get_images_service, read_capped
@@ -26,6 +28,8 @@ FORM_OVERHEAD_BYTES = 64 * 1024  # multipart boundaries and the small text field
 CAN_CREATE = Depends(contract_roles("createUpload"))
 CAN_GET = Depends(contract_roles("getUpload"))
 CAN_LINK = Depends(contract_roles("getUploadLink"))
+CAN_FINDINGS = Depends(contract_roles("listPhotoFindings"))
+CAN_CONFIRM = Depends(contract_roles("confirmPhotoReading"))
 SERVICE = Depends(get_images_service)
 
 
@@ -137,6 +141,8 @@ async def create_upload(request: Request, claims: Claims = CAN_CREATE,
                               {"upload_id": record.upload_id, "note": "Photo " + ", ".join(flags)})
         # so that everyone on the ticket sees the photo in its history
         tickets.add_event(engine, ticket_id, "photo.added", {"upload_id": record.upload_id, "kind": record.kind})
+        if get_config_service().get("vision.analyse_on_upload"):  # read in the background: the upload returns at once
+            enqueue(engine, "analyse_upload", {"upload_id": record.upload_id})
     return record.view()
 
 
@@ -156,3 +162,35 @@ def get_upload_link(id: str, claims: Claims = CAN_LINK,
         return service.read_link(_viewer(claims), id)
     except UploadError as exc:
         raise _http(exc) from exc
+
+
+@router.get("/tickets/{id}/photo-findings", operation_id="listPhotoFindings")
+def list_photo_findings(id: str, claims: Claims = CAN_FINDINGS):
+    """What the photos of one ticket show. The photo policy decides what each caller may see."""
+    if (engine := get_engine()) is None:
+        return {"items": []}
+    with rls_transaction(engine, RlsContext.from_claims(claims)) as conn:
+        rows = conn.execute(text(
+            "SELECT upload_id, adapter, status, caption, ocr_text, error_codes, unknown_codes, model, tags, quality, "
+            "model_matches, confirmed FROM app.upload_analysis WHERE ticket_id = :t ORDER BY created_at"), {"t": id}).all()
+    # the text on the photo and which service read it stay with the staff; a customer sees what it shows and the codes
+    staff = claims.role != "customer"
+    return {"items": [{"upload_id": r.upload_id, "status": r.status, "caption": r.caption, "error_codes": r.error_codes,
+                       "unknown_codes": r.unknown_codes, "model": r.model, "tags": r.tags, "quality": r.quality,
+                       "model_matches": r.model_matches if staff else None, "confirmed": r.confirmed,
+                       **({"text": r.ocr_text, "adapter": r.adapter} if staff else {})} for r in rows]}
+
+
+@router.post("/uploads/{id}/reading", operation_id="confirmPhotoReading")
+def confirm_photo_reading(id: str, body: dict, claims: Claims = CAN_CONFIRM):
+    """The customer's answer to "is this what your machine shows?". A "no" keeps the reading out of triage."""
+    if not isinstance(body.get("confirmed"), bool):
+        raise HTTPException(422, "confirmed must be true or false")
+    if (engine := get_engine()) is None:
+        raise HTTPException(404, "No reading for this photo")
+    with rls_transaction(engine, RlsContext.from_claims(claims)) as conn:
+        done = conn.execute(text("UPDATE app.upload_analysis SET confirmed = :c WHERE upload_id = :u"),
+                            {"c": body["confirmed"], "u": id}).rowcount
+    if not done:
+        raise HTTPException(404, "No reading for this photo")
+    return {"upload_id": id, "confirmed": body["confirmed"]}

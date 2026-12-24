@@ -4,13 +4,17 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
-from app.core.contract import guard
+from app.core.audit import AuditEntry
+from app.core.contract import contract_roles, guard
+from app.core.deps import get_audit_writer
 from app.core.fixtures import cursor_param, limit_param, paginate
-from app.modules.auth import service
+from app.core.security import Claims
+from app.modules.auth import passkeys, service
 from app.modules.auth.pg_store import Duplicate
 from app.modules.auth.rbac import require_permission
 
 ADMIN_USERS = "admin.users"
+RESET_ROLES = contract_roles("resetPasskeys")
 router = APIRouter(tags=["admin"])
 
 
@@ -63,6 +67,17 @@ def update_user(id: str, body: UserWrite):
         raise HTTPException(404, f"Unknown user: {id}")
     _check_role(body.role)
     return service.me_view(_save(service.save_user, body.model_dump(exclude_unset=True), user_id=id))
+
+
+@router.delete("/admin/users/{id}/passkeys", operation_id="resetPasskeys", dependencies=admin("resetPasskeys"))
+def reset_passkeys(id: str, claims: Claims = Depends(RESET_ROLES)):
+    """The person lost the device that holds their passkey: they register a new one at the next sign-in."""
+    if service.get_user(id) is None:
+        raise HTTPException(404, f"Unknown user: {id}")
+    removed = passkeys.reset(id)
+    get_audit_writer().write(AuditEntry(actor=claims.sub, action="auth.passkeys_reset", entity=id, before={"passkeys": removed},
+                                        after={"passkeys": 0}, inverse_op=None))
+    return {"user_id": id, "removed": removed}
 
 
 @router.get("/admin/certifications", operation_id="listCertifications", dependencies=admin("listCertifications"))

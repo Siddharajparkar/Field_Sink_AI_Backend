@@ -128,7 +128,7 @@ def prepare(url: str, keys: dict, reseed: bool, reset_passwords: bool) -> tuple[
             backfill_required_certificates(url)
         with admin.begin() as conn:  # on your own server a password that is already set is left alone
             # a hash the auth module cannot read (the old seed fallback wrote base64) is replaced as well
-            conn.execute(text("UPDATE app.users SET password_hash = :h WHERE role <> 'customer' "
+            conn.execute(text("UPDATE app.users SET password_hash = :h WHERE active "
                               "AND (:reset OR password_hash IS NULL "
                               "OR password_hash !~ '^scrypt[$][0-9]+[$][0-9]+[$][0-9]+[$][0-9a-f]+[$][0-9a-f]+$')"),
                          {"h": hash_password(keys["staff_password"]), "reset": reset_passwords})
@@ -172,10 +172,10 @@ def prepare(url: str, keys: dict, reseed: bool, reset_passwords: bool) -> tuple[
         if not os.environ.get(name):
             env[name] = value
     info = (f"customers {counts[0]}, equipment {counts[1]}, tickets {counts[2]}, users {counts[3]}\n"
-            f"customer login : {customer.email}   phone: {customer.phone}\n"
+            f"customer login : {customer.email} or {customer.phone}  (same password as staff)\n"
             f"lead login     : {lead}\n"
             f"engineer login : {engineer}\n"
-            f"staff password : {keys['staff_password'] if reset_passwords else '(SEED_DEMO_PASSWORD)'}\n"
+            f"demo password  : {keys['staff_password'] if reset_passwords else '(SEED_DEMO_PASSWORD)'}\n"
             f"try in chat    : {customer.serial_no} is not working")
     return env, info
 

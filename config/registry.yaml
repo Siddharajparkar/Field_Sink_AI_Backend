@@ -95,6 +95,10 @@ keys:
     {type: integer, min: 1, max: 30, default: 5, owner: M2, note: "How long a person has to finish the passkey step after the password."}
   auth.access_token_minutes:
     {type: integer, min: 1, max: 1440, default: 15, owner: M2, note: "Task 113 in the M2 guide says access token 15 min."}
+  auth.session_per_tab:
+    {type: boolean, default: true, owner: M2, note: "One sign-in per browser tab. Each tab sends its own id in the X-Session-Tab header and gets its own refresh cookie, so a customer, an engineer and a lead can be signed in side by side in one browser. Off: one shared cookie."}
+  auth.refresh_reuse_grace_seconds:
+    {type: integer, min: 0, max: 120, default: 10, owner: M2, note: "A refresh token that was spent this many seconds ago still works once more: a reload can cut the answer off before the browser keeps the new token, and two tabs can refresh together. Later reuse signs the user out everywhere."}
   auth.refresh_token_days:
     {type: integer, min: 1, max: 365, default: 7, owner: M2, note: "Task 113 in the M2 guide says refresh 7 d."}
   auth.lockout_attempts:
@@ -117,6 +121,8 @@ keys:
     {developer_only: true, type: string, default: "", owner: M1, note: "Cheaper model deployment used once a budget is spent; empty means no model call."}
   agents.assignment_model:
     {developer_only: true, type: string, default: "", owner: M1, note: "Model deployment that chooses the engineer; empty means the main chat model."}
+  agents.rework_model:
+    {developer_only: true, type: string, default: "", owner: M1, note: "Model deployment that writes the brief of a reopened ticket; empty means the main chat model."}
   agents.scope_model:
     {developer_only: true, type: string, default: "", owner: M1, note: "Model deployment that judges whether an assistant may answer; empty means the main chat model."}
   agents.triage_model:
@@ -152,9 +158,13 @@ keys:
   budget.per_day:
     {developer_only: true, type: number, min: 0, max: null, default: null, owner: M3, todo: TODO-M1}
   agents.max_output_tokens:
-    {developer_only: true, type: object, default: {scope: 40, dispatch: 250, intake: 400, assist: 500, copilot: 700, triage: 700}, owner: M3, note: "Longest answer, in tokens, the model may write for each task (the graph's name). A task not listed has no cap."}
+    {developer_only: true, type: object, default: {scope: 40, dispatch: 250, intake: 400, assist: 500, copilot: 700, triage: 700, rework: 600}, owner: M3, note: "Longest answer, in tokens, the model may write for each task (the graph's name). A task not listed has no cap."}
   budget.per_day_by_task:
     {developer_only: true, type: object, default: {}, owner: M3, note: "LLM spend per day for one task (the graph's name), in the same currency as budget.per_day. A task over its limit uses the mini model or its built-in rules."}
+  rework.max_rounds:
+    {type: integer, min: 0, max: 10, default: 2, owner: M1, note: "How many times a customer may say the fix did not work and have the ticket assigned again. After that the ticket goes to the lead. 0 sends it to the lead at once."}
+  rework.context_chars:
+    {type: integer, min: 200, max: 8000, default: 1800, owner: M1, note: "How much of the earlier rounds (visit notes, customer words, brief) the Copilot and the assignment model read."}
   assist.history_messages:
     {type: integer, min: 0, max: 40, default: 6, owner: M1, note: "How many earlier messages the customer assistant reads when it answers."}
   copilot.history_chars:
@@ -221,5 +231,17 @@ keys:
     {type: boolean, default: false, owner: M1}
   flags.fastpath_enabled:
     {type: boolean, default: true, owner: M1, note: "A proven earlier case is suggested first (tasks 630 to 634)."}
+  vision.analyse_on_upload:
+    {type: boolean, default: true, owner: M1, note: "Read every photo once, in the background, as soon as it is stored."}
+  vision.max_per_ticket:
+    {type: integer, min: 1, max: 100, default: 10, owner: M1, note: "Most photos read for one ticket (a limit on service calls)."}
+  vision.fallback:
+    {type: boolean, default: true, owner: M1, note: "When Azure AI Vision cannot read a photo, the chat model reads it instead."}
+  vision.safety_check:
+    {type: boolean, default: true, owner: M1, note: "Content Safety looks at a photo before it is stored."}
+  vision.min_brightness:
+    {type: number, min: 0, max: 255, default: 35, owner: M1, note: "A photo with a lower average brightness is called dark."}
+  vision.min_sharpness:
+    {type: number, min: 0, max: 5000, default: 15, owner: M1, note: "A photo with less edge detail than this is called blurry."}
   flags.image_similarity:
     {type: boolean, default: true, owner: M5, note: "Copilot shows earlier cases whose photos match (643)."}
