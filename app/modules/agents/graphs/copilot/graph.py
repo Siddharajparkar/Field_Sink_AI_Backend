@@ -34,6 +34,8 @@ def factual_answer(question: str, facts: dict) -> str:
     if not job:
         return ""
     lines = [f"{job.get('model_name') or 'Equipment'} (serial {job.get('serial_no')}): {job['summary']}"]
+    if facts.get("earlier_work"):  # a reopened ticket: what was done before, whatever is asked
+        lines.append("Earlier work on this ticket (the customer says the problem is not solved):\n" + facts["earlier_work"])
     if job.get("description") and _wants(question, "customer", "said", "report", "problem", "detail"):
         lines.append("The customer told us:\n" + job["description"])
     if not fault:

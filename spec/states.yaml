@@ -34,7 +34,9 @@ transitions:
   - {from: scheduled, to: in_progress, by: [engineer]}
   - {from: in_progress, to: awaiting_review, by: [engineer]}
   - {from: awaiting_review, to: closed, by: [customer, system]}   # customer says fixed = yes, or the 48 h review deadline passes (flagged 'no review')
-  - {from: awaiting_review, to: in_progress, by: [customer, engineer]}   # customer says fixed = no: the job is reopened
+  - {from: awaiting_review, to: in_progress, by: [engineer]}   # the engineer takes the job back before the customer answered
+  - {from: awaiting_review, to: triaged, by: [customer, system]}   # customer says fixed = no: the next round is triaged again (rework)
+  - {from: awaiting_review, to: escalated, by: [system]}   # the customer said not fixed once too often (rework.max_rounds)
   - {from: escalated, to: offered, by: [lead]}
   - {from: escalated, to: approved, by: [lead]}
   - {from: escalated, to: cancelled, by: [lead]}

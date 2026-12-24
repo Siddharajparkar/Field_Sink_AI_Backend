@@ -194,7 +194,7 @@ def test_mcp_stubs_are_not_mounted_in_production():
     try:
         ports = register_real_adapters()
         app = create_app(
-            settings=Settings(app_profile="production", adapters=ports, jwt_secret="j")
+            settings=Settings(app_profile="production", adapters=ports, jwt_secret="j", database_url="postgresql://x")
         )
     finally:
         unregister_real_adapters()

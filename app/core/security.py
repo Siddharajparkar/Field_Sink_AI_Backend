@@ -3,6 +3,7 @@
 Access token: short-lived bearer token. Refresh token: httpOnly cookie, never in the body.
 Roles are data (they come from the role store); this file only checks the role named in a token.
 """
+import re
 import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -14,6 +15,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.core.settings import Settings, get_settings
 
 REFRESH_COOKIE = "refresh_token"
+_TAB_ID = re.compile(r"^[A-Za-z0-9]{8,64}$")
 _process_secret = secrets.token_hex(32)
 _bearer = HTTPBearer(auto_error=False)
 
@@ -63,13 +65,27 @@ def token_id_of(settings: Settings, token: str) -> str | None:
         return None
 
 
-def set_refresh_cookie(response: Response, settings: Settings, token: str, max_age_seconds: int) -> None:
-    response.set_cookie(REFRESH_COOKIE, token, max_age=max_age_seconds, httponly=True,
+def refresh_cookie_name(tab: str | None, per_tab: bool) -> str:
+    """The refresh cookie's name. With one session per tab (auth.session_per_tab) each browser tab sends its own random
+    id in X-Session-Tab and gets its own cookie, so a customer, an engineer and a lead can be signed in side by side.
+    No header: the single shared cookie. A header that is not 8 to 64 letters or digits is refused."""
+    if not per_tab or tab is None:
+        return REFRESH_COOKIE
+    if not _TAB_ID.fullmatch(tab):
+        raise HTTPException(400, "X-Session-Tab must be 8 to 64 letters or digits")
+    return f"{REFRESH_COOKIE}_{tab}"
+
+
+def set_refresh_cookie(response: Response, settings: Settings, token: str, max_age_seconds: int,
+                       name: str = REFRESH_COOKIE) -> None:
+    # A tab's cookie is a session cookie: it goes when the browser closes, so closed tabs leave nothing behind.
+    # The token inside it still expires by its own date.
+    response.set_cookie(name, token, max_age=max_age_seconds if name == REFRESH_COOKIE else None, httponly=True,
                         secure=settings.app_profile == "production", samesite="lax", path="/api/v1/auth")
 
 
-def clear_refresh_cookie(response: Response) -> None:
-    response.delete_cookie(REFRESH_COOKIE, path="/api/v1/auth")
+def clear_refresh_cookie(response: Response, name: str = REFRESH_COOKIE) -> None:
+    response.delete_cookie(name, path="/api/v1/auth")
 
 
 def require_roles(*roles: str):
