@@ -53,13 +53,31 @@ def _message(row) -> dict:
 
 
 def create_session(engine: Engine, claims: Claims, wo_id: str | None) -> dict:
+    """The engineer's session for this job. Asked again (another page, another tab, after a sign-in) it returns the
+    same session, so the conversation continues instead of starting empty."""
     if wo_id:
         facts.job_facts(engine, wo_id, claims.engineer_id)  # refuses another engineer's job
     with rls_transaction(engine, RlsContext.from_claims(claims)) as conn:
-        row = conn.execute(text("INSERT INTO app.copilot_sessions (session_id, user_id, wo_id) "
-                                "VALUES (:s, :u, :w) RETURNING *"),
-                           {"s": sortable_id("cs"), "u": claims.sub, "w": wo_id}).first()
+        row = None
+        if wo_id:
+            row = conn.execute(text("SELECT * FROM app.copilot_sessions WHERE user_id = :u AND wo_id = :w "
+                                    "ORDER BY created_at DESC, session_id DESC LIMIT 1"),
+                               {"u": claims.sub, "w": wo_id}).first()
+        if row is None:
+            row = conn.execute(text("INSERT INTO app.copilot_sessions (session_id, user_id, wo_id) "
+                                    "VALUES (:s, :u, :w) RETURNING *"),
+                               {"s": sortable_id("cs"), "u": claims.sub, "w": wo_id}).first()
     return {"session_id": row.session_id, "wo_id": row.wo_id, "created_at": _iso(row.created_at)}
+
+
+def list_messages(engine: Engine, claims: Claims, session_id: str) -> list[dict]:
+    """Everything said in this session, oldest first, so a page that was closed can show the conversation again."""
+    with rls_transaction(engine, RlsContext.from_claims(claims)) as conn:
+        _session(conn, session_id, claims.sub)
+        rows = conn.execute(text("SELECT * FROM app.copilot_messages WHERE session_id = :s "
+                                 "ORDER BY created_at, message_id"), {"s": session_id}).all()
+    return [{**_message(r), **({"actions": actions.for_message(engine, r.message_id)} if r.role == "assistant" else {})}
+            for r in rows]
 
 
 def _session(conn, session_id: str, user_id: str):

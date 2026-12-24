@@ -2,6 +2,7 @@
 
     uv run python -m scripts.run_local_azure                start the backend (`python -m app`)
     uv run python -m scripts.run_local_azure --reseed        the same, with the app's own options
+    uv run python -m scripts.run_local_azure --skip-check    start without the Azure self-check (see scripts/azure_check.py)
 
 For testing the application on your laptop without the Azure database. You sign in once with `az login`. The keys and the
 addresses of the Azure services are read from Key Vault into this process only: nothing is written to disk and no value is
@@ -22,6 +23,7 @@ FROM_VAULT = {  # environment name -> Key Vault secret name
     "AZURE_VISION_ENDPOINT": "azure-vision-endpoint",
     "AZURE_VISION_KEY": "azure-vision-key",
     "AZURE_STORAGE_CONNECTION_STRING": "azure-storage-connection-string",
+    "SEED_DEMO_PASSWORD": "seed-demo-password",  # the demo password of every staff and customer account
 }
 ADAPTERS = {"ADAPTERS__LLM": "azure", "ADAPTERS__EMBEDDER": "azure", "ADAPTERS__GUARD": "azure",
             "ADAPTERS__VISION": "azure", "ADAPTERS__BLOBSTORE": "azure"}
@@ -35,7 +37,11 @@ SETTINGS = {  # not secret; the names of the deployments in the Azure AI resourc
 }
 
 
-def main(argv: list[str]) -> int:
+def load_azure_environment() -> None:
+    """Sign in with `az login`, read the secrets from Key Vault into this process, set the Azure adapters and settings.
+
+    Nothing is written to disk and nothing is printed except the names. A value already in the environment (or .env)
+    wins, so a developer can still point one service somewhere else."""
     from azure.identity import AzureCliCredential
 
     localdb.load_env_file()
@@ -53,6 +59,18 @@ def main(argv: list[str]) -> int:
         os.environ.setdefault(name, value)
     print(f"Key Vault {vault}: {len(loaded)} values loaded into memory ({', '.join(loaded) or 'none needed'}). "
           "Database: local. AI: Azure.", flush=True)
+
+
+def main(argv: list[str]) -> int:
+    load_azure_environment()
+    if "--skip-check" not in argv:
+        from scripts import azure_check
+
+        print("Checking the Azure services (one small call each):", flush=True)
+        if not azure_check.report(azure_check.run()):
+            raise SystemExit("An Azure service did not answer, so the backend was not started. Fix the line marked FAIL, "
+                             "or start with --skip-check to run anyway.")
+    argv = [a for a in argv if a != "--skip-check"]
     from app.__main__ import main as start
 
     return start(argv)

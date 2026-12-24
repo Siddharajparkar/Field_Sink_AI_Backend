@@ -14,7 +14,14 @@ from app.core.contract import operations
 from app.core.deps import get_config_service, get_engine
 from app.core.fixtures import load
 from app.core.passwords import verify_password
-from app.core.security import Claims, make_token, read_token, set_refresh_cookie, token_id_of
+from app.core.security import (
+    REFRESH_COOKIE,
+    Claims,
+    make_token,
+    read_token,
+    set_refresh_cookie,
+    token_id_of,
+)
 from app.core.settings import Settings
 from app.modules.auth import pg_store
 
@@ -32,7 +39,7 @@ def permissions_for(role: str) -> list[str]:
 _lock = threading.Lock()
 _users: dict[str, dict] = {}
 _certs: dict[str, dict] = {}
-_tokens: dict[str, bool] = {}  # memory mode: token id -> still usable
+_tokens: dict[str, datetime | None] = {}  # memory mode: token id -> None while unused, else when it was spent
 _failures: dict[str, list[datetime]] = {}  # failed logins per email, per process
 
 
@@ -126,25 +133,21 @@ def _same_phone(a: str | None, b: str | None) -> bool:
     return bool(digits(a)) and digits(a) == digits(b)
 
 
-def authenticate(email: str, phone: str | None, password: str | None, role: str | None = None,
-                 profile: str = "dev") -> dict | None:
-    """Who is this? Customers: the registered phone AND email together. Staff: email and password. No code (D-023).
+def authenticate(identifier: str, password: str | None, role: str | None = None, profile: str = "dev") -> dict | None:
+    """Who is this? Everyone signs in with their email OR phone number and their password. A second step (passkey)
+    follows when auth.passkey_mode asks for it.
 
     Returns the user or None. Every refusal looks the same to the caller, so nobody can probe which contacts exist.
     Users come from app.users. Without a database they come from the fixtures, and only outside production.
     """
     if engine := get_engine():
-        user = pg_store.user_by_email(engine, email)
+        user = pg_store.user_by_identifier(engine, identifier)
     elif profile == "production":
         return None  # the fixture users must never log in on a real system
     else:
-        user = next((u for u in load("users") if _same_email(u.get("email"), email)), None)
-    is_customer = user is not None and user["role"] == "customer"
-    if is_customer:
-        ok = _same_phone(user.get("phone"), phone)
-        verify_password(password or "", None)  # keep the time the same whatever the role
-    else:
-        ok = verify_password(password or "", (user or {}).get("password_hash"))
+        user = next((u for u in load("users") if _same_email(u.get("email"), identifier)
+                     or _same_phone(u.get("phone"), identifier)), None)
+    ok = verify_password(password or "", (user or {}).get("password_hash"))
     if user is None or not ok or (role is not None and role != user["role"]):
         return None
     return user
@@ -184,16 +187,19 @@ def use_refresh(token: str, settings: Settings) -> dict:
     """Spend a refresh token and return its user. Each token works once; a disabled user is refused."""
     claims = read_token(settings, token, "refresh")
     token_id = token_id_of(settings, token)
+    grace = timedelta(seconds=get_config_service().require("auth.refresh_reuse_grace_seconds"))
     if engine := get_engine():
-        state = pg_store.PgTokenStore(engine).use(token_id or "", claims.sub, token)
+        state = pg_store.PgTokenStore(engine).use(token_id or "", claims.sub, token, grace)
         # never stored: only a dev-login user (no row in app.users) may pass, and never in production
         synthetic = state is None and settings.app_profile != "production" and get_user(claims.sub) is None
         ok = state is True or synthetic
     else:
         with _lock:
-            ok = _tokens.get(token_id or "", False)
-            if ok:
-                _tokens[token_id] = False
+            known = (token_id or "") in _tokens
+            spent = _tokens.get(token_id or "")
+            ok = known and (spent is None or datetime.now(UTC) - spent <= grace)
+            if ok and spent is None:
+                _tokens[token_id] = datetime.now(UTC)
     user = user_from_claims(claims) if ok else None
     if user is None or user.get("active") is False:
         raise HTTPException(401, "Invalid or expired token")
@@ -207,7 +213,7 @@ def revoke_refresh(token: str, settings: Settings) -> None:
         pg_store.PgTokenStore(engine).revoke(token_id)
     else:
         with _lock:
-            _tokens[token_id] = False
+            _tokens[token_id] = datetime.min.replace(tzinfo=UTC)  # long ago: no grace for a signed-out token
 
 
 def user_by_role(role: str) -> dict | None:
@@ -239,7 +245,7 @@ def session_view(user: dict) -> dict:
     return view
 
 
-def token_response(user: dict, settings: Settings, response: Response) -> dict:
+def token_response(user: dict, settings: Settings, response: Response, cookie: str = REFRESH_COOKIE) -> dict:
     """Access token in the body, refresh token only in an httpOnly cookie."""
     config = get_config_service()
     access_minutes = config.require("auth.access_token_minutes")
@@ -253,6 +259,6 @@ def token_response(user: dict, settings: Settings, response: Response) -> dict:
         pg_store.PgTokenStore(engine).add(token_id, claims.sub, refresh, datetime.now(UTC) + lifetime)
     else:
         with _lock:
-            _tokens[token_id] = True
-    set_refresh_cookie(response, settings, refresh, refresh_days * 86400)
+            _tokens[token_id] = None
+    set_refresh_cookie(response, settings, refresh, refresh_days * 86400, cookie)
     return {"access_token": access, "token_type": "bearer", "expires_in": access_minutes * 60, "role": user["role"]}

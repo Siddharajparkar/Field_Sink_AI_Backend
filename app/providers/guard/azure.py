@@ -29,6 +29,24 @@ DEFAULT_RETRIES = 3  # the service answers 429 (Retry-After: 1) when asked too o
 MAX_WAIT_SECONDS = 2.0
 
 
+IMAGE_LIMIT_BYTES = 3_000_000  # the service takes about 4 MB of base64
+
+
+def _for_safety(image: bytes) -> bytes:
+    """A smaller copy of a big picture, for the check only; the stored picture is untouched."""
+    if len(image) <= IMAGE_LIMIT_BYTES:
+        return image
+    import io
+
+    from PIL import Image
+    with Image.open(io.BytesIO(image)) as pic:
+        pic = pic.convert("RGB")
+        pic.thumbnail((1600, 1600))
+        out = io.BytesIO()
+        pic.save(out, "JPEG", quality=80)
+    return out.getvalue()
+
+
 class AzureGuard:
     def __init__(self, client: httpx.Client, endpoint: str, key: str, block_severity: int = DEFAULT_BLOCK_SEVERITY,
                  retries: int = DEFAULT_RETRIES):
@@ -38,9 +56,9 @@ class AzureGuard:
         self.headers = {"Ocp-Apim-Subscription-Key": key, "Content-Type": "application/json"}
         self.block_severity = block_severity
 
-    def _post(self, operation: str, body: dict) -> dict:
+    def _post(self, operation: str, body: dict, kind: str = "text") -> dict:
         for attempt in range(self.retries + 1):
-            resp = self.client.post(f"{self.endpoint}/contentsafety/text:{operation}", params={"api-version": API_VERSION},
+            resp = self.client.post(f"{self.endpoint}/contentsafety/{kind}:{operation}", params={"api-version": API_VERSION},
                                     headers=self.headers, json=body)
             if (resp.status_code == 429 or resp.status_code >= 500) and attempt < self.retries:
                 try:
@@ -66,6 +84,19 @@ class AzureGuard:
             except (httpx.HTTPError, ValueError, KeyError):
                 continue
         return safe
+
+    def check_image(self, image: bytes) -> GuardResult:
+        """Content Safety image analysis (harm categories). Fail closed, like the text check."""
+        import base64
+        try:
+            analysis = self._post("analyze", {"image": {"content": base64.b64encode(_for_safety(image)).decode()},
+                                              "categories": list(CATEGORIES), "outputType": "FourSeverityLevels"},
+                                  kind="image")
+        except (httpx.HTTPError, ValueError, KeyError) as exc:
+            return GuardResult(allowed=False, reasons=[f"guard unavailable: {type(exc).__name__}"])
+        reasons = [f"{i.get('category', 'unknown')} severity {i['severity']}" for i in analysis.get("categoriesAnalysis", [])
+                   if int(i.get("severity", 0)) >= self.block_severity]
+        return GuardResult(allowed=not reasons, reasons=reasons)
 
     def check(self, text: str, *, direction: str = "input") -> GuardResult:
         if direction not in ("input", "output"):
