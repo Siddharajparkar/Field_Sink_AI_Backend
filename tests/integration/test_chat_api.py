@@ -14,6 +14,7 @@ def chat(api):  # noqa: F811
             "INSERT INTO svc.customer_contacts (contact_id, customer_id, name) VALUES ('ct-2','c-2','B')",
             ("INSERT INTO app.users (user_id, role, name, email, phone, contact_id) VALUES "
             "('u-c2','customer','Other','other@example.invalid','9000000009','ct-2')"),
+            "UPDATE app.users SET password_hash = (SELECT password_hash FROM app.users WHERE user_id = 'u-c') WHERE user_id = 'u-c2'",
             "INSERT INTO svc.sites VALUES ('s1','c-1','Pune',18.5,73.8)",
             "INSERT INTO svc.assets (asset_id, site_id, model_id, serial_no) VALUES ('a1','s1','m1','SN-1')",
         ]:
@@ -55,7 +56,7 @@ def test_a_chat_ends_in_one_ticket_queued_for_triage(chat):
 def test_another_customer_cannot_see_or_write_the_thread(chat):
     client, _, _, thread, say = chat
     say("Chiller is not cooling")
-    other = auth(login(client, email="other@example.invalid", phone="9000000009"))
+    other = auth(login(client, identifier="9000000009", password=STAFF["password"]))
     assert client.get(f"{API}/chat/threads/{thread}", headers=other).status_code == 404
     assert client.post(f"{API}/chat/threads/{thread}/messages", headers=other, json={"text": "yes"}).status_code == 404
     assert client.get(f"{API}/chat/threads/{thread}", headers=auth(login(client, **STAFF))).status_code == 403

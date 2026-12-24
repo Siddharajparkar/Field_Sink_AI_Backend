@@ -83,10 +83,10 @@ def booked(conn: Connection, except_wo: str | None, cfg: Rules) -> dict[str, lis
     """Time already taken: the engineer's open work orders and the ones offered to them and not yet answered."""
     rows = conn.execute(text(
         "SELECT engineer_id, scheduled_at, est_hours, wo_id FROM svc.work_orders "
-        "WHERE engineer_id IS NOT NULL AND scheduled_at IS NOT NULL AND status NOT IN ('closed', 'cancelled') "
+        "WHERE engineer_id IS NOT NULL AND scheduled_at IS NOT NULL AND status NOT IN ('closed', 'cancelled', 'reworked') "
         "UNION ALL SELECT o.engineer_id, w.scheduled_at, w.est_hours, w.wo_id FROM app.offers o "
         "JOIN svc.work_orders w ON w.wo_id = o.wo_id "
-        "WHERE o.status = 'pending' AND w.scheduled_at IS NOT NULL AND w.status NOT IN ('closed', 'cancelled')"))
+        "WHERE o.status = 'pending' AND w.scheduled_at IS NOT NULL AND w.status NOT IN ('closed', 'cancelled', 'reworked')"))
     out: dict[str, list[Interval]] = {}
     for r in rows:
         if r.wo_id != except_wo:

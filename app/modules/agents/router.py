@@ -128,7 +128,7 @@ def confirm_copilot_action(id: str, claims: Claims = Depends(CONFIRM)):
     except PermissionError as exc:
         raise HTTPException(403, str(exc)) from exc
 
-COPILOT = {op: contract_roles(op) for op in ("createCopilotSession", "postCopilotMessage", "streamCopilotSession")}
+COPILOT = {op: contract_roles(op) for op in ("createCopilotSession", "listCopilotMessages", "postCopilotMessage", "streamCopilotSession")}
 
 
 def _owned(call):
@@ -155,6 +155,13 @@ def _sample_message(session_id: str) -> dict:
     return {"message_id": "cm-1", "session_id": session_id, "role": "assistant",
             "text": "Switch off power, then clean the condenser coil.", "citations": [citation],
             "safety_verbatim": False}
+
+
+@router.get("/copilot/sessions/{id}/messages", operation_id="listCopilotMessages")
+def list_copilot_messages(id: str, claims: Claims = Depends(COPILOT["listCopilotMessages"])):
+    if engine := get_engine():
+        return {"items": _owned(lambda: copilot.list_messages(engine, claims, id))}
+    return {"items": []}
 
 
 @router.post("/copilot/sessions/{id}/messages", operation_id="postCopilotMessage", status_code=202)

@@ -80,7 +80,7 @@ def raise_ticket(first, answers):
 if not PW:
     sys.exit("Set STAFF_PASSWORD first (the staff password printed when the backend started).")
 db = psycopg.connect(_database_url(), autocommit=True)
-cust = login(email="sunil.naidu.westerngateway@example.invalid", phone="91-90000-74989")
+cust = login(email="sunil.naidu.westerngateway@example.invalid", password=PW)
 lead = login(email="rohan.deshpande.fieldserve-demo@example.invalid", password=PW)
 for k, v in (("assignment.shift_start", "00:00"), ("assignment.shift_end", "23:59")):
     assert req("PUT", f"/admin/config/{k}", lead, key="s" + k, json={"value": v}).status_code == 200

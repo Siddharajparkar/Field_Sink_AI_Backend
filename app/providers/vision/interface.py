@@ -13,6 +13,8 @@ class PhotoReading:
     error_codes: tuple[str, ...] = ()
     model: str | None = None
     visible_text: str = ""
+    caption: str = ""  # one line about the whole picture (Azure only)
+    tags: tuple[str, ...] = ()  # what the picture shows, most sure first (Azure only)
 
 
 class VisionPort(Protocol):
