@@ -139,7 +139,7 @@ def test_drill_d_new_notifier_adapter_selected_by_config():
 
             ports = register_real_adapters()
             try:
-                prod = {"app_profile": "production", "jwt_secret": "j"}
+                prod = {"app_profile": "production", "jwt_secret": "j", "database_url": "postgresql://x"}
                 create_app(settings=Settings(adapters={**ports, "notifier": "drill_email"}, **prod))
                 with pytest.raises(StartupError):
                     create_app(settings=Settings(adapters={**ports, "notifier": "fake"}, **prod))

@@ -61,6 +61,9 @@ class LocalGuard:
     def check_documents(self, texts: list[str]) -> list[bool]:
         return [not hides_instructions(t) for t in texts]
 
+    def check_image(self, image: bytes) -> GuardResult:
+        return GuardResult(allowed=True)  # a picture cannot be judged by words: only Azure Content Safety looks at it
+
     def check(self, text: str, *, direction: str = "input") -> GuardResult:
         rules = {**RULES, **QUESTION_RULES} if direction == "input" else RULES
         plain = text.translate(_LOOKALIKES)  # "ign0re" reads as "ignore"; codes and numbers are checked as typed

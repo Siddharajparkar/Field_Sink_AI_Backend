@@ -10,6 +10,7 @@ from app.core.deps import get_config_service
 from app.db.rls import RlsContext, rls_transaction
 from app.modules.retrieval.cases import case_advice
 from app.modules.retrieval.service import search
+from app.modules.tickets import rework
 
 
 def job_facts(engine: Engine, wo_id: str | None, engineer_id: str, question: str = "") -> dict:
@@ -48,6 +49,7 @@ def job_facts(engine: Engine, wo_id: str | None, engineer_id: str, question: str
                          "ORDER BY p.part_no", f=fault["fault_id"])
             history = rows("SELECT fix, hours, closed_at FROM svc.work_orders_history WHERE fault_id = :f "
                            "AND fix IS NOT NULL ORDER BY closed_at DESC NULLS LAST LIMIT 3", f=fault["fault_id"])
+        earlier_work = rework.as_text(rework.for_work_order(conn, wo_id), int(get_config_service().get("rework.context_chars")))
         planned = rows("SELECT payload FROM svc.ticket_events WHERE ticket_id = :t AND type = 'estimate.parts' "
                        "ORDER BY at DESC, event_id DESC LIMIT 1", t=job["ticket_id"])
         counted = {p["part_no"]: int(p.get("qty") or 1) for p in (planned[0]["payload"].get("parts") or [])} if planned else {}
@@ -60,7 +62,7 @@ def job_facts(engine: Engine, wo_id: str | None, engineer_id: str, question: str
     advice = case_advice(engine, RlsContext.system(), fault["fault_id"], job["model_id"], job["ticket_id"]) \
         if fault else {}
     return {"job": job, "fault": fault, "causes": causes, "parts": parts, "history": history,
-            "advice": advice}
+            "advice": advice, "earlier_work": earlier_work}
 
 
 def visit_extras(engine: Engine, job: dict, engineer_id: str, part_ids: list[str]) -> tuple[list[str], dict[str, str]]:

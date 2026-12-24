@@ -141,6 +141,8 @@ class ImagesService:
         except ImageRejected as exc:
             raise UploadError(exc.status, exc.message) from exc
 
+        self._screen(clean.data)
+
         upload_id = uuid.uuid4().hex
         path = blob_path_for(ticket_id, upload_id)
         record = UploadRecord(
@@ -166,6 +168,21 @@ class ImagesService:
         log.info("upload %s stored for ticket %s by %s (%s -> %s bytes)", upload_id, ticket_id,
                  viewer.user_id, record.original_size_bytes, record.size_bytes)
         return stored
+
+    def _screen(self, picture: bytes) -> None:
+        """Content Safety looks at the picture before it is stored (vision.safety_check). The guard fails closed: if it
+        cannot be asked, the photo is not kept and the person is told to try again."""
+        if not self.config.get("vision.safety_check"):
+            return
+        from app.providers import registry
+
+        verdict = registry.get_adapter("guard").check_image(picture)
+        if verdict.allowed:
+            return
+        if any(r.startswith("guard unavailable") for r in verdict.reasons):
+            raise UploadError(503, "The photo could not be checked right now; please try again")
+        log.info("photo refused by the content check: %s", ", ".join(verdict.reasons))
+        raise UploadError(422, "This photo cannot be accepted. Please take a photo of the machine or its screen.")
 
     def _remove_orphan(self, path: str, upload_id: str) -> None:
         try:

@@ -2,54 +2,16 @@
 from datetime import UTC
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
 from sqlalchemy import text
 
 from app.core.contract import contract_roles, guard
 from app.core.deps import get_config_service, get_engine
 from app.core.fixtures import NOW, cursor_param, limit_param, paginate
 from app.core.security import Claims
-from app.modules.mock_sms.work_order_controls import WorkOrderConflict
-from app.modules.tickets import service as tk
-from app.modules.tool_gateway import changes, dashboard
-from app.modules.tool_gateway.service import POLICIES, ToolAuthorizationError, ToolValidationError
+from app.modules.tool_gateway import changes
 
 router = APIRouter(tags=["lead"])
 UNDO = contract_roles("undoAudit")
-CONTEXT = contract_roles("getToolGatewayContext")
-EXECUTE = contract_roles("executeTool")
-
-
-class ExecuteRequest(BaseModel):
-    tool: str
-    input: dict
-    idempotency_key: str = Field(min_length=1, max_length=200)
-
-
-@router.get("/tool-gateway/context", operation_id="getToolGatewayContext")
-def tool_context(claims: Claims = Depends(CONTEXT)):
-    return dashboard.context(claims, get_engine() is not None)
-
-
-@router.post("/tool-gateway/execute", operation_id="executeTool")
-def execute_tool(body: ExecuteRequest, claims: Claims = Depends(EXECUTE)):
-    if body.tool not in POLICIES:
-        raise HTTPException(422, f"Unknown tool: {body.tool}")
-    engine = get_engine()
-    if engine is None:
-        raise HTTPException(422, "Tools need a database")
-    try:
-        return dashboard.execute(engine, claims, body.tool, body.input, body.idempotency_key)
-    except ToolAuthorizationError as exc:
-        raise HTTPException(403, str(exc)) from exc
-    except (ToolValidationError, dashboard.Invalid) as exc:
-        raise HTTPException(422, str(exc)) from exc
-    except RuntimeError as exc:  # a setting the gateway needs has no value yet
-        raise HTTPException(409, str(exc)) from exc
-    except tk.NotFound as exc:
-        raise HTTPException(404, str(exc)) from exc
-    except (WorkOrderConflict, ValueError) as exc:  # a reused key, the cost limit, a state that does not allow it
-        raise HTTPException(409, str(exc)) from exc
 
 
 def _entry(id: str = "au-1") -> dict:

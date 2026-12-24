@@ -9,6 +9,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 
 from app.core import deps
+from app.core.settings import Settings
 from tests.integration.test_auth_db import API, STAFF, api  # noqa: F401  (api is a fixture)
 
 ORIGIN = "http://localhost:5173"
@@ -65,6 +66,47 @@ def sign_in_with_password(client, email="lead@example.invalid"):
 def test_the_password_alone_still_works_when_passkeys_are_off(api):  # noqa: F811
     client, _ = api
     assert "access_token" in sign_in_with_password(client).json()
+
+
+def test_a_lead_can_reset_the_passkeys_of_a_person_who_lost_the_device(api):  # noqa: F811
+    client, _ = api
+    deps.get_config_service().set("auth.passkey_mode", "required", "test", "test")
+    first = client.post(f"{API}/auth/login", json={"identifier": "cust@example.invalid", "password": STAFF["password"]}).json()
+    begun = client.post(f"{API}/auth/passkey/options", json={"mfa_token": first["mfa_token"]}).json()
+    assert client.post(f"{API}/auth/passkey/verify", json={"step_token": begun["step_token"],
+                                                         "credential": Authenticator().register(begun["options"])}).status_code == 200
+    again = client.post(f"{API}/auth/login", json={"identifier": "cust@example.invalid", "password": STAFF["password"]}).json()
+    assert again["mfa_required"] and not again["enroll"]  # a passkey exists, and this laptop does not hold it
+
+    deps.get_config_service().set("auth.passkey_mode", "off", "test", "test")
+    lead = {"Authorization": "Bearer " + sign_in_with_password(client).json()["access_token"]}
+    deps.get_config_service().set("auth.passkey_mode", "required", "test", "test")
+    assert client.delete(f"{API}/admin/users/u-c/passkeys", headers=lead).status_code == 200
+    after = client.post(f"{API}/auth/login", json={"identifier": "cust@example.invalid", "password": STAFF["password"]}).json()
+    assert after["mfa_required"] and after["enroll"]  # asked to register a new one
+    assert client.delete(f"{API}/admin/users/nobody/passkeys", headers=lead).status_code == 404
+
+
+def test_a_dev_server_on_another_localhost_port_is_accepted_but_not_in_production():
+    from app.modules.auth import passkeys
+
+    dev = passkeys._relying_party(Settings(app_profile="dev"), "http://localhost:5199")[2]
+    assert "http://localhost:5199" in dev
+    assert "http://localhost:5199" not in passkeys._relying_party(Settings(app_profile="production"), "http://localhost:5199")[2]
+    assert "http://evil.example" not in passkeys._relying_party(Settings(app_profile="dev"), "http://evil.example")[2]
+
+
+def test_a_customer_gets_the_same_second_step_after_email_or_phone_and_password(api):  # noqa: F811
+    client, _ = api
+    deps.get_config_service().set("auth.passkey_mode", "required", "test", "test")
+    key = Authenticator()
+    for who in ("cust@example.invalid", "9000000001"):  # the email, then the linked phone number
+        first = client.post(f"{API}/auth/login", json={"identifier": who, "password": STAFF["password"]}).json()
+        assert first["mfa_required"] and "access_token" not in first
+        begun = client.post(f"{API}/auth/passkey/options", json={"mfa_token": first["mfa_token"]}).json()
+        credential = key.register(begun["options"]) if begun["kind"] == "register" else key.sign_in(begun["options"])
+        done = client.post(f"{API}/auth/passkey/verify", json={"step_token": begun["step_token"], "credential": credential})
+        assert done.status_code == 200 and done.json()["role"] == "customer"
 
 
 def test_required_mode_registers_a_passkey_first_and_asks_for_it_every_time_after(api):  # noqa: F811

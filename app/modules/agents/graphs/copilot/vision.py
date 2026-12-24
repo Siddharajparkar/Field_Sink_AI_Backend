@@ -11,16 +11,19 @@ that the engineer may see the ticket (task 185).
 """
 import hashlib
 import json
+import logging
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.core.deps import get_config_service
 from app.providers import registry
 from app.providers.llm.interface import LLMPort
 from app.providers.vision.interface import PhotoReading, VisionPort
 from app.providers.vision.llm import LlmVision, UnreadableReply
 
+log = logging.getLogger(__name__)
 PROMPT = Path(__file__).resolve().parents[5] / "prompts" / "copilot" / "vision_extract.v1.txt"
 DEFAULT_MAX_MB = 10  # used while config key images.max_upload_mb has no value (M5's key)
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
@@ -40,6 +43,9 @@ class PhotoFacts:
     model: str | None
     visible_text: str
     sha256: str  # of the file as stored
+    caption: str = ""
+    tags: tuple[str, ...] = ()
+    adapter: str = ""  # who read it: azure, llm or fake (llm also when Azure was down and the fallback read it)
 
 
 def sniff(data: bytes) -> str:
@@ -119,11 +125,30 @@ def parse_facts(reply: str) -> tuple[tuple[str, ...], str | None, str]:
                                str(raw.get("visible_text") or "")))
 
 
+class _WithFallback:
+    """Azure first; when it cannot read the photo the chat model does (vision.fallback). `used` names who read it."""
+
+    def __init__(self, primary: VisionPort, name: str, backup: VisionPort):
+        self.primary, self.backup, self.used = primary, backup, name
+
+    def read(self, image: bytes, content_type: str) -> PhotoReading:
+        try:
+            return self.primary.read(image, content_type)
+        except Exception:  # unreachable, over its limit, or an answer we cannot use: the backup reads it
+            log.warning("the vision service could not read the photo, the chat model reads it", exc_info=True)
+            self.used = "llm"
+            return self.backup.read(image, content_type)
+
+
 def reader(llm: LLMPort) -> VisionPort:
     """The vision port's adapter. "llm" wraps the model the caller already holds (so tests and graphs keep theirs)."""
-    if registry.selected()["vision"] == "llm":
+    name = registry.selected()["vision"]
+    if name == "llm":
         return LlmVision(llm)
-    return registry.get_adapter("vision")
+    primary = registry.get_adapter("vision")
+    if get_config_service().get("vision.fallback"):
+        return _WithFallback(primary, name, LlmVision(llm))
+    return primary
 
 
 def extract(llm: LLMPort, load: Callable[[str, str], bytes], ticket_id: str | None, upload_id: str,
@@ -137,9 +162,13 @@ def extract(llm: LLMPort, load: Callable[[str, str], bytes], ticket_id: str | No
     if len(data) > (max_mb or DEFAULT_MAX_MB) * 1024 * 1024:
         raise PhotoError("the photo is too large")
     clean, content_type = strip_metadata(data)
+    read = reader(llm)
     try:
-        reading = reader(llm).read(clean, content_type)
+        reading = read.read(clean, content_type)
     except UnreadableReply as exc:
         raise PhotoError("the photo could not be read") from exc
     codes, model, visible = _clean(reading)
-    return PhotoFacts(codes, model, visible, hashlib.sha256(data).hexdigest())
+    tags = tuple(dict.fromkeys(re.sub(r"[^\w .-]", "", str(t)).strip()[:40] for t in reading.tags if str(t).strip()))[:12]
+    used = getattr(read, "used", None) or registry.selected()["vision"]
+    return PhotoFacts(codes, model, visible, hashlib.sha256(data).hexdigest(),
+                      re.sub(r"\s+", " ", str(reading.caption or "")).strip()[:300], tags, used)

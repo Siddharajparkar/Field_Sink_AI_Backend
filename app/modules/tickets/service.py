@@ -16,7 +16,7 @@ from app.core import notice_context
 from app.core.deps import get_config_service
 from app.core.ids import sortable_id
 from app.db.rls import RlsContext, rls_transaction
-from app.modules.tickets import schedule, states
+from app.modules.tickets import rework, schedule, states
 
 
 class NotFound(LookupError):
@@ -317,7 +317,7 @@ def triage_context(engine: Engine, ticket_id: str) -> dict:
             "SELECT concat_ws(' ', extracted_code, caption) FROM app.uploads WHERE ticket_id = :t "
             "AND status IN ('accepted', 'verified') ORDER BY created_at"), {"t": ticket_id}).scalars().all()
         return {"ticket": _ticket(ticket), "has_work_order": bool(has_wo), "faults": faults, "model_id": model,
-                "photo_words": [w for w in photos if w],
+                "photo_words": [w for w in photos if w],  # the photo words of the readings are added by triage
                 "labour_rate": None if rate is None else float(rate)}
 
 
@@ -343,16 +343,20 @@ def approval_due(priority: str, minutes_by_priority: dict, now: datetime | None 
 
 def route_by_cost(engine: Engine, ticket_id: str, est_cost: float, est_hours: float | None, threshold: float,
                   minutes_by_priority: dict, now: datetime | None = None, notify: Notify | None = None,
-                  parts: list[dict] | None = None) -> dict:
-    """Under the threshold: create the work order and offer it. At or over: draft work order plus an approval."""
+                  parts: list[dict] | None = None, again: dict | None = None) -> dict:
+    """Under the threshold: create the work order and offer it. At or over: draft work order plus an approval.
+    `again` (rework_id, round, from_wo_id, brief) makes the work order the next round of a reopened ticket."""
     now = now or _now()
     with rls_transaction(engine, RlsContext.system()) as conn:
         ticket = _lock_ticket(conn, ticket_id)
         wo_id = _id("wo")
         needs_approval = est_cost >= threshold
-        conn.execute(text("INSERT INTO svc.work_orders (wo_id, ticket_id, status, est_cost, est_hours) "
-                          "VALUES (:w, :t, :s, :c, :h)"),
-                     {"w": wo_id, "t": ticket_id, "s": "draft" if needs_approval else "open", "c": est_cost, "h": est_hours})
+        conn.execute(text("INSERT INTO svc.work_orders (wo_id, ticket_id, status, est_cost, est_hours, round, "
+                          "reopened_from_wo_id) VALUES (:w, :t, :s, :c, :h, :n, :from)"),
+                     {"w": wo_id, "t": ticket_id, "s": "draft" if needs_approval else "open", "c": est_cost, "h": est_hours,
+                      "n": (again or {}).get("round", 1), "from": (again or {}).get("from_wo_id")})
+        if again:
+            rework.link(conn, again["rework_id"], wo_id, again["brief"])
         if parts:  # the parts the estimate counted: the engineer's visit pack lists them (not "parts used": that comes later)
             _event(conn, ticket_id, "estimate.parts", {"wo_id": wo_id, "parts": parts}, now)
         if not needs_approval:
@@ -490,7 +494,7 @@ def candidates_for(conn: Connection, ticket_id: str, today: datetime | None = No
     rows = conn.execute(text(
         "SELECT e.engineer_id, d.lat, d.lon, k.cert_expires_on, "
         "(SELECT count(*) FROM svc.work_orders w WHERE w.engineer_id = e.engineer_id "
-        " AND w.status NOT IN ('closed','cancelled')) AS open_jobs, "
+        " AND w.status NOT IN ('closed','cancelled','reworked')) AS open_jobs, "
         "(SELECT count(*) FROM svc.work_orders w2 JOIN svc.tickets t2 ON t2.ticket_id = w2.ticket_id "
         " WHERE w2.engineer_id = e.engineer_id AND w2.status = 'closed' AND t2.fault_id = :f) AS experience, "
         "(SELECT count(*) FROM app.offers o WHERE o.engineer_id = e.engineer_id "
@@ -848,28 +852,33 @@ def reassignment_history(engine: Engine, limit: int, offset: int) -> tuple[list[
     whole chain of who had it, why it ended and why the next engineer was chosen."""
     with rls_transaction(engine, RlsContext.system()) as conn:
         tickets = conn.execute(text(
-            "SELECT t.ticket_id, t.summary, t.status, t.priority, max(o.ended_at) AS last FROM svc.tickets t "
-            "JOIN svc.work_orders w USING (ticket_id) JOIN app.offers o USING (wo_id) "
-            "WHERE o.status IN ('rejected', 'expired', 'handed_back', 'withdrawn') "
+            "SELECT t.ticket_id, t.summary, t.status, t.priority, max(coalesce(o.ended_at, o.created_at)) AS last "
+            "FROM svc.tickets t JOIN svc.work_orders w USING (ticket_id) JOIN app.offers o USING (wo_id) "
+            "WHERE (o.status IN ('rejected', 'expired', 'handed_back', 'withdrawn') OR w.round > 1) "
             "AND t.status NOT IN ('closed', 'cancelled') GROUP BY t.ticket_id, t.summary, t.status, t.priority "
             "ORDER BY last DESC NULLS LAST, t.ticket_id LIMIT :n OFFSET :o"), {"n": limit + 1, "o": offset}).all()
         items = []
         for t in tickets[:limit]:
             chain = conn.execute(text(
                 "SELECT o.offer_id, o.engineer_id, e.name, o.status, o.category, o.reason, o.chosen_why, o.created_at, "
-                "o.ended_at, o.expires_at FROM app.offers o JOIN svc.work_orders w USING (wo_id) "
+                "o.ended_at, o.expires_at, w.round FROM app.offers o JOIN svc.work_orders w USING (wo_id) "
                 "LEFT JOIN svc.engineers e ON e.engineer_id = o.engineer_id "
                 "WHERE w.ticket_id = :t ORDER BY o.created_at, o.offer_id"), {"t": t.ticket_id}).all()
             items.append({"ticket_id": t.ticket_id, "summary": t.summary, "status": t.status, "priority": t.priority,
                           "offers": [{"offer_id": c.offer_id, "engineer_id": c.engineer_id, "engineer_name": c.name,
                                       "status": c.status, "category": c.category, "reason": c.reason,
                                       "chosen_why": c.chosen_why, "created_at": _iso(c.created_at),
-                                      "ended_at": _iso(c.ended_at), "expires_at": _iso(c.expires_at)}
-                                     for c in chain]})
+                                      "ended_at": _iso(c.ended_at), "expires_at": _iso(c.expires_at),
+                                      "round": int(c.round or 1)}
+                                     for c in chain],
+                          "reopened": [{"round": r.round, "customer_said": r.customer_text, "stars": r.stars,
+                                        "opened_at": _iso(r.created_at)} for r in conn.execute(text(
+                                            "SELECT round, customer_text, stars, created_at FROM app.rework_rounds "
+                                            "WHERE ticket_id = :t ORDER BY round"), {"t": t.ticket_id})]})
     return items, len(tickets) > limit
 
 
-_JOB_SCOPES = {"all": "TRUE", "open": "w.status NOT IN ('closed', 'cancelled')", "solved": "w.status = 'closed'"}
+_JOB_SCOPES = {"all": "TRUE", "open": "w.status NOT IN ('closed', 'cancelled', 'reworked')", "solved": "w.status = 'closed'"}
 
 
 def list_engineer_jobs(engine: Engine, engineer_id: str, limit: int, offset: int, scope: str = "all") -> tuple[list[dict], bool]:
@@ -881,12 +890,18 @@ def list_engineer_jobs(engine: Engine, engineer_id: str, limit: int, offset: int
     with rls_transaction(engine, RlsContext.system()) as conn:
         # the engineer's own jobs, plus jobs offered to them that they have not answered (these carry offer_id)
         rows = conn.execute(text(
-            "SELECT w.*, o.offer_id, o.expires_at AS offer_expires_at, t.summary FROM svc.work_orders w "
+            "SELECT w.*, o.offer_id, o.expires_at AS offer_expires_at, t.summary, "
+            "(SELECT x.chosen_why FROM app.offers x WHERE x.wo_id = w.wo_id AND x.engineer_id = :e "
+            " ORDER BY x.created_at DESC LIMIT 1) AS assigned_because FROM svc.work_orders w "
             "JOIN svc.tickets t ON t.ticket_id = w.ticket_id "
             "LEFT JOIN app.offers o ON o.wo_id = w.wo_id AND o.engineer_id = :e AND o.status = 'pending' "
             f"WHERE (w.engineer_id = :e OR o.offer_id IS NOT NULL) AND {_JOB_SCOPES[scope]} "
             "ORDER BY w.created_at DESC, w.wo_id LIMIT :n OFFSET :o"), {"e": engineer_id, "n": limit + 1, "o": offset}).all()
-    return [_wo(r) for r in rows[:limit]], len(rows) > limit
+        jobs = [_wo(r) for r in rows[:limit]]
+        for job, r in zip(jobs, rows, strict=False):
+            if int(r.round or 1) > 1:  # a later round carries what happened before
+                job["rework"] = rework.for_work_order(conn, r.wo_id)
+    return jobs, len(rows) > limit
 
 
 def engineer_calendar(engine: Engine, engineer_id: str, start: date, end: date, zone) -> dict:
@@ -918,6 +933,10 @@ def _wo(row) -> dict:
            "scheduled_at": _iso(d["scheduled_at"])}
     if d.get("summary"):
         out["summary"] = d["summary"]
+    if int(d.get("round") or 1) > 1:
+        out["round"] = int(d["round"])
+    if d.get("assigned_because"):
+        out["assigned_because"] = d["assigned_because"]
     if d.get("offer_id"):
         out |= {"offer_id": d["offer_id"], "offer_expires_at": _iso(d["offer_expires_at"])}
     return out
@@ -1091,18 +1110,40 @@ def request_review(engine: Engine, wo_id: str, engineer_id: str, deadline_hours:
 def review(engine: Engine, wo_id: str, customer_id: str, stars: int, text_: str | None, fixed: bool,
            now: datetime | None = None, notify: Notify | None = None) -> dict:
     now = now or _now()
+    max_rounds = int(get_config_service().get("rework.max_rounds") or 0)
+    opened = None
     with rls_transaction(engine, RlsContext.system()) as conn:
         wo = _wo_for_engineer(conn, wo_id, None)
         ticket = _lock_ticket(conn, wo.ticket_id)
         if ticket.customer_id != customer_id:
             raise PermissionError("This work order belongs to another customer")
-        to = "closed" if fixed else "in_progress"
-        _move(conn, ticket.ticket_id, to, "customer", {"stars": stars, "text": text_, "fixed": fixed}, now)
-        conn.execute(text("UPDATE svc.work_orders SET status = :s WHERE wo_id = :w"),
-                     {"s": "closed" if fixed else "in_progress", "w": wo_id})
+        said = {"stars": stars, "text": text_, "fixed": fixed, "wo_id": wo_id}
+        if fixed:
+            _move(conn, ticket.ticket_id, "closed", "customer", said, now)
+            conn.execute(text("UPDATE svc.work_orders SET status = 'closed' WHERE wo_id = :w"), {"w": wo_id})
+        elif opened := rework.open_next(conn, wo, ticket.ticket_id, stars, text_, max_rounds):
+            # the next round: the ticket is triaged again with what happened before, then offered by the assignment model
+            _move(conn, ticket.ticket_id, "triaged", "customer", {**said, **opened}, now)
+        else:
+            _move(conn, ticket.ticket_id, "escalated", "system",
+                  {**said, "reason": f"The customer said the fix did not work after {max_rounds} reopenings"}, now)
         result = _wo(conn.execute(text("SELECT * FROM svc.work_orders WHERE wo_id = :w"), {"w": wo_id}).first())
+    ticket_id = result["ticket_id"]
     if fixed:
-        tell_role(engine, notify, "lead", "ticket_done", "A job was closed by the customer.", result["ticket_id"])
+        tell_role(engine, notify, "lead", "ticket_done", "A job was closed by the customer.", ticket_id)
+        return result
+    if wo.engineer_id:
+        tell_engineer(engine, notify, wo.engineer_id, "ticket_reopened",
+                      f"The customer says ticket {ticket_id} is not fixed. It is being prepared for a new visit.", ticket_id)
+    if opened:
+        tell_role(engine, notify, "lead", "ticket_reopened", f"Ticket {ticket_id} was reopened by the customer (round "
+                  f"{opened['round']}). It is being assigned again.", ticket_id)
+        from app.jobs.runner import enqueue  # late: the job layer imports this module's neighbours
+
+        enqueue(engine, "rework_ticket", {"ticket_id": ticket_id, "rework_id": opened["rework_id"]})
+    else:
+        tell_role(engine, notify, "lead", "escalation", f"Ticket {ticket_id}: the customer says it is still not fixed after "
+                  f"{max_rounds} reopenings. It needs you.", ticket_id)
     return result
 
 
@@ -1147,14 +1188,14 @@ def list_exceptions(engine: Engine, limit: int, offset: int) -> tuple[list[dict]
             "JOIN svc.tickets t ON t.ticket_id = e.ticket_id "
             "WHERE t.status NOT IN ('closed', 'cancelled') AND (e.type = 'fix.failed' "
             " OR (e.type = 'status.escalated' AND t.status = 'escalated') "
-            " OR (e.type = 'status.in_progress' AND e.payload->>'fixed' = 'false') "
+            " OR (e.type IN ('status.triaged', 'status.escalated', 'status.in_progress') AND e.payload->>'fixed' = 'false') "
             " OR e.type IN ('proof.flag', 'repeat_fault')) "
             "ORDER BY e.at DESC, e.event_id DESC LIMIT :n OFFSET :o"), {"n": limit + 1, "o": offset}).all()
 
     def reason(r) -> str:
         if r.type == "fix.failed":
             return f"Fix did not work: {r.payload.get('reason', '')}"
-        if r.type == "status.in_progress":
+        if r.payload.get("fixed") is False:
             return f"Customer not satisfied: {r.payload.get('text') or 'no details given'}"
         if r.type == "proof.flag":
             return f"Proof: {r.payload.get('note', '')}"
@@ -1192,7 +1233,7 @@ def engineer_profile(engine: Engine, engineer_id: str, today: date) -> dict:
     with rls_transaction(engine, RlsContext.system()) as conn:
         who = conn.execute(text(
             "SELECT e.*, d.city AS depot, (SELECT count(*) FROM svc.work_orders w WHERE w.engineer_id = e.engineer_id "
-            "AND w.status NOT IN ('closed', 'cancelled')) AS open_jobs "
+            "AND w.status NOT IN ('closed', 'cancelled', 'reworked')) AS open_jobs "
             "FROM svc.engineers e LEFT JOIN svc.depots d ON d.depot_id = e.depot_id WHERE e.engineer_id = :e"),
             {"e": engineer_id}).first()
         if who is None:

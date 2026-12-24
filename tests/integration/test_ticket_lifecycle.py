@@ -193,7 +193,9 @@ def test_review_not_fixed_reopens_the_job(engine):
     tk.start_job(engine, wo, "e2", T0)
     tk.request_review(engine, wo, "e2", 48, None, T0)
     tk.review(engine, wo, "c1", 2, "still noisy", False, T0)
-    assert status(engine, tid) == "in_progress"
+    assert status(engine, tid) == "triaged"  # a new round: triage and dispatch run again (see test_rework.py)
+    with engine.connect() as c:
+        assert c.execute(text("SELECT status FROM svc.work_orders WHERE wo_id = :w"), {"w": wo}).scalar_one() == "reworked"
 
 
 def test_no_review_in_time_closes_flagged(engine):

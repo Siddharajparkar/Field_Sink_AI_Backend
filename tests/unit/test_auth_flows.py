@@ -1,4 +1,4 @@
-"""Login (customer: phone and email; staff: email and password), customer review, config endpoints, role data."""
+"""Login (everyone: email or phone, and password), customer review, config endpoints, role data."""
 from datetime import timedelta
 
 import pytest
@@ -31,13 +31,14 @@ def login(client, **fields):
     return client.post(f"{API}/auth/login", json=fields)
 
 
-# ---------------- login: customer phone AND email, staff email and password, no code ----------------
-CUSTOMER = {"email": EMAIL, "phone": PHONE}
-CUSTOMER_2 = {"email": "placeholder2@example.invalid", "phone": "PLACEHOLDER-PHONE-2"}
-STAFF = {"email": "lead1@example.invalid", "password": "fieldserve-dev"}  # dev-only fixture password
+# ---------------- login: email OR phone, and a password (a second step follows when passkeys are on) ----------------
+PASSWORD = "fieldserve-dev"  # dev-only fixture password of every fixture user
+CUSTOMER = {"identifier": EMAIL, "password": PASSWORD}
+CUSTOMER_2 = {"identifier": "placeholder2@example.invalid", "password": PASSWORD}
+STAFF = {"email": "lead1@example.invalid", "password": PASSWORD}
 
 
-def test_customer_logs_in_with_the_registered_phone_and_email_together(client):
+def test_customer_logs_in_with_email_and_password(client):
     r = login(client, **CUSTOMER)
     assert r.status_code == 200
     body = r.json()
@@ -56,11 +57,19 @@ def test_access_tokens_preserve_optional_customer_and_engineer_ids():
     assert read_token(settings, token, "access") == expected
 
 
-def test_a_customer_needs_both_phone_and_email(client):
-    assert login(client, email=EMAIL).status_code == 401  # email alone is not enough
-    assert login(client, email=EMAIL, phone="PLACEHOLDER-PHONE-2").status_code == 401  # someone else's phone
-    assert login(client, email="placeholder2@example.invalid", phone=PHONE).status_code == 401
-    assert login(client, email=EMAIL.upper(), phone=PHONE.lower()).status_code == 200  # case does not matter
+def test_a_customer_can_use_the_phone_number_instead_of_the_email(client):
+    by_phone = login(client, identifier=PHONE.lower(), password=PASSWORD)  # case and punctuation do not matter
+    assert by_phone.status_code == 200 and by_phone.json()["role"] == "customer"
+    me = client.get(f"{API}/me", headers={"Authorization": "Bearer " + by_phone.json()["access_token"]}).json()
+    assert me["email"] == EMAIL  # the same account as the email login: the two are linked
+
+
+def test_the_password_is_needed_and_the_phone_is_not_a_password(client):
+    assert login(client, identifier=EMAIL).status_code == 401  # no password
+    assert login(client, identifier=EMAIL, password="wrong").status_code == 401
+    assert login(client, identifier=EMAIL, password=PHONE).status_code == 401  # the phone is not the password any more
+    assert login(client, identifier=EMAIL.upper(), password=PASSWORD).status_code == 200  # case does not matter
+    assert login(client).status_code == 422  # nobody named
 
 
 def test_staff_log_in_with_email_and_password(client):
@@ -68,7 +77,6 @@ def test_staff_log_in_with_email_and_password(client):
     assert r.status_code == 200 and r.json()["role"] == "lead"
     assert login(client, email=STAFF["email"], password="wrong").status_code == 401
     assert login(client, email=STAFF["email"]).status_code == 401  # no password
-    assert login(client, email=STAFF["email"], phone="PLACEHOLDER-PHONE-L1").status_code == 401  # phone is not a password
 
 
 def test_each_role_has_its_own_entry(client):
@@ -79,8 +87,8 @@ def test_each_role_has_its_own_entry(client):
 
 
 def test_every_refusal_looks_the_same(client):
-    refusals = [login(client, email="nobody@example.invalid", phone=PHONE),
-                login(client, email=EMAIL, phone="wrong"),
+    refusals = [login(client, identifier="nobody@example.invalid", password=PASSWORD),
+                login(client, identifier=EMAIL, password="wrong"),
                 login(client, email=STAFF["email"], password="wrong"),
                 login(client, role="admin", **CUSTOMER)]
     assert {r.status_code for r in refusals} == {401}
@@ -92,7 +100,7 @@ def test_the_fixture_users_cannot_log_in_on_a_production_system():
 
     try:
         ports = register_real_adapters()
-        app = create_app(settings=Settings(app_profile="production", adapters=ports, jwt_secret="j"))
+        app = create_app(settings=Settings(app_profile="production", adapters=ports, jwt_secret="j", database_url="postgresql://x"))
     finally:
         unregister_real_adapters()
     assert TestClient(app).post(f"{API}/auth/login", json={**STAFF}).status_code == 401
