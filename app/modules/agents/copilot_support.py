@@ -1,4 +1,4 @@
-"""What the Copilot checks around an answer: is the question about this job at all, and what a photo shows."""
+"""What FIXORA checks around an answer: is the question about this job at all, and what a photo shows."""
 import logging
 import re
 
@@ -44,6 +44,14 @@ def read_photo(engine: Engine, llm, wo_id: str | None, upload_id: str) -> tuple[
     if row is None:
         return [], NO_PHOTO.format(reason="it is not a photo of this job"), ""
     caption = row.caption or ""
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        stored = conn.execute(text("SELECT status, caption, ocr_text, error_codes, unknown_codes FROM app.upload_analysis "
+                                   "WHERE upload_id = :u AND status IN ('read', 'nothing_found')"), {"u": upload_id}).first()
+    if stored is not None:  # the photo was read when it came in: use that reading, no second call to the service
+        words = f"{caption} {stored.caption or ''} {stored.ocr_text or ''}".strip()
+        unknown = list(stored.unknown_codes or [])
+        return ([*(stored.error_codes or []), *unknown], UNKNOWN_CODE.format(codes=", ".join(unknown)) if unknown else "",
+                words)
     try:
         blobs = get_images_service().blobs
         seen = vision.extract(llm, lambda _ticket, _upload: blobs.get(row.blob_path), row.ticket_id, upload_id, None)

@@ -4,15 +4,14 @@ Covers tickets, approvals, the engineer's jobs and offers, the Finish steps and 
 With DATABASE_URL the routes run the real lifecycle (service.py, state engine states.py). Without it
 (development, contract tests) they answer from the fixtures, as in Phase 0.
 """
-from datetime import UTC, date, datetime, time, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
-from app.core.audit import AuditEntry
 from app.core.contract import contract_roles, guard
-from app.core.deps import get_audit_writer, get_config_service, get_engine
+from app.core.deps import get_config_service, get_engine
 from app.core.fixtures import NOW, cursor_param, limit_param, load, paginate
 from app.core.security import Claims
 from app.db.rls import RlsContext
@@ -33,12 +32,11 @@ VERIFY_ASSET = contract_roles("verifyJobAsset")
 MY_ASSETS = contract_roles("listMyAssets")
 PROFILE = contract_roles("getEngineerProfile")
 SEE_AVAILABILITY = contract_roles("getEngineerAvailability")
-SET_AVAILABILITY = contract_roles("setEngineerAvailability")
 REVIEW_ROLES = contract_roles("reviewJob")
 router = APIRouter(tags=["tickets", "approvals", "engineer", "finish", "lead"])
 ANY_ROLE = {op: contract_roles(op) for op in (
     "listTickets", "getTicket", "getTicketTimeline", "listApprovals", "decideApproval", "listEngineerJobs", "getEngineerCalendar",
-    "acceptOffer", "rejectOffer", "listDeclineCategories", "handBackJob", "listHoldCategories", "holdJob", "resumeJob", "listReassignments", "reassignTicket", "listEligibleEngineers", "startJob", "postJobNotes", "draftJobLog", "confirmJobLog", "requestReview",
+    "acceptOffer", "rejectOffer", "listDeclineCategories", "handBackJob", "listHoldCategories", "holdJob", "resumeJob", "listReassignments", "listMyReassignments", "reassignTicket", "listEligibleEngineers", "startJob", "postJobNotes", "draftJobLog", "confirmJobLog", "requestReview",
     "reportFixFailed", "getLeadBoard")}
 
 
@@ -94,7 +92,6 @@ def _find(items: list[dict], key: str, value: str, what: str) -> dict:
 
 # ---------------- tickets ----------------
 VISIT_PACK = Depends(contract_roles("getVisitPack"))
-FEEDBACK = Depends(contract_roles("postTicketFeedback"))
 
 @router.get("/customer/tickets", operation_id="listCustomerTickets")
 def list_customer_tickets(claims: Claims = Depends(LIST_CUSTOMER_TICKETS), limit: int = Depends(limit_param),
@@ -108,11 +105,12 @@ def list_customer_tickets(claims: Claims = Depends(LIST_CUSTOMER_TICKETS), limit
 
 @router.get("/tickets", operation_id="listTickets")
 def list_tickets(status: str | None = None, priority: str | None = None, sla_risk: bool | None = None,
+                 on_hold: bool = False,
                  limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param),
                  claims: Claims = Depends(ANY_ROLE["listTickets"])):
     engine = get_engine()
     if engine is not None:
-        return _page(tk.list_tickets(engine, _ctx(claims), status, priority, limit, _offset(cursor)), limit, cursor)
+        return _page(tk.list_tickets(engine, _ctx(claims), status, priority, limit, _offset(cursor), on_hold), limit, cursor)
     items = [t for t in load("tickets") if (status is None or t["status"] == status)
              and (priority is None or t["priority"] == priority)]
     return paginate(items, limit, cursor)
@@ -144,23 +142,6 @@ def get_ticket_timeline(id: str, limit: int = Depends(limit_param), cursor: str 
     events = [{"event_id": f"ev-{id}-1", "ticket_id": id, "type": "ticket.created", "payload": {}, "at": ticket["created_at"]},
               {"event_id": f"ev-{id}-2", "ticket_id": id, "type": f"status.{ticket['status']}", "payload": {}, "at": NOW}]
     return paginate(events, limit, cursor)
-
-
-@router.post("/tickets/{id}/feedback", operation_id="postTicketFeedback", status_code=201,
-             )
-def post_ticket_feedback(id: str, body: dict, claims: Claims = FEEDBACK):
-    if engine := get_engine():
-        rating = body.get("rating")
-        if not isinstance(rating, int) or not 1 <= rating <= 5:
-            raise HTTPException(422, "rating must be 1 to 5")
-        try:
-            return tk.add_feedback(engine, id, claims.customer_id, rating, body.get("comment"))
-        except tk.NotFound as exc:
-            raise HTTPException(404, str(exc)) from exc
-        except tk.Conflict as exc:
-            raise HTTPException(409, str(exc)) from exc
-    _find(load("tickets"), "ticket_id", id, "Ticket")
-    return {"rating": body.get("rating", 5), **({"comment": body["comment"]} if body.get("comment") else {})}
 
 
 # ---------------- approvals ----------------
@@ -220,6 +201,16 @@ def list_engineer_jobs(limit: int = Depends(limit_param), cursor: str | None = D
     return paginate(load("work_orders"), limit, cursor)
 
 
+@router.get("/engineer/reassignments", operation_id="listMyReassignments")
+def list_my_reassignments(limit: int = Depends(limit_param), cursor: str | None = Depends(cursor_param),
+                          claims: Claims = Depends(ANY_ROLE["listMyReassignments"])):
+    """Jobs this engineer handed back, jobs the lead moved away from them, and jobs the customer sent back."""
+    if engine := get_engine():
+        return _page(_db(lambda: tk.engineer_reassignments(engine, claims.engineer_id or "", limit, _offset(cursor))),
+                     limit, cursor)
+    return {"items": [], "next_cursor": None}
+
+
 @router.get("/engineer/calendar", operation_id="getEngineerCalendar")
 def get_engineer_calendar(start: date | None = None, end: date | None = None,
                           claims: Claims = Depends(ANY_ROLE["getEngineerCalendar"])):
@@ -232,45 +223,24 @@ def get_engineer_calendar(start: date | None = None, end: date | None = None,
     return {"days": [], "unscheduled": []}
 
 
-class AvailabilityDayRequest(BaseModel):
-    date: date
-    working: bool
-    start: time | None = None
-    end: time | None = None
-
-
-def _availability(engineer_id: str, claims: Claims, change: AvailabilityDayRequest | None = None) -> dict:
+def _availability(engineer_id: str, claims: Claims) -> dict:
     engine = get_engine()
     if engine is None:  # contract tests without a database
         return {"engineer_id": engineer_id, "days": []}
     if claims.role == "engineer" and claims.engineer_id != engineer_id:
-        raise HTTPException(403, "An engineer sees and changes only their own availability")
+        raise HTTPException(403, "An engineer sees only their own availability")
     cfg = schedule.rules()
     with engine.begin() as conn:
         if not conn.execute(text("SELECT 1 FROM svc.engineers WHERE engineer_id = :e"), {"e": engineer_id}).first():
             raise HTTPException(404, f"Unknown engineer: {engineer_id}")
         today = datetime.now(cfg.zone).date()
-        before = schedule.availability(conn, engineer_id, today, cfg)
-        if change:
-            start, end = change.start or cfg.shift_start, change.end or cfg.shift_end
-            if change.working and end <= start:
-                raise HTTPException(422, "The shift must end after it starts")
-            schedule.set_day(conn, engineer_id, change.date, change.working, start, end, cfg)
         days = schedule.availability(conn, engineer_id, today, cfg)
-    if change:
-        get_audit_writer().write(AuditEntry(actor=claims.sub, action="availability.set", entity=engineer_id,
-                                            before={"days": before}, after={"days": days}, inverse_op=None))
     return {"engineer_id": engineer_id, "days": days}
 
 
 @router.get("/engineers/{id}/availability", operation_id="getEngineerAvailability")
 def get_availability(id: str, claims: Claims = Depends(SEE_AVAILABILITY)):
     return _availability(id, claims)
-
-
-@router.put("/engineers/{id}/availability", operation_id="setEngineerAvailability")
-def set_availability(id: str, body: AvailabilityDayRequest, claims: Claims = Depends(SET_AVAILABILITY)):
-    return _availability(id, claims, body)
 
 
 @router.get("/customer/assets", operation_id="listMyAssets")

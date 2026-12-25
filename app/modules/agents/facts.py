@@ -1,6 +1,6 @@
 """What the database knows about one job: the machine, the fault, its causes, parts, stock and past repairs.
 
-Used by the Copilot and the visit pack. Every read is for a work order the engineer was already checked against.
+Used by FIXORA and the visit pack. Every read is for a work order the engineer was already checked against.
 """
 import re
 
