@@ -91,7 +91,7 @@ SELECT h.fix, h.hours::float8 AS hours, h.closed_at, count(*) OVER () AS times, 
 FROM svc.work_orders_history h
 LEFT JOIN svc.work_orders w ON w.wo_id = substr(h.history_id, 6) AND h.history_id LIKE 'hist-%'
 LEFT JOIN svc.tickets t ON t.ticket_id = w.ticket_id
-LEFT JOIN svc.engineers e ON e.engineer_id = w.engineer_id
+LEFT JOIN svc.engineers e ON e.engineer_id = COALESCE(h.engineer_id, w.engineer_id)
 LEFT JOIN svc.root_causes rc ON rc.root_cause_id = h.root_cause_id
 LEFT JOIN svc.assets a ON a.asset_id = h.asset_id
 WHERE h.fault_id = :f AND h.fix IS NOT NULL

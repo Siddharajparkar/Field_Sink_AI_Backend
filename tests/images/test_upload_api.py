@@ -1,4 +1,4 @@
-"""FSA-401: POST /uploads, GET /uploads/{id}, GET /uploads/{id}/link through the real app.
+"""FSA-401: POST /uploads, GET /uploads/{id}/link through the real app.
 
 No database and no Azure: memory repository, fixture tickets (C7) and an in-memory blob store.
 Fixture access: customer u-customer -> contact ct-1 -> customer c-1 -> ticket t-1.
@@ -233,8 +233,7 @@ def test_failed_cleanup_is_logged_not_hidden(service_log):
 # ---------- reading ----------
 def test_owner_gets_record_and_short_lived_link(env):
     up = env.upload().json()
-    r = env.client.get(f"{URL}/{up['upload_id']}", headers=env.auth("customer"))
-    assert r.status_code == 200 and r.json() == up
+    assert env.client.get(f"{URL}/{up['upload_id']}", headers=env.auth("customer")).status_code in (404, 405)  # no such route any more
     link = env.client.get(f"{URL}/{up['upload_id']}/link", headers=env.auth("customer"))
     assert link.status_code == 200
     body = link.json()
@@ -252,7 +251,6 @@ def test_lead_can_read_any_ticket_but_others_cannot(env):
     up = env.upload().json()  # customer c-1, ticket t-1
     assert env.client.get(f"{URL}/{up['upload_id']}/link", headers=env.auth("lead")).status_code == 200
     assert env.client.get(f"{URL}/{up['upload_id']}/link", headers=env.auth("engineer")).status_code == 403
-    assert env.client.get(f"{URL}/{up['upload_id']}", headers=env.auth("engineer")).status_code == 403
     assert env.client.get(f"{URL}/nope/link", headers=env.auth("lead")).status_code == 404
     assert env.client.get(f"{URL}/{up['upload_id']}/link").status_code == 401
 

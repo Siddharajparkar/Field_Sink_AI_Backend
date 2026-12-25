@@ -140,10 +140,10 @@ Base path `/api/v1`. "Status today" is explained in section 3; the task number i
 | GET | `/tickets` | listTickets | engineer, lead, admin | - | 200 TicketPage | Works with DATABASE_URL; fixed answer without |
 | GET | `/tickets/{id}` | getTicket | customer, engineer, lead, admin | - | 200 Ticket | Works with DATABASE_URL; fixed answer without |
 | GET | `/tickets/{id}/timeline` | getTicketTimeline | customer, engineer, lead, admin | - | 200 TicketEventPage | Works with DATABASE_URL; fixed answer without |
-| POST | `/tickets/{id}/feedback` | postTicketFeedback | customer | Feedback | 201 Feedback | Fixed answer (task 334) |
 | GET | `/approvals` | listApprovals | lead | - | 200 ApprovalPage | Works with DATABASE_URL; fixed answer without |
 | POST | `/approvals/{id}/decide` | decideApproval | lead | ApprovalDecision | 200 Approval | Works with DATABASE_URL; fixed answer without |
-| GET | `/engineer/jobs` | listEngineerJobs | engineer | - | 200 WorkOrderPage | Works with DATABASE_URL (also lists jobs offered and unanswered, with `offer_id`, `offer_expires_at`); fixed answer without |
+| GET | `/engineer/jobs` | listEngineerJobs | engineer | - | 200 WorkOrderPage | Works with DATABASE_URL (also lists jobs offered and unanswered, with `offer_id`, `offer_expires_at` and `offer_mode`: `fcfs` means the job is open to every qualified engineer and the first to accept gets it); fixed answer without |
+| GET | `/engineer/reassignments` | listMyReassignments | engineer | - | 200 MyReassignmentPage | Jobs handed back, moved by the lead, or sent back by the customer; an empty list without DATABASE_URL |
 | GET | `/engineer/jobs/{id}/visit-pack` | getVisitPack | engineer | - | 200 VisitPack | Fixed answer (task 172, 173) |
 | POST | `/engineer/offers/{id}/accept` | acceptOffer | engineer | - | 200 Offer | Works with DATABASE_URL; fixed answer without |
 | POST | `/engineer/offers/{id}/reject` | rejectOffer | engineer | OfferReject | 200 Offer | Works with DATABASE_URL; fixed answer without |
@@ -158,7 +158,6 @@ Base path `/api/v1`. "Status today" is explained in section 3; the task number i
 | POST | `/jobs/{id}/review` | reviewJob | customer | JobReview | 200 WorkOrder | Works with DATABASE_URL; fixed answer without |
 | POST | `/jobs/{id}/fix-failed` | reportFixFailed | engineer, customer | FixFailed | 201 FixFailed | Works with DATABASE_URL; fixed answer without |
 | POST | `/uploads` | createUpload | customer, engineer | multipart (file, ticket_id, kind, consent) | 201 Upload | Works with DATABASE_URL; fixed answer without |
-| GET | `/uploads/{id}` | getUpload | customer, engineer, lead | - | 200 Upload | Works with DATABASE_URL; fixed answer without |
 | GET | `/uploads/{id}/link` | getUploadLink | customer, engineer, lead | - | 200 UploadLink | Works with DATABASE_URL; fixed answer without |
 | GET | `/lead/board` | getLeadBoard | lead | - | 200 LeadBoard | Works with DATABASE_URL; fixed answer without |
 | GET | `/lead/exceptions` | listLeadExceptions | lead | - | 200 ExceptionPage | Fixed answer (task -) |
@@ -174,15 +173,12 @@ Base path `/api/v1`. "Status today" is explained in section 3; the task number i
 | GET | `/admin/contacts` | listContacts | admin | - | 200 ContactPage | Fixed answer (task 303) |
 | POST | `/admin/contacts` | createContact | admin | Contact | 201 Contact | Fixed answer (task 303) |
 | PUT | `/admin/contacts/{id}` | updateContact | admin | Contact | 200 Contact | Fixed answer (task 303) |
-| GET | `/admin/jobs` | listJobs | admin | - | 200 JobPage | Works with DATABASE_URL; fixed answer without |
-| GET | `/admin/jobs/{id}` | getJob | admin | - | 200 Job | Works with DATABASE_URL; fixed answer without |
 | GET | `/kb/documents` | listKbDocuments | lead | - | 200 KbDocumentPage | Works with DATABASE_URL; fixed answer without |
 | POST | `/kb/uploads` | createKbUpload | lead, admin | KbUploadRequest | 201 KbDocument | Works with DATABASE_URL; fixed answer without |
 | GET | `/kb/ingestion-runs` | listIngestionRuns | lead, admin | - | 200 IngestionRunPage | Works with DATABASE_URL; fixed answer without |
 | GET | `/kb/sections/{chunk_id}` | getKbSection | lead, engineer | - | 200 KbChunk | Works with DATABASE_URL; fixed answer without |
 | GET | `/kb/retrieval-logs` | listRetrievalLogs | lead | - | 200 RetrievalLogPage | Works with DATABASE_URL; fixed answer without |
 | GET | `/notifications` | listNotifications | customer, engineer, lead, admin | - | 200 NotificationPage | Works with DATABASE_URL (rows in app.notifications; in memory without). Ticket events write notices |
-| POST | `/notifications` | createNotification | lead, admin | NotificationCreate | 201 Notification | Works with DATABASE_URL (rows in app.notifications; in memory without). Ticket events write notices |
 | POST | `/notifications/{id}/read` | markNotificationRead | customer, engineer, lead, admin | - | 200 Notification | Works with DATABASE_URL (rows in app.notifications; in memory without). Ticket events write notices |
 | GET | `/notifications/stream` | streamNotifications | customer, engineer, lead, admin | - | 200 Sse | Works with DATABASE_URL (rows in app.notifications; in memory without). Ticket events write notices |
 | POST | `/sync/batch` | syncBatch | engineer | SyncBatch | 200 SyncResult | Fixed answer (task -) |
