@@ -58,7 +58,7 @@ def test_ticket_creation_and_timeline(engine):
     tid = new_ticket(engine)
     assert status(engine, tid) == "new"
     items, more = tk.timeline(engine, RlsContext.system(), tid, 10, 0)
-    assert [i["type"] for i in items] == ["ticket.created"] and not more
+    assert [i["type"] for i in items] == ["ticket.created", "ticket.product"] and not more  # the machine is recorded
 
 
 def test_wrong_move_is_refused(engine):

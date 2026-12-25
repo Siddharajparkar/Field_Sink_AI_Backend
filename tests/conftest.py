@@ -89,3 +89,18 @@ def _no_open_ticket_limits(request, monkeypatch):
 @pytest.fixture
 def real_open_limits():
     return None
+
+
+@pytest.fixture(autouse=True)
+def _ranked_first_offer(request, monkeypatch):
+    """The tests written before first-come offers check the model-chosen offer (assignment.first_offer = ranked); a test
+    that checks first-come offers asks for the fixture `fcfs_offers`."""
+    if "fcfs_offers" not in request.fixturenames:
+        from app.modules.tickets import service
+
+        monkeypatch.setattr(service, "first_offer_mode", lambda: "ranked")
+
+
+@pytest.fixture
+def fcfs_offers():
+    return None

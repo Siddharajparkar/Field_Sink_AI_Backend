@@ -1,4 +1,4 @@
-"""Engineer Copilot graph: answer a question about one job from the database and the knowledge base only.
+"""Engineer FIXORA graph: answer a question about one job from the database and the knowledge base only.
 
 gather is done by the caller (facts.py and retrieval); the graph is pure: compose writes the answer from those
 facts, verify makes sure it rests on something. A real model (ADAPTERS__LLM=azure) words the answer from the same

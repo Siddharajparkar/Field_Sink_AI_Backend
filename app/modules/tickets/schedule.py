@@ -126,14 +126,3 @@ def availability(conn: Connection, engineer_id: str, first: date, cfg: Rules) ->
         out.append(entry)
     return out
 
-
-def set_day(conn: Connection, engineer_id: str, day: date, working: bool, start: time, end: time, cfg: Rules) -> None:
-    """Replaces the roster rows of that day with one row; a zero-length row means off."""
-    begin = datetime.combine(day, time.min, cfg.zone)
-    conn.execute(text("DELETE FROM svc.engineer_availability WHERE engineer_id = :e AND starts_at >= :a "
-                      "AND starts_at < :b"), {"e": engineer_id, "a": begin, "b": begin + timedelta(days=1)})
-    starts = datetime.combine(day, start, cfg.zone) if working else begin
-    conn.execute(text("INSERT INTO svc.engineer_availability (availability_id, engineer_id, starts_at, ends_at) "
-                      "VALUES (:i, :e, :a, :b)"),
-                 {"i": f"av-{engineer_id}-{day.isoformat()}", "e": engineer_id, "a": starts,
-                  "b": datetime.combine(day, end, cfg.zone) if working else starts})

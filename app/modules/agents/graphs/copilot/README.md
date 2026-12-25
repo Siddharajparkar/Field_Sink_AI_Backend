@@ -5,7 +5,7 @@ passages, saves the answer and proposes actions (`actions.py`) the engineer conf
 Test: `uv run pytest -q tests/graphs`
 
 ## Fix path (tasks 182 to 184, M1)
-`fix_path.py` is a separate LangGraph sub-graph. The live Copilot does not call it yet.
+`fix_path.py` is a separate LangGraph sub-graph. The live FIXORA does not call it yet.
 
 photo (`vision.py`) -> search query -> `search_documents` (`tools.py`) -> enough sources? -> cited answer -> checks (`verify.py`)
 

@@ -68,8 +68,8 @@ def settle(engine: Engine, wo_id: str) -> str:
         with rls_transaction(engine, RlsContext.system()) as conn:
             added = conn.execute(text(
                 "INSERT INTO svc.work_orders_history (history_id, asset_id, fault_id, root_cause_id, fix, hours, "
-                "closed_at) VALUES (:h, :a, :f, :r, :x, :o, now()) ON CONFLICT (history_id) DO NOTHING"),
-                {"h": f"hist-{wo_id}", "a": job["asset_id"], "f": job["fault_id"], "r": plan["root_cause_id"],
+                "closed_at, engineer_id) VALUES (:h, :a, :f, :r, :x, :o, now(), :g) ON CONFLICT (history_id) DO NOTHING"),
+                {"h": f"hist-{wo_id}", "g": job["engineer_id"], "a": job["asset_id"], "f": job["fault_id"], "r": plan["root_cause_id"],
                  "x": plan["fix"] or None, "o": plan["hours"]}).rowcount
             if added:
                 for part_id, qty in plan["parts"].items():

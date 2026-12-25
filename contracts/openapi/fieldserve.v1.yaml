@@ -240,6 +240,7 @@ paths:
         - {name: status, in: query, schema: {type: string}}
         - {name: priority, in: query, schema: {type: string}}
         - {name: sla_risk, in: query, schema: {type: boolean}}
+        - {name: on_hold, in: query, schema: {type: boolean, default: false}, description: "Only tickets whose job an engineer has put on hold"}
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/TicketPage"}}}}
   /tickets/{id}:
@@ -268,16 +269,6 @@ paths:
       parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Ticket"}}}}
-        "409": {$ref: "#/components/responses/Problem"}
-  /tickets/{id}/feedback:
-    post:
-      tags: [tickets]
-      operationId: postTicketFeedback
-      x-roles: [customer]
-      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
-      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/Feedback"}}}}
-      responses:
-        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/Feedback"}}}}
         "409": {$ref: "#/components/responses/Problem"}
 
   # ---------------- Approvals ----------------
@@ -350,6 +341,14 @@ paths:
       x-roles: [engineer]
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/DeclineCategories"}}}}
+  /engineer/reassignments:
+    get:
+      tags: [engineer]
+      operationId: listMyReassignments
+      x-roles: [engineer]
+      parameters: [{$ref: "#/components/parameters/Limit"}, {$ref: "#/components/parameters/Cursor"}]
+      responses:
+        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/MyReassignmentPage"}}}}
   /engineer/hold-categories:
     get:
       tags: [engineer]
@@ -417,7 +416,7 @@ paths:
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/WorkOrder"}}}}
 
-  # ---------------- Copilot ----------------
+  # ---------------- FIXORA ----------------
   /copilot/sessions:
     post:
       tags: [copilot]
@@ -558,16 +557,6 @@ paths:
         "415": {$ref: "#/components/responses/Problem"}
         "422": {$ref: "#/components/responses/Problem"}
         "503": {$ref: "#/components/responses/Problem"}
-  /uploads/{id}:
-    get:
-      tags: [uploads]
-      operationId: getUpload
-      x-roles: [customer, engineer, lead]
-      parameters: [{$ref: "#/components/parameters/PathId"}]
-      responses:
-        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Upload"}}}}
-        "403": {$ref: "#/components/responses/Problem"}
-        "404": {$ref: "#/components/responses/Problem"}
   /uploads/{id}/link:
     get:
       tags: [uploads]
@@ -618,20 +607,6 @@ paths:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Availability"}}}}
         "403": {$ref: "#/components/responses/Problem"}
         "404": {$ref: "#/components/responses/Problem"}
-    put:
-      tags: [engineer]
-      operationId: setEngineerAvailability
-      summary: Set one day as a shift or as off; an engineer changes only their own
-      x-roles: [engineer, lead]
-      parameters: [{$ref: "#/components/parameters/PathId"}, {$ref: "#/components/parameters/IdempotencyKey"}]
-      requestBody:
-        required: true
-        content: {application/json: {schema: {$ref: "#/components/schemas/AvailabilityDay"}}}
-      responses:
-        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Availability"}}}}
-        "403": {$ref: "#/components/responses/Problem"}
-        "404": {$ref: "#/components/responses/Problem"}
-        "422": {$ref: "#/components/responses/Problem"}
 
   /engineer/profile:
     get:
@@ -877,30 +852,6 @@ paths:
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Contact"}}}}
 
-  /admin/jobs:
-    get:
-      tags: [admin]
-      operationId: listJobs
-      summary: Background jobs, newest first. Filter by status to find dead-lettered jobs.
-      x-roles: [lead]
-      parameters:
-        - {name: status, in: query, schema: {type: string, enum: [queued, running, done, failed, dead]}}
-        - {$ref: "#/components/parameters/Limit"}
-        - {$ref: "#/components/parameters/Cursor"}
-      responses:
-        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/JobPage"}}}}
-        "503": {$ref: "#/components/responses/Problem"}
-  /admin/jobs/{id}:
-    get:
-      tags: [admin]
-      operationId: getJob
-      summary: Status of one background job
-      x-roles: [lead]
-      parameters: [{$ref: "#/components/parameters/PathId"}]
-      responses:
-        "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/Job"}}}}
-        "404": {$ref: "#/components/responses/Problem"}
-        "503": {$ref: "#/components/responses/Problem"}
 
   # ---------------- KB admin ----------------
   /kb/documents:
@@ -996,15 +947,6 @@ paths:
         - {name: unread, in: query, schema: {type: boolean, default: false}}
       responses:
         "200": {description: ok, content: {application/json: {schema: {$ref: "#/components/schemas/NotificationPage"}}}}
-    post:
-      tags: [notifications]
-      operationId: createNotification
-      summary: Send an in-app notification to one user
-      x-roles: [lead]
-      parameters: [{$ref: "#/components/parameters/IdempotencyKey"}]
-      requestBody: {required: true, content: {application/json: {schema: {$ref: "#/components/schemas/NotificationCreate"}}}}
-      responses:
-        "201": {description: created, content: {application/json: {schema: {$ref: "#/components/schemas/Notification"}}}}
   /notifications/{id}/read:
     post:
       tags: [notifications]
@@ -1177,22 +1119,6 @@ components:
       allOf:
         - {$ref: "#/components/schemas/Page"}
         - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Me"}}}}
-    Job:
-      type: object
-      required: [job_id, type, status, attempts]
-      properties:
-        job_id: {type: string}
-        type: {type: string}
-        status: {type: string, enum: [queued, running, done, failed, dead]}
-        attempts: {type: integer}
-        last_error: {type: string, nullable: true}
-        run_after: {type: string, format: date-time}
-        created_at: {type: string, format: date-time}
-        updated_at: {type: string, format: date-time}
-    JobPage:
-      allOf:
-        - {$ref: "#/components/schemas/Page"}
-        - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/Job"}}}}
 
     # ----- config -----
     RuntimeConfig:
@@ -1259,6 +1185,7 @@ components:
         role: {type: string, enum: [user, assistant, system]}
         text: {type: string}
         text_en: {type: string, nullable: true}
+        ask: {type: string, enum: [equipment], description: "Set when this assistant message asks the customer to choose the equipment: show the equipment cards"}
         created_at: {type: string, format: date-time}
     ChatThreadDetail:
       allOf:
@@ -1355,6 +1282,21 @@ components:
         summary: {type: string}
         description: {type: string, description: "What the customer told the Intake agent, one line per question"}
         engineer_name: {type: string, description: who has the job}
+        product_name: {type: string, description: "The product model of the machine, e.g. HI-SCAN 6040"}
+        serial_no: {type: string, description: "Serial number of that machine"}
+        closed_at: {type: string, format: date-time, description: "When the ticket was last closed (never the time it was reopened). Only when status is closed."}
+        offered_to:
+          type: array
+          items: {type: string}
+          description: "Staff only. Names of the engineers who have been offered the job and have not answered (several when it is open to every qualified engineer)."
+        hold:
+          type: object
+          description: "Staff only. Present while an engineer has the job on hold."
+          properties:
+            category: {type: string}
+            reason: {type: string}
+            since: {type: string, format: date-time}
+            engineer_name: {type: string, nullable: true}
         created_at: {type: string, format: date-time}
     TicketPage:
       allOf:
@@ -1373,12 +1315,6 @@ components:
       allOf:
         - {$ref: "#/components/schemas/Page"}
         - {type: object, properties: {items: {type: array, items: {$ref: "#/components/schemas/TicketEvent"}}}}
-    Feedback:
-      type: object
-      required: [rating]
-      properties:
-        rating: {type: integer, minimum: 1, maximum: 5}
-        comment: {type: string}
     WorkOrder:
       type: object
       required: [wo_id, ticket_id, status]
@@ -1391,11 +1327,14 @@ components:
         est_hours: {type: number}
         scheduled_at: {type: string, format: date-time, nullable: true}
         summary: {type: string, description: "What the ticket is about"}
+        product_name: {type: string, description: "The product model of the machine"}
+        serial_no: {type: string, description: "Serial number of the machine"}
         round: {type: integer, description: "Only on a later round: 2 is the first rework of a ticket the customer sent back"}
         assigned_because: {type: string, description: "Why the assignment model chose this engineer for the job, in its own words. Only in the engineer's own list."}
         rework: {allOf: [{$ref: "#/components/schemas/ReworkInfo"}], description: "Only on a later round, and only for the engineer: what was done before and what the customer said"}
         offer_id: {type: string, description: "Set when the job is offered to this engineer and not yet answered. Use it to accept or reject."}
         offer_expires_at: {type: string, format: date-time}
+        offer_mode: {type: string, enum: [ranked, fcfs], description: "fcfs: this job is open to every qualified engineer; the first to accept gets it"}
     ReworkVisit:
       type: object
       description: One earlier visit of the ticket, as the records show it.
@@ -1555,6 +1494,28 @@ components:
         engineer_id: {type: string}
         status: {type: string}
         expires_at: {type: string, format: date-time, nullable: true}
+        mode: {type: string, enum: [ranked, fcfs], description: "ranked: offered to this engineer alone. fcfs: sent to every qualified engineer; the first to accept gets the job."}
+    MyReassignment:
+      type: object
+      required: [ticket_id, wo_id, kind]
+      properties:
+        ticket_id: {type: string}
+        wo_id: {type: string}
+        summary: {type: string, nullable: true}
+        kind: {type: string, enum: [handed_back, moved, reopened], description: "handed_back: the engineer gave the job back. moved: the service lead moved it to someone else. reopened: the customer said the fix did not work."}
+        reason: {type: string, nullable: true}
+        category: {type: string, nullable: true}
+        at: {type: string, format: date-time, nullable: true}
+        ticket_status: {type: string}
+        now_with: {type: string, nullable: true, description: "Name of the engineer who has the job now"}
+        product_name: {type: string, nullable: true}
+        serial_no: {type: string, nullable: true}
+    MyReassignmentPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: "#/components/schemas/MyReassignment"}}
+        next_cursor: {type: string, nullable: true}
     OfferReject:
       type: object
       required: [category, reason]
@@ -1676,6 +1637,16 @@ components:
         citations: {type: array, items: {$ref: "#/components/schemas/Citation"}}
         safety_verbatim: {type: boolean, description: true when an official safety procedure is shown as written}
         actions: {type: array, items: {$ref: "#/components/schemas/CopilotAction"}}
+        blocks:
+          type: array
+          description: "Assistant messages only. The answer as parts: text, steps (numbered), bullets, warning, sources and follow_ups (questions to ask next). Read from the written answer; `text` always holds the whole answer."
+          items:
+            type: object
+            required: [type]
+            properties:
+              type: {type: string, enum: [text, steps, bullets, warning, sources, follow_ups]}
+              text: {type: string}
+              items: {type: array, items: {}}
         tier:
           type: string
           enum: [tier1, tier2, tier3, facts_only, no_answer]
@@ -1964,7 +1935,7 @@ components:
             failed: {type: integer}
             failure_rate: {type: number}
             last_switched_off: {type: object, nullable: true, properties: {at: {type: string, nullable: true}, reason: {type: string, nullable: true}}}
-        answers_by_tier: {type: object, description: "Copilot answers of the last 30 days per tier", additionalProperties: {type: integer}}
+        answers_by_tier: {type: object, description: "FIXORA answers of the last 30 days per tier", additionalProperties: {type: integer}}
         suggestions:
           type: object
           required: [threshold, duplicates]
@@ -2004,19 +1975,11 @@ components:
       properties:
         notification_id: {type: string}
         user_id: {type: string}
-        kind: {type: string, enum: [ticket_done, approval_needed, escalation, ticket_created, ticket_resolved, job_assigned, job_done, review.requested, job_on_hold, job_resumed, ticket_reopened]}
+        kind: {type: string, enum: [ticket_done, approval_needed, escalation, ticket_created, ticket_resolved, job_assigned, job_done, review.requested, job_on_hold, job_resumed, ticket_reopened, job_taken]}
         text: {type: string}
         payload: {type: object, description: "ticket_id (and wo_id, when a work order exists) when the notice is about a ticket: open it when the notice is tapped."}
         read: {type: boolean}
         created_at: {type: string, format: date-time}
-    NotificationCreate:
-      type: object
-      required: [user_id, kind, text]
-      properties:
-        user_id: {type: string}
-        kind: {type: string, enum: [ticket_done, approval_needed, escalation, ticket_created, ticket_resolved, job_assigned, job_done, review.requested, job_on_hold, job_resumed, ticket_reopened]}
-        text: {type: string}
-        payload: {type: object}
     NotificationPage:
       allOf:
         - {$ref: "#/components/schemas/Page"}

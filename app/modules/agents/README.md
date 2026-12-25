@@ -3,13 +3,13 @@
 **Owner:** M3 (intake graph: M5)
 
 ## What it does
-Customer chat and Copilot routes, the graph registry and the LangGraph checkpointer. Add a graph: a folder under `graphs/` plus one line in `registry.py`.
+Customer chat and FIXORA routes, the graph registry and the LangGraph checkpointer. Add a graph: a folder under `graphs/` plus one line in `registry.py`.
 
 ## Routes
 `/chat/*`, `/copilot/*`
 
 ## Status
-Phase 0: graph shells (intake, triage, copilot, finish_settle) run with the Fake LLM. Chat and Copilot answers are fixed.
+Phase 0: graph shells (intake, triage, copilot, finish_settle) run with the Fake LLM. Chat and FIXORA answers are fixed.
 
 ## How to run
 ```

@@ -77,8 +77,12 @@ def context_of(conn: Connection, row) -> dict:
             break
         earlier.append({"round": link.round - 1, "customer_said": link.customer_text, **visit_of(conn, link.from_wo_id)})
         cursor = link.from_wo_id
+    photos = [{"caption": p.caption, "error_codes": list(p.error_codes or []), "text": p.ocr_text}
+              for p in conn.execute(text(  # what the earlier photos of this ticket show (read once, when they came in)
+                  "SELECT caption, error_codes, ocr_text FROM app.upload_analysis WHERE ticket_id = :t "
+                  "AND status = 'read' AND confirmed IS DISTINCT FROM false ORDER BY created_at"), {"t": row.ticket_id})]
     return {"round": row.round, "customer_said": row.customer_text, "stars": row.stars, "brief": row.brief,
-            "previous": previous, "earlier_rounds": earlier[::-1]}
+            "previous": previous, "earlier_rounds": earlier[::-1], "photos": photos}
 
 
 def context_for_ticket(conn: Connection, ticket_id: str) -> dict | None:
@@ -107,6 +111,10 @@ def as_text(context: dict | None, chars: int) -> str:
         lines.append(f"Round {visit.get('round', '?')}: engineer {visit.get('engineer_name') or visit.get('engineer_id')}. "
                      f"Summary: {visit.get('summary') or visit.get('notes') or 'none written'}. "
                      f"Root cause: {visit.get('root_cause') or 'not recorded'}. Parts used: {parts or 'none'}.")
+    for photo in context.get("photos") or []:
+        seen = " ".join(p for p in (photo.get("caption"), "Error code " + ", ".join(photo["error_codes"]) if photo.get("error_codes") else "") if p)
+        if seen:
+            lines.append(f"Earlier photo shows: {seen}.")
     brief = context.get("brief") or {}
     if brief.get("still_wrong"):
         lines.append(f"What is still wrong: {brief['still_wrong']}")

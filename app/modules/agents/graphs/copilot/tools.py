@@ -1,4 +1,4 @@
-"""The tools the Copilot fix path may use (task 183, M1). Only the two read tools of knowledge-mcp are allowed.
+"""The tools FIXORA fix path may use (task 183, M1). Only the two read tools of knowledge-mcp are allowed.
 
 The call goes to the knowledge MCP server in this process, acting as the signed-in caller. When the MCP client and
 the Tool Gateway exist (tasks 390, 391, M2) they replace `_call`; the nodes do not change.

@@ -26,9 +26,9 @@ The full walk-through, including pgAdmin and a phone, is in [OFFICE_SETUP_GUIDE.
 
 | Agent | Steps | What it writes |
 |---|---|---|
-| Intake | understand, decide | chat messages, the ticket |
+| Intake (the customer's SERVA) | understand, decide | chat messages, the ticket |
 | Triage | diagnose (rules, knowledge search, then model), estimate, check | priority, fault, recommendation, work order, offer or approval |
-| Copilot | compose, verify | questions, cited answers, proposed actions |
+| Copilot (the engineer's FIXORA; the code and the `/copilot/...` paths keep this name) | compose, verify | questions, cited answers, proposed actions |
 | Finish and settle | draft_log, settle | visit log, parts and stock, repair history, candidate case |
 
 Agents never call each other. Each hands over through the database: rows, ticket events and the job queue (`app.jobs`).
@@ -39,14 +39,53 @@ count for or against it.
 
 | | How it works |
 |---|---|
-| Customer sign-in | Registered **phone and email** together. No password and no code (decision D-023) |
-| Lead and engineer sign-in | Email and password (scrypt hash in `app.users`) |
+| Sign-in (every role) | **Email or phone number** and a password (scrypt hash in `app.users`). Customers are seeded with the demo password (`SEED_DEMO_PASSWORD`) |
+| Passkey step | `auth.passkey_mode` is `off` (default), `optional` or `required`. With `required` each person registers a passkey on the first sign-in; a lead can reset it (`DELETE /admin/users/{id}/passkeys`) |
 | Session | Signed access token (JWT, HS256, 15 minutes) in the `Authorization` header; 7-day refresh token in an httpOnly cookie, single use, stored in the database |
-| Lockout | 5 failed attempts lock that email for 15 minutes (counted per process) |
+| Lockout | 5 failed attempts lock that email or phone for 15 minutes (counted per process) |
 | Authorization | Every route lists the roles that may call it; admin routes also check a permission from `app.role_permissions`; row-level security limits which rows each role sees |
 | `dev-login` | Gives any role without a password. Exists only when `APP_PROFILE` is not `production` |
 
 Not Microsoft Entra ID: identity is the application's own user table.
+
+## Assignment, first come first served
+
+A new job is first offered by the setting `assignment.first_offer`:
+
+| Value | What happens |
+|---|---|
+| `fcfs` (default) | The job goes to **every qualified engineer who is free** (certificate valid, a free slot). It stays on all their boards. The first to accept gets it exclusively: the others are told (`job_taken`) and a late accept answers 409. Nothing is booked until someone accepts, and then it is that engineer's own next free slot. |
+| `ranked` | The assignment model chooses one engineer, as before. |
+
+With one qualified engineer the offer is direct either way. When nobody accepts in time, the model chooses among the engineers who
+did not say no (`ranked`, with the same context as before); when it has no confident choice, or nobody is left, the ticket goes to the
+service lead. The lead can still reassign by hand at any time. Tests: `tests/integration/test_fcfs.py` (including four engineers
+accepting at the same moment).
+
+## What is kept, and for how long
+
+The job `retention` runs once a day (and when the server starts with `RUN_WORKER=true`). With `retention.months` = 3 it deletes
+closed or cancelled tickets that had no activity for 3 months, with their work orders, visits, offers, approvals, photos (and the
+files), photo readings, AI runs, chats, FIXORA conversations and timeline; chats and conversations that never became a ticket;
+notifications, expired sign-in tokens and finished background jobs. It never deletes open tickets, the audit log (only the
+change-log copies of the deleted records), the knowledge base, learned cases and lessons, the repair history the learning reads,
+users, passkeys or consents. Tests: `tests/integration/test_retention.py`.
+
+## The Azure adapters
+
+| Port | Adapter | Select with | Needs |
+|---|---|---|---|
+| `llm`, `embedder` | `azure` | `ADAPTERS__LLM=azure`, `ADAPTERS__EMBEDDER=azure` | Azure OpenAI / Foundry endpoint and key |
+| `guard` | `azure` | `ADAPTERS__GUARD=azure` | Azure AI Content Safety endpoint and key |
+| `vision` | `azure` | `ADAPTERS__VISION=azure` | Azure AI Vision endpoint and key |
+| `blobstore` | `azure` | `ADAPTERS__BLOBSTORE=azure` | Storage account connection string (or Entra ID) |
+| `notifier` | `azure` | `ADAPTERS__NOTIFIER=azure` | Azure Communication Services: `AZURE_COMMUNICATION_CONNECTION_STRING`, `AZURE_EMAIL_SENDER`. The bell keeps working; each notice is also emailed to the user's address |
+| `service_system` | `azure` | `ADAPTERS__SERVICE_SYSTEM=azure` | Nothing extra: reads and writes the `svc` tables of the database in `DATABASE_URL` (Azure Database for PostgreSQL) |
+| `vectorstore` | `azure` | `ADAPTERS__VECTORSTORE=azure` | Azure AI Search: `AZURE_SEARCH_ENDPOINT`, `AZURE_SEARCH_KEY`; run `python -m scripts.search_index` once. The default stays `pgvector` |
+
+`scripts/run_local_azure.py` reads the keys from Key Vault into memory (nothing is written to disk) and starts the backend only
+when `scripts/azure_check.py` passes for chat, embeddings, content safety, vision and blob storage. The three newer adapters are
+optional and are switched on the same way, with the variables above.
 
 ## Test it
 

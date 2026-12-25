@@ -128,3 +128,12 @@ def test_history_is_a_list_only_the_customer_asks_for(chat):
     assert [(t["messages"], t["first_message"]) for t in first["items"]] == [(2, "Hello there")]
     client.post(f"{API}/chat/threads", headers=headers, json={})  # a new chat starts empty and is not listed until it has words
     assert len(client.get(f"{API}/chat/threads", headers=headers).json()["items"]) == 1
+
+
+def test_the_reply_that_asks_for_the_equipment_says_so(chat):
+    _client, admin, _head, _thread, say = chat
+    with admin.begin() as c:
+        c.execute(text("INSERT INTO svc.assets (asset_id, site_id, model_id, serial_no) VALUES ('a2','s1','m1','SN-2')"))
+    first = say("It is making a noise")["messages"][-1]
+    assert first["role"] == "assistant" and first["ask"] == "equipment"  # the screen shows the equipment cards
+    assert say("1")["messages"][-1].get("ask") != "equipment"  # once they chose, the cards go away

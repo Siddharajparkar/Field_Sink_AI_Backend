@@ -88,7 +88,7 @@ def ingest(ingest_url: str, blob, embedder_name: str, job: dict, run=subprocess.
 
 
 def load_fault_records(admin_engine, ingest_url: str, embedder) -> int:
-    """The fault and cause tables of the service system as knowledge passages, so the Copilot can cite them.
+    """The fault and cause tables of the service system as knowledge passages, so FIXORA can cite them.
     One document per fault; a fault already loaded with the same text is left alone. Returns how many were written."""
     with admin_engine.connect() as conn:
         rows = conn.execute(text(

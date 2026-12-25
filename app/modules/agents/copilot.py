@@ -1,4 +1,4 @@
-"""Engineer Copilot: keeps the conversation, checks both directions for safety and runs the graph."""
+"""Engineer FIXORA: keeps the conversation, checks both directions for safety and runs the graph."""
 import json
 import logging
 import re
@@ -14,7 +14,16 @@ from app.core.ids import sortable_id
 from app.core.redaction import redact_contact
 from app.core.security import Claims
 from app.db.rls import RlsContext, rls_transaction
-from app.modules.agents import actions, copilot_support, facts, limits, refusals, registry, scope
+from app.modules.agents import (
+    actions,
+    blocks,
+    copilot_support,
+    facts,
+    limits,
+    refusals,
+    registry,
+    scope,
+)
 from app.modules.agents.graphs.copilot import fix_path
 from app.modules.agents.graphs.copilot.graph import NOTHING as NO_SOURCE
 from app.modules.agents.graphs.copilot.graph import factual_answer
@@ -49,7 +58,17 @@ def _message(row) -> dict:
              "citations": row.citations or [], "safety_verbatim": row.safety_verbatim}
     if getattr(row, "tier", None):
         found["tier"] = row.tier
+    if row.role == "assistant":
+        found["blocks"] = blocks.build(row.text, found["citations"], bool(row.safety_verbatim), _follow_ups())
     return found
+
+
+def _follow_ups() -> list[str]:
+    try:
+        return [str(q) for q in get_config_service().require("copilot.follow_ups")]
+    except Exception:  # a missing setting only means no suggestions are shown
+        log.warning("copilot.follow_ups could not be read", exc_info=True)
+        return []
 
 
 def create_session(engine: Engine, claims: Claims, wo_id: str | None) -> dict:
@@ -84,7 +103,7 @@ def _session(conn, session_id: str, user_id: str):
     row = conn.execute(text("SELECT * FROM app.copilot_sessions WHERE session_id = :s AND user_id = :u"),
                        {"s": session_id, "u": user_id}).first()
     if row is None:
-        raise NotFound(f"Copilot session not found: {session_id}")
+        raise NotFound(f"FIXORA session not found: {session_id}")
     return row
 
 

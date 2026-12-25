@@ -35,19 +35,6 @@ def test_one_open_ticket_per_machine_and_fault_and_ten_per_customer(engine, real
     tk.create_ticket(engine, "c1", "x9", "Now allowed")
 
 
-def test_feedback_only_between_the_engineers_finish_and_the_customers_close(engine):  # noqa: F811
-    tid, wo = accepted_job(engine)
-    with pytest.raises(tk.Conflict):  # nothing is done yet
-        tk.add_feedback(engine, tid, "c1", 5, "great")
-    tk.start_job(engine, wo, "e2", now=T0)
-    with pytest.raises(tk.Conflict):
-        tk.add_feedback(engine, tid, "c1", 5, None)
-    tk.request_review(engine, wo, "e2", 48, now=T0)
-    assert tk.add_feedback(engine, tid, "c1", 4, "good")["rating"] == 4
-    tk.review(engine, wo, "c1", 5, None, True, now=T0 + timedelta(hours=1))
-    with pytest.raises(tk.Conflict):  # closed by the customer: no more feedback
-        tk.add_feedback(engine, tid, "c1", 1, "late")
-
 
 def test_an_engineer_puts_a_job_on_hold_and_resumes_it(engine):  # noqa: F811
     tid, wo = accepted_job(engine)

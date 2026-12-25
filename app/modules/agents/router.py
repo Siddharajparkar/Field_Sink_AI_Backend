@@ -1,6 +1,6 @@
-"""Agents module routes: customer chat and engineer Copilot.
+"""Agents module routes: customer chat and engineer FIXORA.
 
-With DATABASE_URL the chat runs the Intake graph (chat.py) and the Copilot its own (copilot.py). Without it the
+With DATABASE_URL the chat runs the Intake graph (chat.py) and FIXORA its own (copilot.py). Without it the
 answers are fixed samples.
 """
 import json

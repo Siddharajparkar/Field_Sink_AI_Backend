@@ -26,7 +26,6 @@ FORM_OVERHEAD_BYTES = 64 * 1024  # multipart boundaries and the small text field
 
 # Roles come from C1 (x-roles); these return the caller's token claims.
 CAN_CREATE = Depends(contract_roles("createUpload"))
-CAN_GET = Depends(contract_roles("getUpload"))
 CAN_LINK = Depends(contract_roles("getUploadLink"))
 CAN_FINDINGS = Depends(contract_roles("listPhotoFindings"))
 CAN_CONFIRM = Depends(contract_roles("confirmPhotoReading"))
@@ -144,15 +143,6 @@ async def create_upload(request: Request, claims: Claims = CAN_CREATE,
         if get_config_service().get("vision.analyse_on_upload"):  # read in the background: the upload returns at once
             enqueue(engine, "analyse_upload", {"upload_id": record.upload_id})
     return record.view()
-
-
-@router.get("/uploads/{id}", operation_id="getUpload")
-def get_upload(id: str, claims: Claims = CAN_GET,
-               service: ImagesService = SERVICE):
-    try:
-        return service.get_upload(_viewer(claims), id).view()
-    except UploadError as exc:
-        raise _http(exc) from exc
 
 
 @router.get("/uploads/{id}/link", operation_id="getUploadLink")
