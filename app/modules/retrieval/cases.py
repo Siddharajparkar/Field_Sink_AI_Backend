@@ -85,7 +85,7 @@ def recommend(engine: Engine, ctx: RlsContext, fault_id: str, model_id: str | No
 # who did it and what: the work order behind each history row is "hist-<wo_id>" (settle.py)
 _PAST_REPAIRS = """
 SELECT h.fix, h.hours::float8 AS hours, h.closed_at, count(*) OVER () AS times, w.wo_id, w.ticket_id, t.summary AS problem,
-       COALESCE(e.name, e2.name) AS engineer_name, rc.description AS root_cause, a.serial_no,
+       NULLIF(btrim(COALESCE(e.name, e2.name, e4.name)), '') AS engineer_name, rc.description AS root_cause, a.serial_no,
        (SELECT array_agg(p.name || ' x' || wp.qty ORDER BY p.name) FROM svc.work_order_parts wp
          JOIN svc.parts p ON p.part_id = wp.part_id WHERE wp.wo_id = w.wo_id) AS parts_used
 FROM svc.work_orders_history h
@@ -96,6 +96,8 @@ LEFT JOIN LATERAL (SELECT e3.name FROM svc.work_orders w2
        JOIN svc.engineers e3 ON e3.engineer_id = w2.engineer_id
        WHERE w2.ticket_id = t.ticket_id AND w2.engineer_id IS NOT NULL
        ORDER BY w2.created_at DESC LIMIT 1) e2 ON e.engineer_id IS NULL
+LEFT JOIN LATERAL (SELECT e5.name FROM app.offers o JOIN svc.engineers e5 ON e5.engineer_id = o.engineer_id
+       WHERE o.wo_id = w.wo_id AND o.status = 'accepted' ORDER BY o.created_at DESC LIMIT 1) e4 ON e.engineer_id IS NULL AND e2.name IS NULL
 LEFT JOIN svc.root_causes rc ON rc.root_cause_id = h.root_cause_id
 LEFT JOIN svc.assets a ON a.asset_id = h.asset_id
 WHERE h.fault_id = :f AND h.fix IS NOT NULL

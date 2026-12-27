@@ -1281,14 +1281,17 @@ components:
         priority: {type: string, description: "Values come from config (priority policy)"}
         summary: {type: string}
         description: {type: string, description: "What the customer told the Intake agent, one line per question"}
-        engineer_name: {type: string, description: who has the job}
+        engineer_name: {type: string, description: "Who has accepted the job. Absent while the job is only offered: see offered_to."}
+        customer_name: {type: string, description: "The person the ticket is for: who raised it, or the customer's sign-off contact for an older ticket"}
+        customer_org: {type: string, description: "The customer's company, e.g. Deccan Aero Infrastructure Ltd"}
+        site_address: {type: string, description: "Where the machine stands (the site's address), e.g. Bengaluru Terminal 1, Bengaluru"}
         product_name: {type: string, description: "The product model of the machine, e.g. HI-SCAN 6040"}
         serial_no: {type: string, description: "Serial number of that machine"}
         closed_at: {type: string, format: date-time, description: "When the ticket was last closed (never the time it was reopened). Only when status is closed."}
         offered_to:
           type: array
           items: {type: string}
-          description: "Staff only. Names of the engineers who have been offered the job and have not answered (several when it is open to every qualified engineer)."
+          description: "Staff only. Names of the engineers who have been offered the job and have not answered (one for a direct offer, several when it is open to every qualified engineer). Absent once someone has accepted."
         hold:
           type: object
           description: "Staff only. Present while an engineer has the job on hold."
@@ -1329,6 +1332,9 @@ components:
         summary: {type: string, description: "What the ticket is about"}
         product_name: {type: string, description: "The product model of the machine"}
         serial_no: {type: string, description: "Serial number of the machine"}
+        customer_name: {type: string, description: "The person the ticket is for"}
+        customer_org: {type: string, description: "The customer's company"}
+        site_address: {type: string, description: "Address of that site"}
         round: {type: integer, description: "Only on a later round: 2 is the first rework of a ticket the customer sent back"}
         assigned_because: {type: string, description: "Why the assignment model chose this engineer for the job, in its own words. Only in the engineer's own list."}
         rework: {allOf: [{$ref: "#/components/schemas/ReworkInfo"}], description: "Only on a later round, and only for the engineer: what was done before and what the customer said"}
@@ -1595,7 +1601,10 @@ components:
         procedure: {type: array, items: {$ref: "#/components/schemas/Citation"}}
         parts: {type: array, items: {type: object}}
         tools: {type: array, items: {type: string}}
-        est_hours: {type: number}
+        est_hours: {type: number, description: "The repair work alone, in hours"}
+        setup_minutes: {type: integer, description: "Set-up time on site (setting visit.setup_minutes)"}
+        travel_km: {type: number, description: "Road distance one way from the engineer's depot to the site; absent when a position is unknown"}
+        travel_minutes: {type: integer, description: "Travel time one way for that distance; absent with travel_km"}
         priority: {type: string}
         sla_due_at: {type: string, format: date-time, nullable: true}
 

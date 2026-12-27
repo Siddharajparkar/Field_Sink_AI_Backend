@@ -7,6 +7,7 @@ server (app/main.py). Ctrl+C stops everything.
 
     PORT=8000           the port
     --reseed            load the dataset in fixtures/seed again (adds rows that are new)
+    --setup-only        prepare the database and load the documents, then stop (first setup on the VM)
 """
 import os
 import signal
@@ -73,6 +74,9 @@ def main(argv: list[str]) -> int:
         localdb.load_corpus(os.environ["DATABASE_URL_INGEST"])
         mark_changed_cases(os.environ["DATABASE_URL_INGEST"])
     report_learning()
+    if "--setup-only" in argv:
+        print("Setup finished. Start the service to run the API.", flush=True)
+        return 0
     port = int(os.environ.get("PORT", "8000"))
     print(f"API: http://localhost:{port}/docs      stop with Ctrl+C\n", flush=True)
     if hasattr(signal, "SIGBREAK"):  # so that Ctrl+Break also reaches the clean-up below
