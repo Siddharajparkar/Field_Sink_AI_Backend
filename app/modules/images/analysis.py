@@ -1,7 +1,7 @@
 """What is on a photo, read once and kept (app.upload_analysis).
 
 A background job (analyse_upload) reads each stored photo: the text and codes on it, what it shows, whether it is dark or
-blurry, and whether the model on its label is the machine of the ticket. Triage, the Copilot, the rework brief and the
+blurry, and whether the model on its label is the machine of the ticket. Triage, FIXORA, the rework brief and the
 screens then use the saved row and never ask the vision service again for a photo already read.
 
 A reading is never trusted: a code counts only when the machine's catalogue has it; the rest is kept apart as
@@ -85,6 +85,13 @@ def analyse(engine: Engine, config: ConfigService, llm, upload_id: str) -> str:
     except Exception as exc:  # a photo that cannot be read is saved as such; the ticket goes on without it
         log.warning("photo %s could not be read", upload_id, exc_info=True)
         save.update(adapter=save["adapter"] or "none", error=type(exc).__name__)
+    if save["adapter"] not in ("", "none"):  # a call to the service was made: it is counted with the AI spending
+        price = config.get("vision.cost_per_call")
+        with rls_transaction(engine, RlsContext.system()) as conn:
+            conn.execute(text("INSERT INTO app.agent_runs (run_id, ticket_id, graph, status, cost, finished_at) "
+                              "VALUES (:r, :t, 'photo_read', :s, :c, now())"),
+                         {"r": f"vis-{upload_id}", "t": row.ticket_id, "s": "ok" if save["error"] is None else "failed",
+                          "c": price})
     with rls_transaction(engine, RlsContext.system()) as conn:
         conn.execute(text(
             "INSERT INTO app.upload_analysis (upload_id, ticket_id, adapter, status, caption, ocr_text, error_codes, "

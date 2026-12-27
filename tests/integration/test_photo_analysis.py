@@ -53,6 +53,7 @@ def test_a_photo_is_read_once_kept_and_shown(world, monkeypatch):  # noqa: F811
     assert row["unknown_codes"] == ["E999"]  # it does not: kept apart, never used
     assert row["model_matches"] is True and row["caption"].startswith("A screen")
     assert one(admin, "SELECT count(*) FROM svc.ticket_events WHERE type = 'photo.read'") == 1
+    assert one(admin, "SELECT count(*) FROM app.agent_runs WHERE graph = 'photo_read'") == 1  # the call is counted
 
     from app.core import deps
     from app.jobs.runner import enqueue

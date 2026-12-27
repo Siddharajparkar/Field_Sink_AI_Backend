@@ -5,12 +5,12 @@ that document (1.0 means it is always first).
 
 The questions come from the held-out tickets in eval/ticket_ground_truth.json: each names the fault and the
 document (and section) the engineer should follow. A question passes "top 3" when that document is among the
-first three results, "top 8" when it is among the first eight (what the Copilot reads).
+first three results, "top 8" when it is among the first eight (what FIXORA reads).
 
 With the fake embedder only the keyword half of the search means anything, so the numbers are a floor. The real
 numbers come from the Azure run (A1).
 
-K10 adds: whether a passage-quoting answer passes the Copilot's citation checks, whether out-of-scope questions get
+K10 adds: whether a passage-quoting answer passes FIXORA's citation checks, whether out-of-scope questions get
 "no source", and the median and slowest time of each tier (tier 1 and 2 over proven cases, tier 3 the manuals).
 """
 import json
@@ -57,7 +57,7 @@ def rank_of(doc_ids: list[str], wanted: str) -> int | None:
     return None
 
 
-# questions an engineer might type that no job record or manual can answer; the Copilot must say "no source"
+# questions an engineer might type that no job record or manual can answer; FIXORA must say "no source"
 OUT_OF_SCOPE = [
     "Who won the football match yesterday?",
     "What is the weather in Pune tomorrow?",
@@ -75,7 +75,7 @@ def _median(values: list[int]) -> float:
 
 
 def _cites_cleanly(hits) -> bool:
-    """An answer that quotes the first passage and cites it as [S1] passes the Copilot's checks (plumbing only;
+    """An answer that quotes the first passage and cites it as [S1] passes FIXORA's checks (plumbing only;
     a real model's own wording is scored in the Azure run)."""
     if not hits:
         return False
@@ -109,7 +109,7 @@ def check(engine: Engine, embedder, questions: list[dict], top_k: int = 8, reran
                      "cites_cleanly": _cites_cleanly(hits), "tier_ms": tier_ms})
     count = len(rows) or 1
     times = [r["ms"] for r in rows] or [0]
-    # out of scope: the Copilot's topic gate must find nothing to say, for a job like each question's
+    # out of scope: FIXORA's topic gate must find nothing to say, for a job like each question's
     sample = questions[0] if questions else {}
     facts = {"job": {"summary": sample.get("fault_title") or "", "model_name": ""},
              "fault": {"title": sample.get("fault_title"), "code": sample.get("fault_code")}}

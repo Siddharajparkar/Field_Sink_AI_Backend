@@ -1,11 +1,11 @@
 """Answer quality (RAG and LLM evaluation): is the answer built from the retrieved passages, and how often do the
-Copilot's own checks stop an answer in production?
+FIXORA's own checks stop an answer in production?
 
-evaluate(): for each held-out question, search as the lead, write a cited answer with the same prompt the Copilot uses,
+evaluate(): for each held-out question, search as the lead, write a cited answer with the same prompt FIXORA uses,
 run the rule checks (verify.check), then ask a judge model whether every statement is in the sources. Needs a real model
 for real numbers (ADAPTERS__LLM=azure); the judge is the same model unless another is passed.
 
-tracked(): reads the trace rows the Copilot already writes (agent_steps, node cited_answer) and counts how often the
+tracked(): reads the trace rows FIXORA already writes (agent_steps, node cited_answer) and counts how often the
 verifier passed an answer, needed a second try, or rejected it. No new table.
 """
 import json

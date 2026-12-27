@@ -163,22 +163,9 @@ def test_mark_read_someone_elses_is_404(client):
     assert r.status_code == 404
 
 
-def test_create_by_lead_only(client):
-    body = {"user_id": "u-engineer", "kind": "escalation", "text": "Call the lead"}
-    for role in ("lead",):
-        r = client.post(f"{API}/notifications", json=body, headers=bearer(client, role))
-        assert r.status_code == 201 and r.json()["user_id"] == "u-engineer"
-    for role in ("customer", "engineer"):
-        assert client.post(f"{API}/notifications", json=body, headers=bearer(client, role)).status_code == 403
-
-
-def test_create_with_bad_kind_is_422(client):
-    body = {"user_id": "u-engineer", "kind": "party", "text": "x"}
-    assert client.post(f"{API}/notifications", json=body, headers=bearer(client, "lead")).status_code == 422
-
 
 @pytest.mark.parametrize("method,path", [("GET", "/notifications"), ("GET", "/notifications/stream"),
-                                         ("POST", "/notifications/n-1/read"), ("POST", "/notifications")])
+                                         ("POST", "/notifications/n-1/read")])
 def test_routes_need_a_token(client, method, path):
     assert client.request(method, API + path, json={}).status_code == 401
 

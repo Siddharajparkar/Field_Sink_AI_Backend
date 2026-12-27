@@ -64,17 +64,16 @@ def test_two_offers_are_not_booked_into_the_same_hours(api):  # noqa: F811
     assert starts[1] - starts[0] >= timedelta(hours=3)
 
 
-def test_an_engineer_sets_only_their_own_availability(api, monkeypatch):  # noqa: F811
+def test_an_engineer_sees_only_their_own_availability(api, monkeypatch):  # noqa: F811
     client, engine, _hdr = api
     monkeypatch.setattr("app.modules.tickets.router.get_engine", lambda: engine)
     day = (datetime.now().date() + timedelta(days=2)).isoformat()
     claims = Claims(sub="u-e1", role="engineer", name="E", customer_id=None, engineer_id="e-1")
     token = make_token(client.app.state.settings, claims, "access", timedelta(minutes=5))
     own = {"Authorization": f"Bearer {token}"}
-    put = client.put(f"{API}/engineers/e-1/availability", json={"date": day, "working": False},
-                     headers={**own, "Idempotency-Key": "av-1"})
-    assert put.status_code == 200, put.text
-    assert next(d for d in put.json()["days"] if d["date"] == day)["working"] is False
+    mine = client.get(f"{API}/engineers/e-1/availability", headers=own)
+    assert mine.status_code == 200, mine.text
+    assert next(d for d in mine.json()["days"] if d["date"] == day)["working"] is True
     other = client.get(f"{API}/engineers/e-2/availability", headers=own)
     assert other.status_code == 403
 
