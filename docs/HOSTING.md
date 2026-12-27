@@ -1,6 +1,6 @@
 # HOSTING: run it on one Azure VM, safely
 
-Target: one Linux or Windows VM runs the API, the worker and the built frontend (decision D-021: no containers). The database is the Azure PostgreSQL server. The VM choice is not final: decide before Day 5 and write it in `team/DECISIONS.md`.
+Target: one Ubuntu 24.04 VM runs the API, the worker and the built frontend (decision D-021: no containers). The database is the Azure PostgreSQL server. The files for the VM are in `deploy/` ([deploy/README.md](../deploy/README.md)): settings example, systemd unit, nginx. First setup: `scripts/server.py first-setup`; every release: `scripts/server.py deploy <tag>`.
 
 ## 1. The checklist (tick each before the demo)
 | # | Check | How |
@@ -20,7 +20,8 @@ Target: one Linux or Windows VM runs the API, the worker and the built frontend 
 | 13 | Backups | turn on the server's automatic backups; test one restore |
 | 14 | The worker runs and restarts | see section 3 |
 | 15 | Timers are queued | `scripts/queue_timers.py` every 5 minutes |
-| 16 | Budget alert exists | `docs/AZURE_CONNECT.md` step 0 |
+| 16 | Budget alert exists | [CONNECTIVITY.md](CONNECTIVITY.md) section 13 |
+| 17 | Releases use the deploy task | `scripts/server.py deploy <tag>` (migrates, runs the backfill, restarts, checks health, rolls back) |
 
 ## 2. Start the API
 ```
@@ -39,10 +40,12 @@ Bind to `127.0.0.1` so only the reverse proxy can reach it. The same process ser
 1. `GET /health` is ok.
 2. Log in as each role; each sees only its own screens.
 3. A lead cannot be reached with a customer token (`403`).
-4. Create a test ticket, walk it through `docs/END_TO_END_WORKFLOW.md` steps 5 to 12.
-5. Look at the logs: no stack trace, no secret.
+4. Create a test ticket, walk it through [END_TO_END_WORKFLOW.md](END_TO_END_WORKFLOW.md).
+5. Open "Fixed before" on a ticket with a fault code: it names an engineer.
+6. Look at the logs: no stack trace, no secret.
 
 ## 5. Known limits (say them out loud)
 - One VM is one point of failure. That is accepted for the MVP.
-- Customer login (phone + email, no code) is a weak check; decide on a password or a code before real customers use it.
-- The Triage, Intake and Copilot graphs are not built yet (see `docs/STATUS.md`).
+- Customers sign in with a password (like staff); the passkey step is off unless `auth.passkey_mode` is set.
+- Migration 0020 changes tables: take a database backup before the first deploy that contains it.
+- The three optional Azure adapters and passkeys on real devices are untested (see [STATUS.md](STATUS.md)).

@@ -1,8 +1,10 @@
 # FieldServe AI: office laptop setup guide
 
+> The short, current setup is [docs/SETUP.md](docs/SETUP.md) and Azure is [docs/CONNECTIVITY.md](docs/CONNECTIVITY.md). This guide adds the longer walk-through: tools behind a company network, pgAdmin, your own PostgreSQL, a phone, and the presentation tests.
+
 From an empty Windows laptop to the running application, then to the presentation. All commands are for **PowerShell**.
 Azure is **not** needed for this guide: the backend starts its own PostgreSQL. Azure comes later, in
-`PHASE4_AZURE_GUIDE.md`.
+`docs/CONNECTIVITY.md`.
 
 **Checked on 18 Dec 2026:** a clean clone of the backend and frontend repositories, with nothing copied from the
 development laptop, installed, started, answered `/health` with `"database": "connected"`, and all three logins
@@ -50,7 +52,6 @@ plus the files needed for setup:
 ```
 ticket\
   OFFICE_SETUP_GUIDE.md            this file
-  PHASE4_AZURE_GUIDE.md            connecting Azure, step by step
   PHASE_BUILD_PLAN.md              what was built, what is left
   PHASE_PLAN.md                    the task list
   1_backend_Field_Sink_AI_Backend\       backend (API, agents, database scripts, tests)
@@ -83,7 +84,7 @@ $skipDirs = @(".git","node_modules",".venv","dist","test-results","__pycache__",
 foreach ($f in "1_backend_Field_Sink_AI_Backend","Field_Sink_AI_Frontend","2_ingestion_Feild_Sink_AI_Ingestion-pipeline","corpus") {
   robocopy "$src\$f" "$dst\$f" /E /XD $skipDirs /XF ".env" "*.pyc" /NFL /NDL /NJH /NJS | Out-Null
 }
-foreach ($f in "OFFICE_SETUP_GUIDE.md","PHASE4_AZURE_GUIDE.md","PHASE_BUILD_PLAN.md","PHASE_PLAN.md") { Copy-Item "$src\$f" $dst }
+foreach ($f in "OFFICE_SETUP_GUIDE.md","PHASE_BUILD_PLAN.md","PHASE_PLAN.md") { Copy-Item "$src\$f" $dst }
 ```
 
 (`robocopy` prints exit codes 0 to 7 for success; that is normal.) Check there is no secret in the staging folder:
@@ -379,6 +380,6 @@ Customer: rate and close → job settle_work_order: stock, parts, repair history
 - Without a real model, answers come from database records and rules. Safety checks are word lists.
 - The model does not read photos until Phase 4 (Azure AI Vision). Replies are in English only.
 - PDF upload in the app is refused; PDFs go through the ingestion folder (`CORPUS_DIR`).
-- Nothing has run against Azure, Linux, or a real phone. Deployment is Phase 4, step 5.
+- The real Azure services were run from a laptop on 28 Dec 2026 (see `docs/TESTING.md`); a real phone and passkeys on real devices were not.
 - The 20 test tickets and 20 questions written by real engineers (task 667) are not here yet; people must write them.
-- The full list is in `1_backend_Field_Sink_AI_Backend\docs\STATUS.md` and `PHASE_BUILD_PLAN.md`.
+- The current list is in `docs/STATUS.md`.
