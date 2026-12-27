@@ -9,7 +9,7 @@ so photos leave India. The photo sent has no metadata (vision.py strips EXIF and
 
 The service returns lines of text, not codes. A word counts as an error code when it has the shape of one (E202,
 ERR-105, F12) and either its line names an error (error, fault, alarm, code) or it starts with E, ERR or F. The
-catalogue check in the Copilot then flags any code the machine does not have. A model is read only after a "Model"
+catalogue check in FIXORA then flags any code the machine does not have. A model is read only after a "Model"
 label. Nothing is guessed: a photo with no such text gives no code.
 """
 import os
@@ -34,7 +34,7 @@ _MODEL = re.compile(r"\bmodel(?:\s*(?:no|number))?\.?\s*[:#-]?\s*([A-Za-z0-9][\w
 
 
 class VisionUnavailable(RuntimeError):
-    """The service could not be reached or answered badly; the Copilot says the photo could not be read now."""
+    """The service could not be reached or answered badly; FIXORA says the photo could not be read now."""
 
 
 def codes_and_model(lines: list[str]) -> tuple[tuple[str, ...], str | None]:

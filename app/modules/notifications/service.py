@@ -6,6 +6,7 @@ process sees them.
 """
 import asyncio
 import json
+import logging
 import threading
 import time
 import uuid
@@ -22,6 +23,8 @@ from app.modules.auth.service import users_with_role
 from app.modules.notifications.models import Kind, Notification
 from app.providers import registry
 from app.providers.notifier.interface import NotificationMessage
+
+log = logging.getLogger(__name__)
 
 
 class NotificationService:
@@ -49,12 +52,22 @@ class NotificationService:
                                       "payload) VALUES (:i, :u, :k, :t, :c, CAST(:p AS jsonb))"),
                              {"i": note.notification_id, "u": user_id, "k": kind, "t": note.text, "c": note.created_at,
                               "p": json.dumps(payload)})
+            self._email(note)
             return note
         with self._lock:
             self._items.append(note)
         if self._notifier is not None:
             self._notifier.send(NotificationMessage(user_id=user_id, kind=kind, text=text))
         return note
+
+    def _email(self, note: Notification) -> None:
+        """An outbound notifier (ADAPTERS__NOTIFIER=azure) also sends the notice; the stored notice is already safe."""
+        if self._notifier is None:
+            return
+        try:
+            self._notifier.send(NotificationMessage(user_id=note.user_id, kind=note.kind, text=note.text))
+        except Exception:
+            log.warning("the outbound notice to %s could not be sent", note.user_id, exc_info=True)
 
     def notify_role(self, role: str, kind: Kind, text: str, payload: dict | None = None) -> list[Notification]:
         return [self.create(u["user_id"], kind, text, payload) for u in users_with_role(role)]
@@ -114,7 +127,9 @@ def get_service() -> NotificationService:
     from app.core.deps import get_engine
 
     engine = get_engine()
-    return NotificationService(None if engine is not None else registry.get_adapter("notifier"), engine=engine)
+    # with a database the bell is the stored notice; an outbound notifier (azure) is added to it, never replaces it
+    outbound = engine is None or registry.selected()["notifier"] not in ("fake", "inapp")
+    return NotificationService(registry.get_adapter("notifier") if outbound else None, engine=engine)
 
 
 on_reset(get_service.cache_clear)

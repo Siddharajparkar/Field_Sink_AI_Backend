@@ -93,7 +93,7 @@ def test_default_selection_is_fake_and_instance_is_shared(port):
 def test_selection_by_config_value_and_unknown_adapter():
     settings = Settings(adapters={"notifier": "azure"})
     assert registry.selected(settings)["notifier"] == "azure"
-    with pytest.raises(NotImplementedError):
+    with pytest.raises(RuntimeError, match="AZURE_COMMUNICATION_CONNECTION_STRING"):  # it asks for its settings by name
         registry.get_adapter("notifier", settings)
     with pytest.raises(registry.UnknownAdapterError):
         registry.get_adapter("notifier", Settings(adapters={"notifier": "does_not_exist"}))

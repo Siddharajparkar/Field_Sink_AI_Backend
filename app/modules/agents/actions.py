@@ -1,6 +1,6 @@
-"""Actions the Copilot proposes and the engineer confirms (task 187). Nothing happens until they confirm.
+"""Actions FIXORA proposes and the engineer confirms (task 187). Nothing happens until they confirm.
 
-Stored in app.action_proposals. The Copilot never runs one itself.
+Stored in app.action_proposals. FIXORA never runs one itself.
 """
 import json
 

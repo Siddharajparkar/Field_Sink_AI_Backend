@@ -29,6 +29,7 @@ class IntakeState(BaseState, total=False):
     thread_ticket_id: str | None
     slots: dict
     action: dict | None
+    ask: str | None  # what the reply asks the customer for ("equipment"), so the screen can show the choices
 
 
 def _model_view(text: str) -> dict:
@@ -112,6 +113,7 @@ def build(llm, checkpointer=None):
         slots, tickets, assets = state["slots"], state.get("tickets", []), state.get("assets", [])
         own = next((t for t in tickets if t["ticket_id"] == state.get("thread_ticket_id")), None)
         action = None
+        ask = None
         asset, intent = slots["asset"], slots["intent"]
         open_ones = [t for t in tickets if t["status"] not in CLOSED]
         fault_now = (slots.get("fault") or {}).get("fault_id")
@@ -142,7 +144,9 @@ def build(llm, checkpointer=None):
                      "a noise or smell, or what it does not do.")
         elif not slots["problem"]:
             reply = "Hello. What is wrong, and with which equipment?"
+            ask = None if asset else "equipment"
         elif not asset:
+            ask = "equipment"
             shown = rules.asset_choices([slots["told"]], assets)  # only the ones their words point at (H-3)
             choices = "\n".join(f"{assets.index(a) + 1}. {_asset_name(a)}" for a in shown[:SHOWN])
             reply = f"Which equipment is it? Reply with the number or the serial number:\n{choices}"
@@ -168,7 +172,7 @@ def build(llm, checkpointer=None):
                      + f"Priority: {slots['priority']}\n{CONFIRM_MARK}, or no to change it.")
         if slots.get("priority") == "critical" and not own:
             reply = f"{rules.SAFETY_NOTE}\n\n{reply}".strip()
-        return {"output": reply, "action": action, "path": [*state.get("path", []), "decide"]}
+        return {"output": reply, "action": action, "ask": ask, "path": [*state.get("path", []), "decide"]}
 
     graph = StateGraph(IntakeState)
     previous = START

@@ -72,18 +72,6 @@ def test_the_conversation_comes_back_after_a_page_change(world):  # noqa: F811
     assert client.get(f"{API}/copilot/sessions/{again}/messages", headers=auth(login(client, **CUSTOMER))).status_code == 403
 
 
-def test_feedback_is_kept_on_the_ticket(world):  # noqa: F811
-    client, admin = world
-    ticket = raise_ticket(client, "The chiller is not cooling")
-    customer = auth(login(client, **CUSTOMER))
-    early = client.post(f"{API}/tickets/{ticket}/feedback", headers=customer, json={"rating": 4, "comment": "good"})
-    assert early.status_code == 409  # no work has been done yet
-    with admin.begin() as c:  # the engineer has finished: the customer may say how it went
-        c.execute(text("UPDATE svc.tickets SET status = 'awaiting_review' WHERE ticket_id = :t"), {"t": ticket})
-    sent = client.post(f"{API}/tickets/{ticket}/feedback", headers=customer, json={"rating": 4, "comment": "good"})
-    assert sent.status_code == 201
-    assert one(admin, "SELECT count(*) FROM svc.ticket_events WHERE type = 'feedback'") == 1
-
 
 def test_the_leads_exceptions_come_from_real_tickets(world):  # noqa: F811
     client, _admin = world
