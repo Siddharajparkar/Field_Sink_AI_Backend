@@ -255,6 +255,10 @@ def _named(engine: Engine, ctx: RlsContext, tickets: list[dict]) -> list[dict]:
             "SELECT t.ticket_id, m.name AS product_name, a.serial_no FROM svc.tickets t "
             "JOIN svc.assets a ON a.asset_id = t.asset_id LEFT JOIN svc.product_models m ON m.model_id = a.model_id "
             "WHERE t.ticket_id = ANY(:t)"), {"t": ids})}
+        cust_names = {r.ticket_id: r.name for r in conn.execute(text(
+            "SELECT t.ticket_id, c.name FROM svc.tickets t "
+            "JOIN svc.customers c ON c.customer_id = t.customer_id "
+            "WHERE t.ticket_id = ANY(:t)"), {"t": ids})}
         closed = {r.ticket_id: r.at for r in conn.execute(text(  # the latest real close, never a reopen
             "SELECT ticket_id, max(at) AS at FROM svc.ticket_events WHERE ticket_id = ANY(:t) AND type = 'status.closed' "
             "GROUP BY ticket_id"), {"t": ids})}
@@ -268,6 +272,8 @@ def _named(engine: Engine, ctx: RlsContext, tickets: list[dict]) -> list[dict]:
         extra: dict = {}
         if tid in names:
             extra["engineer_name"] = names[tid]
+        if tid in cust_names:
+            extra["customer_name"] = cust_names[tid]
         if len(asked.get(tid, [])) > 1:
             extra["offered_to"] = asked[tid]
         if tid in product and product[tid].serial_no:
