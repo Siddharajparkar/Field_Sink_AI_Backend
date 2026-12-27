@@ -158,11 +158,20 @@ def create_ticket(engine: Engine, customer_id: str, asset_id: str, summary: str,
         if len(same) >= per_fault:
             raise OpenLimit(f"There is already an open ticket for this equipment and fault: {same[0].ticket_id}.",
                             same[0].ticket_id)
+        product = conn.execute(text("SELECT m.name AS product_name, a.serial_no FROM svc.assets a "
+                                    "LEFT JOIN svc.product_models m ON m.model_id = a.model_id WHERE a.asset_id = :a"),
+                               {"a": asset_id}).first()
+        if product and product.serial_no:  # the ticket itself says which machine it is about
+            line = f"Product: {product.product_name or 'equipment'} / Serial {product.serial_no}"
+            if line not in (description or ""):
+                description = f"{description}\n{line}" if description else line
         conn.execute(text("INSERT INTO svc.tickets (ticket_id, customer_id, asset_id, fault_id, status, priority, summary, "
                           "description) VALUES (:t, :c, :a, :f, :s, :p, :sum, :d)"),
                      {"t": tid, "c": customer_id, "a": asset_id, "f": fault_id, "s": states.load_spec().initial,
                       "p": priority, "sum": summary, "d": description or None})
         _event(conn, tid, "ticket.created", {"priority": priority})
+        if product and product.serial_no:
+            _event(conn, tid, "ticket.product", {"product_name": product.product_name, "serial_no": product.serial_no})
         return _ticket(conn.execute(text("SELECT * FROM svc.tickets WHERE ticket_id = :t"), {"t": tid}).first())
 
 
@@ -207,12 +216,16 @@ def _offered_ticket(engine: Engine, ticket_id: str, engineer_id: str):
 
 
 def list_tickets(engine: Engine, ctx: RlsContext, status: str | None, priority: str | None, limit: int,
-                 offset: int) -> tuple[list[dict], bool]:
+                 offset: int, on_hold: bool = False) -> tuple[list[dict], bool]:
+    """on_hold: only the tickets whose job an engineer has put on hold (the service lead's On hold view)."""
     with rls_transaction(engine, ctx) as conn:
         rows = conn.execute(text(
             "SELECT * FROM svc.tickets WHERE (CAST(:s AS text) IS NULL OR status = :s) "
-            "AND (CAST(:p AS text) IS NULL OR priority = :p) ORDER BY created_at DESC, ticket_id LIMIT :n OFFSET :o"),
-            {"s": status, "p": priority, "n": limit + 1, "o": offset}).all()
+            "AND (CAST(:p AS text) IS NULL OR priority = :p) "
+            "AND (NOT CAST(:h AS boolean) OR EXISTS (SELECT 1 FROM svc.work_orders w "
+            "WHERE w.ticket_id = svc.tickets.ticket_id AND w.status = 'on_hold')) "
+            "ORDER BY created_at DESC, ticket_id LIMIT :n OFFSET :o"),
+            {"s": status, "p": priority, "h": on_hold, "n": limit + 1, "o": offset}).all()
     return _named(engine, ctx, [_ticket(r) for r in rows[:limit]]), len(rows) > limit
 
 
@@ -229,7 +242,44 @@ def _named(engine: Engine, ctx: RlsContext, tickets: list[dict]) -> list[dict]:
             "WHERE w.ticket_id = ANY(:t) AND w.status <> 'cancelled' ORDER BY w.created_at"),
             {"t": ids, "staff": ctx.role != "customer"}).all()
     names = {r.ticket_id: r.name for r in rows}
-    return [{**t, "engineer_name": names[t["ticket_id"]]} if t["ticket_id"] in names else t for t in tickets]
+    asked: dict[str, list[str]] = {}
+    if ctx.role != "customer":  # who has been offered the job and not answered: several in a first-come offer
+        with rls_transaction(engine, RlsContext.system()) as conn:
+            for r in conn.execute(text(
+                    "SELECT w.ticket_id, e.name FROM app.offers o JOIN svc.work_orders w ON w.wo_id = o.wo_id "
+                    "JOIN svc.engineers e ON e.engineer_id = o.engineer_id "
+                    "WHERE o.status = 'pending' AND w.ticket_id = ANY(:t) ORDER BY o.created_at, e.name"), {"t": ids}):
+                asked.setdefault(r.ticket_id, []).append(r.name)
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        product = {r.ticket_id: r for r in conn.execute(text(
+            "SELECT t.ticket_id, m.name AS product_name, a.serial_no FROM svc.tickets t "
+            "JOIN svc.assets a ON a.asset_id = t.asset_id LEFT JOIN svc.product_models m ON m.model_id = a.model_id "
+            "WHERE t.ticket_id = ANY(:t)"), {"t": ids})}
+        closed = {r.ticket_id: r.at for r in conn.execute(text(  # the latest real close, never a reopen
+            "SELECT ticket_id, max(at) AS at FROM svc.ticket_events WHERE ticket_id = ANY(:t) AND type = 'status.closed' "
+            "GROUP BY ticket_id"), {"t": ids})}
+        held = {r.ticket_id: r for r in conn.execute(text(
+            "SELECT w.ticket_id, w.hold_category, w.hold_reason, w.held_at, e.name FROM svc.work_orders w "
+            "LEFT JOIN svc.engineers e ON e.engineer_id = w.engineer_id "
+            "WHERE w.status = 'on_hold' AND w.ticket_id = ANY(:t)"), {"t": ids})} if ctx.role != "customer" else {}
+    out = []
+    for t in tickets:
+        tid = t["ticket_id"]
+        extra: dict = {}
+        if tid in names:
+            extra["engineer_name"] = names[tid]
+        if len(asked.get(tid, [])) > 1:
+            extra["offered_to"] = asked[tid]
+        if tid in product and product[tid].serial_no:
+            extra |= {"product_name": product[tid].product_name or "Equipment", "serial_no": product[tid].serial_no}
+        if t.get("status") == "closed" and tid in closed:
+            extra["closed_at"] = _iso(closed[tid])
+        if tid in held:
+            h = held[tid]
+            extra["hold"] = {"category": h.hold_category, "reason": h.hold_reason, "since": _iso(h.held_at),
+                             "engineer_name": h.name}
+        out.append({**t, **extra})
+    return out
 
 
 _TIMELINE = ("SELECT event_id, ticket_id, type, payload, at FROM svc.ticket_events WHERE ticket_id = :t "
@@ -443,7 +493,7 @@ def lead_dispatch(engine: Engine, ticket_id: str, expiry_minutes: int | None = N
     """The lead sends an escalated ticket to an engineer (the agent could not decide, or nobody accepted).
 
     A fresh work order, so the offers start again. The fault may still be unknown: the engineer finds it on site
-    and can name the code to the Copilot."""
+    and can name the code to FIXORA."""
     with rls_transaction(engine, RlsContext.system()) as conn:
         ticket = _lock_ticket(conn, ticket_id)
         if ticket.status != "escalated":
@@ -535,7 +585,7 @@ Assign = Callable[[str], None]  # (ticket_id): find the next engineer, now or th
 def _offer(row) -> dict:
     d = dict(row._mapping)
     return {"offer_id": d["offer_id"], "wo_id": d["wo_id"], "engineer_id": d["engineer_id"], "status": d["status"],
-            "expires_at": _iso(d["expires_at"])}
+            "expires_at": _iso(d["expires_at"]), "mode": d.get("mode") or "ranked"}
 
 
 def offer_minutes(priority: str | None) -> int:
@@ -576,12 +626,14 @@ def _open_order(conn: Connection, ticket_id: str) -> str:
 
 
 def _put_offer(conn: Connection, ticket_id: str, wo_id: str, chosen: Candidate, why: str, minutes: int,
-               now: datetime) -> dict:
-    conn.execute(text("UPDATE svc.work_orders SET scheduled_at = :s WHERE wo_id = :w"), {"s": chosen.start, "w": wo_id})
+               now: datetime, mode: str = "ranked") -> dict:
+    if mode == "ranked":  # a first-come offer books nothing: the slot is the accepting engineer's own, found at accept
+        conn.execute(text("UPDATE svc.work_orders SET scheduled_at = :s WHERE wo_id = :w"), {"s": chosen.start, "w": wo_id})
     oid = _id("of")
-    conn.execute(text("INSERT INTO app.offers (offer_id, wo_id, engineer_id, status, expires_at, chosen_why) "
-                      "VALUES (:o, :w, :e, 'pending', :x, :why)"),
-                 {"o": oid, "w": wo_id, "e": chosen.engineer_id, "x": now + timedelta(minutes=minutes), "why": why})
+    conn.execute(text("INSERT INTO app.offers (offer_id, wo_id, engineer_id, status, expires_at, chosen_why, mode) "
+                      "VALUES (:o, :w, :e, 'pending', :x, :why, :m)"),
+                 {"o": oid, "w": wo_id, "e": chosen.engineer_id, "x": now + timedelta(minutes=minutes), "why": why,
+                  "m": mode})
     facts = {"day": chosen.start.date().isoformat(), "same_fault_jobs": chosen.experience,
              "open_jobs": chosen.open_jobs, "distance_km": round(chosen.distance_km, 1)}
     _event(conn, ticket_id, "offer.sent", {"offer_id": oid, "engineer_id": chosen.engineer_id, "why": facts,
@@ -591,8 +643,20 @@ def _put_offer(conn: Connection, ticket_id: str, wo_id: str, chosen: Candidate, 
 
 def _offer_notice(engine: Engine, notify: Notify | None, ticket_id: str, offer: dict) -> None:
     # the engineer must not have to find the offer by looking: it runs out
-    tell_engineer(engine, notify, offer["engineer_id"], "job_assigned",
-                  f"A new job is offered to you (ticket {ticket_id}). Accept or decline before the offer runs out.", ticket_id)
+    if offer.get("mode") == "fcfs":
+        message = (f"A new job is open to every qualified engineer (ticket {ticket_id}). The first to accept gets it; "
+                   "it disappears for the others.")
+    else:
+        message = f"A new job is offered to you (ticket {ticket_id}). Accept or decline before the offer runs out."
+    tell_engineer(engine, notify, offer["engineer_id"], "job_assigned", message, ticket_id)
+
+
+def first_offer_mode() -> str:
+    """fcfs: a new job goes to every qualified engineer, first to accept gets it. ranked: the model picks one."""
+    chosen = str(get_config_service().require("assignment.first_offer"))
+    if chosen not in ("fcfs", "ranked"):  # a typo must never switch the new way off by accident
+        raise Conflict("assignment.first_offer must be fcfs or ranked")
+    return chosen
 
 
 def make_offer(engine: Engine, ticket_id: str, expiry_minutes: int | None = None, now: datetime | None = None,
@@ -609,18 +673,35 @@ def make_offer(engine: Engine, ticket_id: str, expiry_minutes: int | None = None
             wo_id = _open_order(conn, ticket_id)
             if current := _pending(conn, wo_id):
                 return _offer(current)
-            tried = {r.engineer_id for r in conn.execute(text("SELECT engineer_id FROM app.offers WHERE wo_id = :w"),
-                                                         {"w": wo_id})}
+            history = conn.execute(text("SELECT engineer_id, status, mode, reason FROM app.offers WHERE wo_id = :w"),
+                                   {"w": wo_id}).all()
+            tried = {r.engineer_id for r in history}
+            had_wave = any(r.mode == "fcfs" for r in history)
+            # after a first-come wave, an engineer who only let it run out may still be chosen again; one who said no may not
+            blocked = {r.engineer_id for r in history
+                       if r.mode != "fcfs" or r.status in ("rejected", "handed_back", "accepted")
+                       or (r.status == "withdrawn" and r.reason != TAKEN)}  # too late for a first-come job: still willing
+            attempts = sum(1 for r in history if r.mode != "fcfs") + (1 if had_wave else 0)
             priority = conn.execute(text("SELECT priority FROM svc.tickets WHERE ticket_id = :t"),
                                     {"t": ticket_id}).scalar()
             eligible = [c for c in candidates_for(conn, ticket_id, now, wo_id)
-                        if c.certified and c.engineer_id not in tried]
-        if len(tried) >= cfg.max_offers:
+                        if c.certified and c.engineer_id not in blocked]
+        if attempts >= cfg.max_offers:
             reason = "no engineer accepted"
             break
         if not eligible:
             reason = "no engineer accepted" if tried else "no qualified engineer is free"
             break
+        if not history and len(eligible) > 1 and first_offer_mode() == "fcfs":
+            offers = _broadcast(engine, ticket_id, wo_id, [c.engineer_id for c in eligible], expiry_minutes, priority, now)
+            if offers is None:
+                continue  # the picture changed while we looked: look again
+            for offer in offers:
+                _offer_notice(engine, notify, ticket_id, offer)
+            if priority == "critical" and not schedule.on_shift_hours(now, cfg):
+                tell_role(engine, notify, "lead", "escalation",
+                          f"Critical job outside working hours: ticket {ticket_id} is open to {len(offers)} engineers.", ticket_id)
+            return offers[0]
         engineer_id, why = choose(engine, ticket_id, [_for_model(c) for c in eligible])
         if engineer_id is None:
             reason = why or "the assignment model left it to the lead"
@@ -648,6 +729,25 @@ def make_offer(engine: Engine, ticket_id: str, expiry_minutes: int | None = None
     return None
 
 
+def _broadcast(engine: Engine, ticket_id: str, wo_id: str, engineer_ids: list[str], expiry_minutes: int | None,
+               priority: str | None, now: datetime) -> list[dict] | None:
+    """First come, first served: one pending offer for each qualified engineer who is free. None if nobody is left."""
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        conn.execute(text("SELECT pg_advisory_xact_lock(hashtext('fieldserve-booking'))"))
+        if current := _pending(conn, wo_id):
+            return [_offer(current)]
+        still = {c.engineer_id: c for c in candidates_for(conn, ticket_id, now, wo_id) if c.certified}
+        chosen = [still[e] for e in engineer_ids if e in still]
+        if len(chosen) < 2:
+            return None
+        minutes = expiry_minutes or offer_minutes(priority)
+        why = "Sent to every qualified engineer who is free: the first to accept gets the job."
+        offers = [_put_offer(conn, ticket_id, wo_id, c, why, minutes, now, "fcfs") for c in chosen]
+        _event(conn, ticket_id, "offer.broadcast", {"engineer_ids": [c.engineer_id for c in chosen],
+                                                    "expires_in_minutes": minutes}, now)
+    return offers
+
+
 def _offer_ticket(conn: Connection, offer) -> str:
     return conn.execute(text("SELECT ticket_id FROM svc.work_orders WHERE wo_id = :w"), {"w": offer.wo_id}).scalar_one()
 
@@ -655,12 +755,18 @@ def _offer_ticket(conn: Connection, offer) -> str:
 def accept_offer(engine: Engine, offer_id: str, engineer_id: str, now: datetime | None = None,
                  notify: Notify | None = None) -> dict:
     now = now or _now()
+    taken: list[str] = []
     with rls_transaction(engine, RlsContext.system()) as conn:
-        offer = conn.execute(text("SELECT * FROM app.offers WHERE offer_id = :o FOR UPDATE"), {"o": offer_id}).first()
-        if offer is None:
+        first = conn.execute(text("SELECT wo_id, engineer_id FROM app.offers WHERE offer_id = :o"), {"o": offer_id}).first()
+        if first is None:
             raise NotFound(f"Offer not found: {offer_id}")
-        if offer.engineer_id != engineer_id:
+        if first.engineer_id != engineer_id:
             raise Conflict("This offer is for another engineer")
+        # the work order is locked first by everyone, so engineers who accept at the same moment queue up here
+        conn.execute(text("SELECT wo_id FROM svc.work_orders WHERE wo_id = :w FOR UPDATE"), {"w": first.wo_id})
+        offer = conn.execute(text("SELECT * FROM app.offers WHERE offer_id = :o FOR UPDATE"), {"o": offer_id}).first()
+        if offer.status == "withdrawn" and offer.reason == TAKEN:
+            raise Conflict("This job was already taken by another engineer")
         if offer.status != "pending" or (offer.expires_at and offer.expires_at <= now):
             raise Conflict(f"Offer is {offer.status if offer.status != 'pending' else 'expired'}")
         tid = _offer_ticket(conn, offer)
@@ -673,14 +779,26 @@ def accept_offer(engine: Engine, offer_id: str, engineer_id: str, now: datetime 
                      {"s": mine[0].start, "w": offer.wo_id})
         conn.execute(text("UPDATE app.offers SET status = 'accepted', ended_at = :n WHERE offer_id = :o"),
                      {"o": offer_id, "n": now})
+        taken = list(conn.execute(text(  # the same job offered to others (first come, first served): it is gone for them
+            "UPDATE app.offers SET status = 'withdrawn', reason = :r, ended_at = :n "
+            "WHERE wo_id = :w AND status = 'pending' AND offer_id <> :o RETURNING engineer_id"),
+            {"r": TAKEN, "n": now, "w": offer.wo_id, "o": offer_id}).scalars())
+        if taken:
+            _event(conn, tid, "offer.taken", {"offer_id": offer_id, "engineer_id": engineer_id, "others": taken}, now)
         conn.execute(text("UPDATE svc.work_orders SET engineer_id = :e, status = 'assigned' WHERE wo_id = :w"),
                      {"e": engineer_id, "w": offer.wo_id})
         _move(conn, tid, "assigned", "engineer", {"offer_id": offer_id, "engineer_id": engineer_id}, now)
         _move(conn, tid, "scheduled", "system", {"wo_id": offer.wo_id}, now)
         conn.execute(text("UPDATE svc.work_orders SET status = 'scheduled' WHERE wo_id = :w"), {"w": offer.wo_id})
         result = _offer(conn.execute(text("SELECT * FROM app.offers WHERE offer_id = :o"), {"o": offer_id}).first())
+    for other in taken:
+        tell_engineer(engine, notify, other, "job_taken",
+                      f"Ticket {tid} was taken by another engineer. It is no longer open to you.", tid)
     tell_customer(engine, notify, tid, "job_assigned", "An engineer has accepted your job.")
     return result
+
+
+TAKEN = "taken by another engineer"  # why a first-come offer was withdrawn from the engineers who were too late
 
 
 def _checked(category: str | None, reason: str | None) -> tuple[str, str]:
@@ -790,7 +908,7 @@ def hand_back(engine: Engine, wo_id: str, engineer_id: str, category: str | None
                          {"o": _id("of"), "w": wo_id, "e": engineer_id, "c": category, "r": reason, "n": now})
         _event(conn, tid, "offer.handed_back", {"engineer_id": engineer_id, "category": category, "reason": reason}, now)
         _release(conn, tid, wo_id, "engineer", {"wo_id": wo_id}, now)
-        result = _wo(conn.execute(text("SELECT * FROM svc.work_orders WHERE wo_id = :w"), {"w": wo_id}).first())
+        result = _wo(conn.execute(text("SELECT * FROM svc.work_orders WHERE wo_id = :w"), {"w": wo_id}).first(), conn)
     tell_role(engine, notify, "lead", "escalation",
               f"Engineer {engineer_id} handed back ticket {tid} ({category}): {reason[:200]}", tid)
     tell_customer(engine, notify, tid, "job_assigned", "We are arranging another engineer for your job.")
@@ -878,6 +996,34 @@ def reassignment_history(engine: Engine, limit: int, offset: int) -> tuple[list[
     return items, len(tickets) > limit
 
 
+def engineer_reassignments(engine: Engine, engineer_id: str, limit: int, offset: int) -> tuple[list[dict], bool]:
+    """The engineer's own reassignment section: jobs they handed back, jobs the lead moved to someone else, and jobs
+    they fixed that the customer said were not fixed (so the work came back). Newest first, with who has it now."""
+    now_with = ("(SELECT e2.name FROM svc.work_orders w2 JOIN svc.engineers e2 ON e2.engineer_id = w2.engineer_id "
+                " WHERE w2.ticket_id = t.ticket_id AND w2.status NOT IN ('reworked', 'cancelled') "
+                " ORDER BY w2.round DESC LIMIT 1)")
+    base = ("SELECT t.ticket_id, w.wo_id, t.summary, t.status AS ticket_status, m.name AS product_name, a.serial_no, "
+            f"{now_with} AS now_with ")
+    joins = ("FROM svc.work_orders w JOIN svc.tickets t ON t.ticket_id = w.ticket_id "
+             "LEFT JOIN svc.assets a ON a.asset_id = t.asset_id LEFT JOIN svc.product_models m ON m.model_id = a.model_id ")
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        out = [{**dict(r._mapping), "at": _iso(r.at), "kind": "handed_back" if r.offer_status == "handed_back" else "moved"}
+               for r in conn.execute(text(
+                   base + ", o.status AS offer_status, o.category, o.reason, coalesce(o.ended_at, o.created_at) AS at "
+                   + joins + "JOIN app.offers o ON o.wo_id = w.wo_id WHERE o.engineer_id = :e "
+                   "AND (o.status = 'handed_back' OR (o.status = 'withdrawn' AND o.reason IS DISTINCT FROM :taken))"),
+                   {"e": engineer_id, "taken": TAKEN})]
+        out += [{**dict(r._mapping), "at": _iso(r.at), "kind": "reopened", "category": None}
+                for r in conn.execute(text(
+                    base + ", NULL AS offer_status, r.customer_text AS reason, r.created_at AS at " + joins
+                    + "JOIN app.rework_rounds r ON r.ticket_id = w.ticket_id AND r.round = w.round + 1 "
+                    "WHERE w.engineer_id = :e AND w.status = 'reworked'"), {"e": engineer_id})]
+    out.sort(key=lambda x: x["at"] or "", reverse=True)
+    for item in out:
+        item.pop("offer_status", None)
+    return out[offset:offset + limit], len(out) > offset + limit
+
+
 _JOB_SCOPES = {"all": "TRUE", "open": "w.status NOT IN ('closed', 'cancelled', 'reworked')", "solved": "w.status = 'closed'"}
 
 
@@ -890,10 +1036,11 @@ def list_engineer_jobs(engine: Engine, engineer_id: str, limit: int, offset: int
     with rls_transaction(engine, RlsContext.system()) as conn:
         # the engineer's own jobs, plus jobs offered to them that they have not answered (these carry offer_id)
         rows = conn.execute(text(
-            "SELECT w.*, o.offer_id, o.expires_at AS offer_expires_at, t.summary, "
+            "SELECT w.*, o.offer_id, o.expires_at AS offer_expires_at, o.mode AS offer_mode, t.summary, m.name AS product_name, a.serial_no, "
             "(SELECT x.chosen_why FROM app.offers x WHERE x.wo_id = w.wo_id AND x.engineer_id = :e "
             " ORDER BY x.created_at DESC LIMIT 1) AS assigned_because FROM svc.work_orders w "
             "JOIN svc.tickets t ON t.ticket_id = w.ticket_id "
+            "LEFT JOIN svc.assets a ON a.asset_id = t.asset_id LEFT JOIN svc.product_models m ON m.model_id = a.model_id "
             "LEFT JOIN app.offers o ON o.wo_id = w.wo_id AND o.engineer_id = :e AND o.status = 'pending' "
             f"WHERE (w.engineer_id = :e OR o.offer_id IS NOT NULL) AND {_JOB_SCOPES[scope]} "
             "ORDER BY w.created_at DESC, w.wo_id LIMIT :n OFFSET :o"), {"e": engineer_id, "n": limit + 1, "o": offset}).all()
@@ -925,20 +1072,31 @@ def engineer_calendar(engine: Engine, engineer_id: str, start: date, end: date, 
     return {"days": [{"date": d, "jobs": jobs} for d, jobs in sorted(days.items())], "unscheduled": unscheduled}
 
 
-def _wo(row) -> dict:
+def _wo(row, conn: Connection | None = None) -> dict:
     d = dict(row._mapping)
+    if conn is not None and "serial_no" not in d:  # the machine the job is about
+        found = conn.execute(text("SELECT m.name AS product_name, a.serial_no FROM svc.tickets t "
+                                  "JOIN svc.assets a ON a.asset_id = t.asset_id "
+                                  "LEFT JOIN svc.product_models m ON m.model_id = a.model_id WHERE t.ticket_id = :t"),
+                             {"t": d["ticket_id"]}).first()
+        if found:
+            d |= {"product_name": found.product_name, "serial_no": found.serial_no}
     out = {"wo_id": d["wo_id"], "ticket_id": d["ticket_id"], "engineer_id": d["engineer_id"], "status": d["status"],
            "est_cost": float(d["est_cost"]) if d["est_cost"] is not None else None,
            "est_hours": float(d["est_hours"]) if d["est_hours"] is not None else None,
            "scheduled_at": _iso(d["scheduled_at"])}
     if d.get("summary"):
         out["summary"] = d["summary"]
+    if d.get("serial_no"):
+        out |= {"product_name": d.get("product_name") or "Equipment", "serial_no": d["serial_no"]}
     if int(d.get("round") or 1) > 1:
         out["round"] = int(d["round"])
     if d.get("assigned_because"):
         out["assigned_because"] = d["assigned_because"]
     if d.get("offer_id"):
         out |= {"offer_id": d["offer_id"], "offer_expires_at": _iso(d["offer_expires_at"])}
+        if d.get("offer_mode"):
+            out["offer_mode"] = d["offer_mode"]
     return out
 
 
@@ -978,7 +1136,7 @@ def hold_job(engine: Engine, wo_id: str, engineer_id: str, category: str | None,
                      {"f": wo.status, "c": category, "r": reason[:500], "n": now, "w": wo_id})
         _event(conn, wo.ticket_id, "job.on_hold", {"wo_id": wo_id, "category": category, "reason": reason[:500]}, now)
         tid = wo.ticket_id
-        result = _wo(conn.execute(text("SELECT * FROM svc.work_orders WHERE wo_id = :w"), {"w": wo_id}).first())
+        result = _wo(conn.execute(text("SELECT * FROM svc.work_orders WHERE wo_id = :w"), {"w": wo_id}).first(), conn)
     tell_role(engine, notify, "lead", "escalation", f"Engineer {engineer_id} put ticket {tid} on hold ({category}): {reason[:200]}", tid)
     tell_customer(engine, notify, tid, "job_on_hold", "Your job is on hold for now. We will tell you when work continues.")
     return result
@@ -995,7 +1153,7 @@ def resume_job(engine: Engine, wo_id: str, engineer_id: str, now: datetime | Non
                      {"s": wo.held_from or "assigned", "w": wo_id})
         _event(conn, wo.ticket_id, "job.resumed", {"wo_id": wo_id}, now)
         tid = wo.ticket_id
-        result = _wo(conn.execute(text("SELECT * FROM svc.work_orders WHERE wo_id = :w"), {"w": wo_id}).first())
+        result = _wo(conn.execute(text("SELECT * FROM svc.work_orders WHERE wo_id = :w"), {"w": wo_id}).first(), conn)
     tell_role(engine, notify, "lead", "escalation", f"Engineer {engineer_id} resumed ticket {tid}.", tid)
     tell_customer(engine, notify, tid, "job_resumed", "Work on your job continues.")
     return result
@@ -1010,7 +1168,7 @@ def start_job(engine: Engine, wo_id: str, engineer_id: str, now: datetime | None
         conn.execute(text("UPDATE svc.work_orders SET status = 'in_progress' WHERE wo_id = :w"), {"w": wo_id})
         conn.execute(text("INSERT INTO app.visits (visit_id, wo_id, scheduled_at, started_at) "
                           "VALUES (:v, :w, :s, :n)"), {"v": _id("vi"), "w": wo_id, "s": wo.scheduled_at, "n": now})
-        return _wo(conn.execute(text("SELECT * FROM svc.work_orders WHERE wo_id = :w"), {"w": wo_id}).first())
+        return _wo(conn.execute(text("SELECT * FROM svc.work_orders WHERE wo_id = :w"), {"w": wo_id}).first(), conn)
 
 
 # ---------------- finish: notes, log, review (tasks 191, 192, 331, 332) ----------------
@@ -1127,7 +1285,7 @@ def review(engine: Engine, wo_id: str, customer_id: str, stars: int, text_: str 
         else:
             _move(conn, ticket.ticket_id, "escalated", "system",
                   {**said, "reason": f"The customer said the fix did not work after {max_rounds} reopenings"}, now)
-        result = _wo(conn.execute(text("SELECT * FROM svc.work_orders WHERE wo_id = :w"), {"w": wo_id}).first())
+        result = _wo(conn.execute(text("SELECT * FROM svc.work_orders WHERE wo_id = :w"), {"w": wo_id}).first(), conn)
     ticket_id = result["ticket_id"]
     if fixed:
         tell_role(engine, notify, "lead", "ticket_done", "A job was closed by the customer.", ticket_id)
@@ -1211,18 +1369,6 @@ def list_exceptions(engine: Engine, limit: int, offset: int) -> tuple[list[dict]
 def add_event(engine: Engine, ticket_id: str, type_: str, payload: dict) -> None:
     with rls_transaction(engine, RlsContext.system()) as conn:
         _event(conn, ticket_id, type_, payload)
-
-
-def add_feedback(engine: Engine, ticket_id: str, customer_id: str, rating: int, comment: str | None) -> dict:
-    with rls_transaction(engine, RlsContext.system()) as conn:
-        ticket = _lock_ticket(conn, ticket_id)
-        if ticket.customer_id != customer_id:
-            raise NotFound(f"Ticket not found: {ticket_id}")
-        if ticket.status != "awaiting_review":  # from the engineer's finish until the customer closes it
-            raise Conflict("Feedback can be given once the engineer has finished the work and until you close the ticket")
-        found = {"rating": rating, **({"comment": comment} if comment else {})}
-        _event(conn, ticket_id, "feedback", found)
-    return found
 
 
 def engineer_profile(engine: Engine, engineer_id: str, today: date) -> dict:

@@ -1,4 +1,4 @@
-"""Checks on a Copilot answer (task 184, M1). Plain Python, no model: what cannot be checked is not shown.
+"""Checks on a FIXORA answer (task 184, M1). Plain Python, no model: what cannot be checked is not shown.
 
 Citation rules: every line that states something ends with [S#]; every [S#] is one of the given sources; every number
 and code on a line is written in a source that line cites (or in the question itself).

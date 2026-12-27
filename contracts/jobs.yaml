@@ -46,7 +46,7 @@ jobs:
       required: [ticket_id]
       properties: {ticket_id: {type: string}, reason: {type: string}}
   retention:
-    description: Delete data older than retention.months and process erasure requests.
+    description: Delete finished tickets and their chats, photos, readings and AI runs, notifications and finished jobs older than retention.months (3 by default). Never open tickets, the audit log, the knowledge base, learned cases or users.
     payload:
       type: object
       properties: {}
