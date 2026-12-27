@@ -276,7 +276,8 @@ def get_visit_pack(id: str, claims: Claims = VISIT_PACK):
                            "in_stock": int(part["in_stock"]), "depot": depots.get(part["part_id"])}
                           for part in found["parts"]],
                 "tools": tools, "est_hours": float(job["est_hours"] or 0), "priority": job["priority"],
-                "sla_due_at": due.isoformat() if due else None}
+                "sla_due_at": due.isoformat() if due else None,
+                **facts.trip(engine, job, claims.engineer_id or "")}
     wo = _find(load("work_orders"), "wo_id", id, "Work order")
     procedure = [{"chunk_id": c["chunk_id"], "doc_id": c["doc_id"], "section_ref": c["section_ref"],
                   "doc_type": c["doc_type"], "title": c["title"], "quote": c["text"]} for c in load("kb_chunks")[:2]]

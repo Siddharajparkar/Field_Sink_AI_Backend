@@ -9,13 +9,13 @@ Case builder, duplicate check, automatic gates, publish. The read-only learning 
 `/learning/report`
 
 ## Status
-Learning loop built (tasks 560 to 564, 194b). `/learning/report` still counts the fixture cases.
+Learning loop built (tasks 560 to 564, 194b). The lead's Learning page reads `/learning/overview`; the approval buttons (`/learning/approvals`) are on the Knowledge page.
 
 | Step | Function (`service.py`) | Who calls it |
 |---|---|---|
-| Work order closed | `on_work_order_closed(engine, wo_id)`: one `learn_case` job | the settle job (193, M2). **Not wired yet** |
+| Work order closed | `on_work_order_closed(engine, wo_id)`: one `learn_case` job | `tickets/settle.py`, when a job is settled (wired) |
 | Build the case, check duplicates | `learn_from_work_order` | job `learn_case` (only when `flags.learning_enabled`) |
-| Gate result | `set_status(engine, case_id, "probation" or "active")` | `gates.py` (700): evidence and safety. The nightly regression is not built |
+| Gate result | `set_status(engine, case_id, "probation" or "active")` | `gates.py`: evidence and safety, then the lead decides (`/learning/approvals/{id}/decide`); a case becomes `active` after `learning.min_successes_to_activate` followed successes (`feedback/outcomes.py`) or `learning.probation_days` quiet days. The nightly regression is not built |
 | Publish / withdraw | `publish_case`, `unpublish_case` (need the ingest login, `DATABASE_URL_INGEST`) | the gates, after `set_status`; withdraw after a demotion |
 
 The visit log must hold, in `app.visit_logs.structured`: `symptoms`, `root_cause`, `fix_steps` (or `fix`), and optionally

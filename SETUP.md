@@ -14,4 +14,4 @@ Optional `.env` (copy `.env.example`; never commit it):
 - `ADMIN_DATABASE_URL` and the password names: use your own PostgreSQL with pgvector.
 - `CORPUS_DIR`: folder of PDFs to load through the ingestion repository next to this one.
 
-Test: `uv run pytest -q`. Full guide: [OFFICE_SETUP_GUIDE.md](OFFICE_SETUP_GUIDE.md).
+Test: `uv run pytest -q`. Re-running is safe and also updates an older database. Full guide: [docs/SETUP.md](docs/SETUP.md); Azure: [docs/CONNECTIVITY.md](docs/CONNECTIVITY.md); long walk-through: [OFFICE_SETUP_GUIDE.md](OFFICE_SETUP_GUIDE.md).

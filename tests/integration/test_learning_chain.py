@@ -41,7 +41,8 @@ def test_a_closed_job_becomes_a_case_that_outcomes_then_score(api, monkeypatch):
     tid = tk.create_ticket(engine, "c-1", "a1", "Shows error E202", "medium")["ticket_id"]
     assert triage.run(engine, config, tid) == "offered"
     assert one(engine, "SELECT fix FROM app.recommendations WHERE ticket_id = :t", t=tid) == "Replace the conveyor belt motor"
-    assert client.get(f"{API}/tickets/{tid}", headers=hdr("lead")).json()["engineer_name"] == "Dev Engineer"
+    offered = client.get(f"{API}/tickets/{tid}", headers=hdr("lead")).json()  # offered, not accepted: no engineer yet
+    assert "engineer_name" not in offered and offered["offered_to"] == ["Dev Engineer"]
 
     offer = client.get(f"{API}/engineer/jobs", headers=hdr("engineer")).json()["items"][0]
     client.post(f"{API}/engineer/offers/{offer['offer_id']}/accept", headers=hdr("engineer"))

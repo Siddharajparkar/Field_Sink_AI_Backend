@@ -2,6 +2,7 @@
 
 Used by FIXORA and the visit pack. Every read is for a work order the engineer was already checked against.
 """
+import math
 import re
 
 from sqlalchemy import Engine, text
@@ -63,6 +64,31 @@ def job_facts(engine: Engine, wo_id: str | None, engineer_id: str, question: str
         if fault else {}
     return {"job": job, "fault": fault, "causes": causes, "parts": parts, "history": history,
             "advice": advice, "earlier_work": earlier_work}
+
+
+def trip(engine: Engine, job: dict, engineer_id: str) -> dict:
+    """The parts of a visit besides the repair itself, from settings and the map: set-up time, and the road distance and
+    travel time one way from the engineer's depot to the site. Travel is left out when either place has no position."""
+    config = get_config_service()
+    out = {"setup_minutes": int(config.require("visit.setup_minutes"))}
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        row = conn.execute(text(
+            "SELECT d.lat AS dlat, d.lon AS dlon, s.lat AS slat, s.lon AS slon FROM svc.tickets t "
+            "JOIN svc.assets a ON a.asset_id = t.asset_id JOIN svc.sites s ON s.site_id = a.site_id "
+            "LEFT JOIN svc.engineers e ON e.engineer_id = COALESCE(CAST(:e AS text), CAST(:w AS text)) LEFT JOIN svc.depots d ON d.depot_id = e.depot_id "
+            "WHERE t.ticket_id = :t"), {"e": engineer_id or None, "w": job.get("engineer_id"), "t": job["ticket_id"]}).first()
+    if row and None not in (row.dlat, row.dlon, row.slat, row.slon):
+        km = _km(row.dlat, row.dlon, row.slat, row.slon) * float(config.require("visit.road_factor"))
+        out |= {"travel_km": round(km, 1),
+                "travel_minutes": round(km / float(config.require("visit.travel_speed_kmph")) * 60)}
+    return out
+
+
+def _km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Straight-line distance on the earth (haversine)."""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    a = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
+    return 6371.0 * 2 * math.asin(math.sqrt(a))
 
 
 def visit_extras(engine: Engine, job: dict, engineer_id: str, part_ids: list[str]) -> tuple[list[str], dict[str, str]]:

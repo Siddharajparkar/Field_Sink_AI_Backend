@@ -154,7 +154,8 @@ def _answer(engine: Engine, claims: Claims, thread, history: list[dict]) -> tupl
             "create_ticket", payload, actor=RlsContext.system(),
             idempotency_key=f"intake:{thread.thread_id}:{action['asset_id']}",
             operation=lambda: tk.create_ticket(engine, **payload, priority=action["priority"],
-                                               description=action.get("description"), fault_id=action.get("fault_id")))
+                                               description=action.get("description"), fault_id=action.get("fault_id"),
+                                               raised_by=claims.sub))
     except tk.OpenLimit as limit:  # the open-ticket limits (settings tickets.max_open_per_*)
         return str(limit), limit.ticket_id or thread.ticket_id
     enqueue(engine, "triage_ticket", {"ticket_id": ticket["ticket_id"]})

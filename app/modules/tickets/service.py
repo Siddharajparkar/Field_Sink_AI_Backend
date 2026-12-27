@@ -143,7 +143,7 @@ def open_limits() -> tuple[int, int]:
 
 
 def create_ticket(engine: Engine, customer_id: str, asset_id: str, summary: str, priority: str = "medium",
-                  fault_id: str | None = None, description: str | None = None) -> dict:
+                  fault_id: str | None = None, description: str | None = None, raised_by: str | None = None) -> dict:
     tid = _id("t")
     per_fault, per_customer = open_limits()
     with rls_transaction(engine, RlsContext.system()) as conn:
@@ -169,7 +169,7 @@ def create_ticket(engine: Engine, customer_id: str, asset_id: str, summary: str,
                           "description) VALUES (:t, :c, :a, :f, :s, :p, :sum, :d)"),
                      {"t": tid, "c": customer_id, "a": asset_id, "f": fault_id, "s": states.load_spec().initial,
                       "p": priority, "sum": summary, "d": description or None})
-        _event(conn, tid, "ticket.created", {"priority": priority})
+        _event(conn, tid, "ticket.created", {"priority": priority, **({"raised_by": raised_by} if raised_by else {})})
         if product and product.serial_no:
             _event(conn, tid, "ticket.product", {"product_name": product.product_name, "serial_no": product.serial_no})
         return _ticket(conn.execute(text("SELECT * FROM svc.tickets WHERE ticket_id = :t"), {"t": tid}).first())
@@ -229,18 +229,39 @@ def list_tickets(engine: Engine, ctx: RlsContext, status: str | None, priority: 
     return _named(engine, ctx, [_ticket(r) for r in rows[:limit]]), len(rows) > limit
 
 
+_PARTIES = (
+    "SELECT t.ticket_id, c.name AS organisation, s.address AS site_address, "
+    # the person who raised the ticket; for an older ticket, the customer's sign-off contact
+    "COALESCE((SELECT u.name FROM svc.ticket_events e JOIN app.users u ON u.user_id = e.payload->>'raised_by' "
+    "          WHERE e.ticket_id = t.ticket_id AND e.type = 'ticket.created' LIMIT 1), "
+    "         (SELECT cc.name FROM svc.customer_contacts cc WHERE cc.customer_id = t.customer_id "
+    "          ORDER BY cc.is_signoff DESC, cc.contact_id LIMIT 1)) AS person "
+    "FROM svc.tickets t JOIN svc.customers c ON c.customer_id = t.customer_id "
+    "LEFT JOIN svc.assets a ON a.asset_id = t.asset_id LEFT JOIN svc.sites s ON s.site_id = a.site_id "
+    "WHERE t.ticket_id = ANY(:t)")
+
+
+def parties(conn: Connection, ticket_ids: list[str]) -> dict[str, dict]:
+    """For each ticket: who it is for (the person), their company, and the site (name and address), when known."""
+    out: dict[str, dict] = {}
+    for r in conn.execute(text(_PARTIES), {"t": ticket_ids}):
+        found = {"customer_name": r.person, "customer_org": r.organisation,
+                 "site_address": r.site_address}
+        out[r.ticket_id] = {k: v for k, v in found.items() if v}
+    return out
+
+
 def _named(engine: Engine, ctx: RlsContext, tickets: list[dict]) -> list[dict]:
-    """Adds engineer_name: who has the job. Staff also see who it is offered to and has not answered."""
+    """Adds engineer_name (who has accepted the job), customer_name, customer_org and the site. Staff also see who a
+    job is offered to and who has not answered: an offered ticket has no engineer yet."""
     ids = [t["ticket_id"] for t in tickets]
     if not ids:
         return tickets
     with rls_transaction(engine, RlsContext.system()) as conn:
-        rows = conn.execute(text(
+        rows = conn.execute(text(  # only an engineer who has the job: an offer nobody accepted is not an allocation
             "SELECT w.ticket_id, e.name FROM svc.work_orders w "
-            "LEFT JOIN app.offers o ON o.wo_id = w.wo_id AND o.status = 'pending' AND :staff "
-            "JOIN svc.engineers e ON e.engineer_id = COALESCE(w.engineer_id, o.engineer_id) "
-            "WHERE w.ticket_id = ANY(:t) AND w.status <> 'cancelled' ORDER BY w.created_at"),
-            {"t": ids, "staff": ctx.role != "customer"}).all()
+            "JOIN svc.engineers e ON e.engineer_id = w.engineer_id "
+            "WHERE w.ticket_id = ANY(:t) AND w.status <> 'cancelled' ORDER BY w.created_at"), {"t": ids}).all()
     names = {r.ticket_id: r.name for r in rows}
     asked: dict[str, list[str]] = {}
     if ctx.role != "customer":  # who has been offered the job and not answered: several in a first-come offer
@@ -255,10 +276,7 @@ def _named(engine: Engine, ctx: RlsContext, tickets: list[dict]) -> list[dict]:
             "SELECT t.ticket_id, m.name AS product_name, a.serial_no FROM svc.tickets t "
             "JOIN svc.assets a ON a.asset_id = t.asset_id LEFT JOIN svc.product_models m ON m.model_id = a.model_id "
             "WHERE t.ticket_id = ANY(:t)"), {"t": ids})}
-        cust_names = {r.ticket_id: r.name for r in conn.execute(text(
-            "SELECT t.ticket_id, c.name FROM svc.tickets t "
-            "JOIN svc.customers c ON c.customer_id = t.customer_id "
-            "WHERE t.ticket_id = ANY(:t)"), {"t": ids})}
+        who = parties(conn, ids)
         closed = {r.ticket_id: r.at for r in conn.execute(text(  # the latest real close, never a reopen
             "SELECT ticket_id, max(at) AS at FROM svc.ticket_events WHERE ticket_id = ANY(:t) AND type = 'status.closed' "
             "GROUP BY ticket_id"), {"t": ids})}
@@ -272,9 +290,8 @@ def _named(engine: Engine, ctx: RlsContext, tickets: list[dict]) -> list[dict]:
         extra: dict = {}
         if tid in names:
             extra["engineer_name"] = names[tid]
-        if tid in cust_names:
-            extra["customer_name"] = cust_names[tid]
-        if len(asked.get(tid, [])) > 1:
+        extra |= who.get(tid, {})
+        if asked.get(tid) and tid not in names:  # waiting for an answer: who was asked (several in a first-come offer)
             extra["offered_to"] = asked[tid]
         if tid in product and product[tid].serial_no:
             extra |= {"product_name": product[tid].product_name or "Equipment", "serial_no": product[tid].serial_no}
@@ -1051,7 +1068,9 @@ def list_engineer_jobs(engine: Engine, engineer_id: str, limit: int, offset: int
             f"WHERE (w.engineer_id = :e OR o.offer_id IS NOT NULL) AND {_JOB_SCOPES[scope]} "
             "ORDER BY w.created_at DESC, w.wo_id LIMIT :n OFFSET :o"), {"e": engineer_id, "n": limit + 1, "o": offset}).all()
         jobs = [_wo(r) for r in rows[:limit]]
+        who = parties(conn, [j["ticket_id"] for j in jobs])
         for job, r in zip(jobs, rows, strict=False):
+            job |= who.get(job["ticket_id"], {})
             if int(r.round or 1) > 1:  # a later round carries what happened before
                 job["rework"] = rework.for_work_order(conn, r.wo_id)
     return jobs, len(rows) > limit
@@ -1080,6 +1099,8 @@ def engineer_calendar(engine: Engine, engineer_id: str, start: date, end: date, 
 
 def _wo(row, conn: Connection | None = None) -> dict:
     d = dict(row._mapping)
+    if conn is not None:
+        d |= parties(conn, [d["ticket_id"]]).get(d["ticket_id"], {})
     if conn is not None and "serial_no" not in d:  # the machine the job is about
         found = conn.execute(text("SELECT m.name AS product_name, a.serial_no FROM svc.tickets t "
                                   "JOIN svc.assets a ON a.asset_id = t.asset_id "
@@ -1095,6 +1116,7 @@ def _wo(row, conn: Connection | None = None) -> dict:
         out["summary"] = d["summary"]
     if d.get("serial_no"):
         out |= {"product_name": d.get("product_name") or "Equipment", "serial_no": d["serial_no"]}
+    out |= {k: d[k] for k in ("customer_name", "customer_org", "site_address") if d.get(k)}
     if int(d.get("round") or 1) > 1:
         out["round"] = int(d["round"])
     if d.get("assigned_because"):
