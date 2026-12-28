@@ -2,7 +2,7 @@
 
 A field-service and work-order system. A customer reports a fault in chat; agents create the ticket, diagnose and
 estimate it, route it to an engineer or the lead, help the engineer with cited answers, close the job and learn from it.
-Everything is stored in PostgreSQL. The AI services are stand-ins until Azure is connected.
+Everything is stored in PostgreSQL. The AI services are stand-ins (fake adapters) until Azure is connected; with Azure connected they are the real ones (see docs/CONNECTIVITY.md).
 
 ## Run it
 
@@ -12,7 +12,7 @@ uv run python -m app
 ```
 
 This prepares the database (built in, or your own when `ADMIN_DATABASE_URL` is set), loads the data on the first run,
-prints the sign-in details and starts the API on http://localhost:8000. Running it again duplicates and wipes nothing.
+prints the sign-in details and starts the API on http://localhost:8000. Running it again duplicates and wipes nothing, and it fills in what a newer release stores (see [docs/SETUP.md](docs/SETUP.md) section 4).
 The full walk-through, including pgAdmin and a phone, is in [OFFICE_SETUP_GUIDE.md](OFFICE_SETUP_GUIDE.md).
 
 | Setting in `.env` | Effect |
@@ -148,10 +148,16 @@ Open a pull request with the template. **One teammate who is not you must approv
 
 | File | For |
 |---|---|
-| [OFFICE_SETUP_GUIDE.md](OFFICE_SETUP_GUIDE.md) | Setting up a laptop end to end |
-| [docs/STATUS.md](docs/STATUS.md) | What is done and what remains |
-| [docs/END_TO_END_WORKFLOW.md](docs/END_TO_END_WORKFLOW.md) | How a ticket moves |
-| [docs/AZURE_CONNECT.md](docs/AZURE_CONNECT.md) | Connecting the Azure services |
+| [docs/README.md](docs/README.md) | The index of all current documents |
+| [docs/SETUP.md](docs/SETUP.md) | Install, start, re-run and update (laptop and VM) |
+| [docs/CONNECTIVITY.md](docs/CONNECTIVITY.md) | Connecting the Azure services |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The parts and how they fit |
+| [docs/END_TO_END_WORKFLOW.md](docs/END_TO_END_WORKFLOW.md) | How a ticket moves, and what each role sees |
+| [docs/FRONTEND_INTEGRATION.md](docs/FRONTEND_INTEGRATION.md) | Building a screen against the API |
+| [docs/TESTING.md](docs/TESTING.md) | Every test and the real-Azure checks |
+| [docs/HOSTING.md](docs/HOSTING.md) | One Azure VM |
+| [docs/STATUS.md](docs/STATUS.md) | What works and what is open |
+| [OFFICE_SETUP_GUIDE.md](OFFICE_SETUP_GUIDE.md) | The long laptop walk-through (pgAdmin, phone, proxy) |
 | [docs/plan/](docs/plan/README.md) | Master plan and team guides (the plan, not the current state) |
 | [team/DECISIONS.md](team/DECISIONS.md), [team/CONTRACT_LOG.md](team/CONTRACT_LOG.md) | Why, and what changed in the contracts |
 
