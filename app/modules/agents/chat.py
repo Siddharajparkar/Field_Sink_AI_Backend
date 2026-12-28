@@ -5,6 +5,7 @@ through the Tool Gateway (tool create_ticket) and then queued for triage.
 """
 import logging
 import uuid
+from contextvars import ContextVar
 from datetime import UTC, datetime
 
 from sqlalchemy import Engine, text
@@ -25,6 +26,7 @@ from app.modules.tool_gateway.service import execute_write
 from app.providers import registry as providers
 
 log = logging.getLogger(__name__)
+_ASK: ContextVar[str | None] = ContextVar("chat_ask", default=None)  # what the reply being written asks for
 HISTORY = 40  # messages given to the graph
 PHOTO_REQUEST = ("Please add photos now if you can: the fault, the error screen and the serial number plate. "
                  "Use the camera button below. It is fine to skip this.")
@@ -46,8 +48,11 @@ def _thread(row) -> dict:
 
 
 def _message(row) -> dict:
-    return {"message_id": row.message_id, "thread_id": row.thread_id, "role": row.role, "text": row.text,
-            "text_en": row.text_en, "created_at": _iso(row.created_at)}
+    out = {"message_id": row.message_id, "thread_id": row.thread_id, "role": row.role, "text": row.text,
+           "text_en": row.text_en, "created_at": _iso(row.created_at)}
+    if getattr(row, "ask", None):
+        out["ask"] = row.ask
+    return out
 
 
 def create_thread(engine: Engine, claims: Claims, language: str | None) -> dict:
@@ -77,11 +82,11 @@ def get_thread(engine: Engine, claims: Claims, thread_id: str) -> dict:
         return {**_thread(row), "messages": _messages(conn, thread_id)}
 
 
-def _add(conn, thread_id: str, role: str, body: str) -> dict:
+def _add(conn, thread_id: str, role: str, body: str, ask: str | None = None) -> dict:
     return _message(conn.execute(text(
-        "INSERT INTO app.chat_messages (message_id, thread_id, role, text, text_en, created_at) "
-        "VALUES (:m, :t, :r, :x, :x, :at) RETURNING *"),
-        {"m": sortable_id("m"), "t": thread_id, "r": role, "x": body, "at": datetime.now(UTC)}).first())
+        "INSERT INTO app.chat_messages (message_id, thread_id, role, text, text_en, created_at, ask) "
+        "VALUES (:m, :t, :r, :x, :x, :at, :k) RETURNING *"),
+        {"m": sortable_id("m"), "t": thread_id, "r": role, "x": body, "at": datetime.now(UTC), "k": ask}).first())
 
 
 def post_message(engine: Engine, claims: Claims, thread_id: str, body: str) -> dict:
@@ -102,10 +107,12 @@ def post_message(engine: Engine, claims: Claims, thread_id: str, body: str) -> d
             refusals.tell_lead(claims.sub, "customer chat", body, checked.reasons)
             _add(conn, thread_id, "assistant", BLOCKED_REPLY)
             return mine
+        _ASK.set(None)
         reply, ticket_id = _answer(engine, claims, thread, _messages(conn, thread_id)[-HISTORY:])
+        asked = _ASK.get()
         if not providers.get_adapter("guard").check(reply, direction="output").allowed:
-            reply = UNSAFE_REPLY
-        _add(conn, thread_id, "assistant", reply)
+            reply, asked = UNSAFE_REPLY, None
+        _add(conn, thread_id, "assistant", reply, asked)
         if ticket_id and ticket_id != thread.ticket_id:
             conn.execute(text("UPDATE app.chat_threads SET ticket_id = :k WHERE thread_id = :t"),
                          {"k": ticket_id, "t": thread_id})
@@ -133,6 +140,7 @@ def _answer(engine: Engine, claims: Claims, thread, history: list[dict]) -> tupl
         "thread_ticket_id": thread.ticket_id, "ticket_id": thread.ticket_id},
         tracer=PostgresAgentTracer(engine))
     action = state.get("action")
+    _ASK.set(state.get("ask"))
     if not action:
         return state["output"], thread.ticket_id
     if action["type"] == "link_ticket":
@@ -146,7 +154,8 @@ def _answer(engine: Engine, claims: Claims, thread, history: list[dict]) -> tupl
             "create_ticket", payload, actor=RlsContext.system(),
             idempotency_key=f"intake:{thread.thread_id}:{action['asset_id']}",
             operation=lambda: tk.create_ticket(engine, **payload, priority=action["priority"],
-                                               description=action.get("description"), fault_id=action.get("fault_id")))
+                                               description=action.get("description"), fault_id=action.get("fault_id"),
+                                               raised_by=claims.sub))
     except tk.OpenLimit as limit:  # the open-ticket limits (settings tickets.max_open_per_*)
         return str(limit), limit.ticket_id or thread.ticket_id
     enqueue(engine, "triage_ticket", {"ticket_id": ticket["ticket_id"]})
@@ -184,7 +193,8 @@ def _ask_for_a_person(claims: Claims, thread, said: str) -> None:
     about = f" about ticket {thread.ticket_id}" if thread.ticket_id else ""
     try:
         notifications.get_service().notify_role(
-            "lead", "escalation", f"A customer asked to speak to a person{about} (chat {thread.thread_id}): {said[:120]}")
+            "lead", "escalation", f"A customer asked to speak to a person{about} (chat {thread.thread_id}): {said[:120]}",
+            {"thread_id": thread.thread_id, **({"ticket_id": thread.ticket_id} if thread.ticket_id else {})})
     except Exception:
         log.exception("could not tell the leads that a customer wants a person")
 

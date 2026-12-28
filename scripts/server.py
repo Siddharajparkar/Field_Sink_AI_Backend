@@ -157,6 +157,10 @@ def cmd_deploy(args) -> int:
     subprocess.run(["sudo", "-u", SERVICE_USER, "-H", "env", f"DATABASE_URL={admin_url}", "PGOPTIONS=-c app.role=system",
                     str(backend / ".venv" / "bin" / "python"), "-m", "alembic", "upgrade", "head"],
                    cwd=backend, check=True)
+    # values an older release did not store (the engineer of each earlier repair): filled once, then nothing to do
+    subprocess.run(["sudo", "-u", SERVICE_USER, "-H", "env", f"DATABASE_URL={admin_url}", "PGOPTIONS=-c app.role=system",
+                    str(backend / ".venv" / "bin" / "python"), "-m", "scripts.seed.run", "--backfill"],
+                   cwd=backend, check=True)
     subprocess.run(["systemctl", "restart", "fieldserve-api"], check=True)
     if healthy():
         print(f"deployed {tag}")

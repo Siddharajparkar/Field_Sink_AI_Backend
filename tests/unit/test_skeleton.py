@@ -92,7 +92,7 @@ def test_cors_is_off_in_production_unless_configured():
 
     try:
         ports = register_real_adapters()
-        base = {"app_profile": "production", "adapters": ports, "jwt_secret": "j"}
+        base = {"app_profile": "production", "adapters": ports, "jwt_secret": "j", "database_url": "postgresql://x"}
         off = TestClient(create_app(settings=Settings(**base)))
         on = TestClient(create_app(settings=Settings(**base, cors_origins=["https://app.example.com"])))
     finally:

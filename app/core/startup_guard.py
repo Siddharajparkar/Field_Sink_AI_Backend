@@ -28,5 +28,7 @@ def check_startup(settings: Settings) -> None:
             problems.append(f"{port}: adapter '{name}' is a Fake or mock")
     if not settings.jwt_secret:
         problems.append("JWT_SECRET is not set")
+    if not settings.database_url:  # without one, routes would answer from the demo fixture files
+        problems.append("DATABASE_URL is not set: production never serves fixture data")
     if problems:
         raise StartupError("Refusing to start in production: " + "; ".join(problems))

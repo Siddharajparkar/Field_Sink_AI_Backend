@@ -83,10 +83,10 @@ def booked(conn: Connection, except_wo: str | None, cfg: Rules) -> dict[str, lis
     """Time already taken: the engineer's open work orders and the ones offered to them and not yet answered."""
     rows = conn.execute(text(
         "SELECT engineer_id, scheduled_at, est_hours, wo_id FROM svc.work_orders "
-        "WHERE engineer_id IS NOT NULL AND scheduled_at IS NOT NULL AND status NOT IN ('closed', 'cancelled') "
+        "WHERE engineer_id IS NOT NULL AND scheduled_at IS NOT NULL AND status NOT IN ('closed', 'cancelled', 'reworked') "
         "UNION ALL SELECT o.engineer_id, w.scheduled_at, w.est_hours, w.wo_id FROM app.offers o "
         "JOIN svc.work_orders w ON w.wo_id = o.wo_id "
-        "WHERE o.status = 'pending' AND w.scheduled_at IS NOT NULL AND w.status NOT IN ('closed', 'cancelled')"))
+        "WHERE o.status = 'pending' AND w.scheduled_at IS NOT NULL AND w.status NOT IN ('closed', 'cancelled', 'reworked')"))
     out: dict[str, list[Interval]] = {}
     for r in rows:
         if r.wo_id != except_wo:
@@ -126,14 +126,3 @@ def availability(conn: Connection, engineer_id: str, first: date, cfg: Rules) ->
         out.append(entry)
     return out
 
-
-def set_day(conn: Connection, engineer_id: str, day: date, working: bool, start: time, end: time, cfg: Rules) -> None:
-    """Replaces the roster rows of that day with one row; a zero-length row means off."""
-    begin = datetime.combine(day, time.min, cfg.zone)
-    conn.execute(text("DELETE FROM svc.engineer_availability WHERE engineer_id = :e AND starts_at >= :a "
-                      "AND starts_at < :b"), {"e": engineer_id, "a": begin, "b": begin + timedelta(days=1)})
-    starts = datetime.combine(day, start, cfg.zone) if working else begin
-    conn.execute(text("INSERT INTO svc.engineer_availability (availability_id, engineer_id, starts_at, ends_at) "
-                      "VALUES (:i, :e, :a, :b)"),
-                 {"i": f"av-{engineer_id}-{day.isoformat()}", "e": engineer_id, "a": starts,
-                  "b": datetime.combine(day, end, cfg.zone) if working else starts})

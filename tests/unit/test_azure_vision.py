@@ -44,7 +44,7 @@ def test_the_request_is_raw_bytes_with_the_key_and_the_read_feature():
     reading = vision_with(handler).read(b"IMAGE", "image/jpeg")
     req = seen[0]
     assert req.url.path == "/computervision/imageanalysis:analyze"
-    assert req.url.params["api-version"] == "2024-02-01" and req.url.params["features"] == "read"
+    assert req.url.params["api-version"] == "2024-02-01" and req.url.params["features"] == "read,tags"
     assert req.headers["Ocp-Apim-Subscription-Key"] == "KEY"
     assert req.headers["Content-Type"] == "application/octet-stream" and req.content == b"IMAGE"
     assert reading == PhotoReading(("E126",), "HI-SCAN 6040", "ERROR E126 Model: HI-SCAN 6040")
@@ -58,7 +58,7 @@ def test_a_caption_is_asked_for_only_when_switched_on_and_leads_the_text():
         return httpx.Response(200, json=read_result("E-202", caption="a control panel with a red light"))
 
     reading = vision_with(handler, caption=True).read(b"IMAGE", "image/png")
-    assert seen == ["read,caption"]
+    assert seen == ["read,tags,caption"]
     assert reading.visible_text == "a control panel with a red light E-202" and reading.error_codes == ("E-202",)
 
 
@@ -150,3 +150,29 @@ def test_the_reader_gets_the_photo_without_its_metadata(monkeypatch):
 def test_a_model_reply_that_is_not_json_is_a_photo_error():
     with pytest.raises(vision.PhotoError, match="could not be read"):
         vision.extract(FakeLLM(replies=["no idea"]), lambda t, u: jpeg(), "T-1", "U-1")
+
+
+def test_tags_are_kept_only_when_the_service_is_sure_of_them():
+    body = {**read_result("ERROR E126"), "tagsResult": {"values": [{"name": "screen", "confidence": 0.93},
+                                                                   {"name": "banana", "confidence": 0.2}]}}
+    reading = vision_with(lambda request: httpx.Response(200, json=body)).read(b"IMAGE", "image/jpeg")
+    assert reading.tags == ("screen",)
+
+
+def test_a_busy_service_is_asked_again_after_the_wait_it_names(monkeypatch):
+    monkeypatch.setattr("app.providers.vision.azure.time.sleep", lambda s: None)
+    answers = [httpx.Response(429, headers={"retry-after": "1"}), httpx.Response(503), httpx.Response(200, json=read_result("ERROR E126"))]
+    calls = []
+
+    def handler(request: httpx.Request):
+        calls.append(1)
+        return answers[len(calls) - 1]
+
+    assert vision_with(handler).read(b"IMAGE", "image/jpeg").error_codes == ("E126",)
+    assert len(calls) == 3
+
+    calls.clear()
+    answers[:] = [httpx.Response(500)] * 3
+    with pytest.raises(VisionUnavailable):
+        vision_with(handler).read(b"IMAGE", "image/jpeg")
+    assert len(calls) == 3  # two retries, then it gives up and the fallback reader is used

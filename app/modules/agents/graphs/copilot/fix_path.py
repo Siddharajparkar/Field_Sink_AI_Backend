@@ -1,4 +1,4 @@
-"""The Copilot fix path (tasks 182 to 184, M1): photo -> search query -> search -> enough? -> cited answer -> checks.
+"""FIXORA fix path (tasks 182 to 184, M1): photo -> search query -> search -> enough? -> cited answer -> checks.
 
 A LangGraph sub-graph built per request, for one caller. The caller's rights are fixed when the graph is built and are
 never part of the saved state. M3 adds it to the copilot graph (safety guard before it, intents around it):

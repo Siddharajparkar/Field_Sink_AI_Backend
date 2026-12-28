@@ -1,4 +1,4 @@
-"""What each assistant may talk about. The engineer's Copilot keeps to the selected ticket and its machine; the customer
+"""What each assistant may talk about. The engineer's FIXORA keeps to the selected ticket and its machine; the customer
 assistant to the customer's own equipment and tickets. Records are checked first (another ticket or machine, an error
 code the machine does not have), then the model judges the rest. The refusals are one line each, from config."""
 import re
@@ -53,7 +53,7 @@ def _judged(engine: Engine, ask: dict, ticket_id: str | None) -> str | None:
 
 
 def engineer(engine: Engine, message: str, job: dict, history: list[dict]) -> str | None:
-    """Why the Copilot must not answer, or None."""
+    """Why FIXORA must not answer, or None."""
     own = {str(job.get(k) or "").lower() for k in ("ticket_id", "wo_id", "serial_no")}
     found = _records(engine, message, own, {job["model_id"]} if job.get("model_id") else set())
     return found or _judged(engine, {

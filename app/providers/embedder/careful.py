@@ -1,6 +1,6 @@
 """An embedder for one question: it remembers what it already embedded, and retries a short failure.
 
-The Copilot searches the proven cases (tier 2) and then the manuals (tier 3) with the same text. With this wrapper
+FIXORA searches the proven cases (tier 2) and then the manuals (tier 3) with the same text. With this wrapper
 the text is embedded once (K9, C-2). A short error of the embedding service is tried again after a growing wait, the
 same way the ingestion pipeline does it (C-4).
 """

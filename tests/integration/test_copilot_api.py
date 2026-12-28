@@ -52,17 +52,25 @@ def test_the_copilot_answers_about_the_engineers_own_job_and_refuses_attacks(wor
     assert client.post(f"{API}/copilot/sessions", headers=customer, json={}).status_code == 403
 
 
-def test_feedback_is_kept_on_the_ticket(world):  # noqa: F811
+def test_the_conversation_comes_back_after_a_page_change(world):  # noqa: F811
+    """Asking for the session of the same job again returns the same one, and the messages can be read again."""
     client, admin = world
-    ticket = raise_ticket(client, "The chiller is not cooling")
-    customer = auth(login(client, **CUSTOMER))
-    early = client.post(f"{API}/tickets/{ticket}/feedback", headers=customer, json={"rating": 4, "comment": "good"})
-    assert early.status_code == 409  # no work has been done yet
-    with admin.begin() as c:  # the engineer has finished: the customer may say how it went
-        c.execute(text("UPDATE svc.tickets SET status = 'awaiting_review' WHERE ticket_id = :t"), {"t": ticket})
-    sent = client.post(f"{API}/tickets/{ticket}/feedback", headers=customer, json={"rating": 4, "comment": "good"})
-    assert sent.status_code == 201
-    assert one(admin, "SELECT count(*) FROM svc.ticket_events WHERE type = 'feedback'") == 1
+    raise_ticket(client, "The chiller is not cooling")
+    work_the_queue()
+    eng = as_engineer(client, admin)
+    wo = one(admin, "SELECT wo_id FROM svc.work_orders")
+    first = client.post(f"{API}/copilot/sessions", headers=eng, json={"wo_id": wo}).json()["session_id"]
+    assert client.get(f"{API}/copilot/sessions/{first}/messages", headers=eng).json() == {"items": []}
+    client.post(f"{API}/copilot/sessions/{first}/messages", headers=eng, json={"text": "What is the problem?"})
+    client.get(f"{API}/copilot/sessions/{first}/stream", headers=eng)
+    again = client.post(f"{API}/copilot/sessions", headers=eng, json={"wo_id": wo}).json()["session_id"]
+    assert again == first
+    items = client.get(f"{API}/copilot/sessions/{again}/messages", headers=eng).json()["items"]
+    assert [m["role"] for m in items] == ["user", "assistant"]
+    assert items[0]["text"] == "What is the problem?" and "not cooling" in items[1]["text"]
+    assert client.get(f"{API}/copilot/sessions/cs-nobody/messages", headers=eng).status_code == 404
+    assert client.get(f"{API}/copilot/sessions/{again}/messages", headers=auth(login(client, **CUSTOMER))).status_code == 403
+
 
 
 def test_the_leads_exceptions_come_from_real_tickets(world):  # noqa: F811

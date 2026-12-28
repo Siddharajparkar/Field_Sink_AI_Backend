@@ -22,7 +22,7 @@ COMPONENTS = to_jsonschema(SPEC["components"])
 ROLES = ["customer", "engineer", "lead"]
 
 PATH_VALUES = {
-    "/tickets/{id}": "t-1", "/tickets/{id}/timeline": "t-1", "/tickets/{id}/feedback": "t-1",
+    "/tickets/{id}": "t-1", "/tickets/{id}/timeline": "t-1",
     "/engineer/jobs/{id}/visit-pack": "wo-1", "/engineer/jobs/{id}/start": "wo-1", "/engineer/jobs/{id}/hand-back": "wo-1", "/engineer/jobs/{id}/hold": "wo-1", "/engineer/jobs/{id}/resume": "wo-1",
     "/jobs/{id}/notes": "wo-1", "/kb/documents/{id}/reingest": "man-x100", "/jobs/{id}/draft-log": "wo-1", "/jobs/{id}/confirm-log": "wo-1",
     "/jobs/{id}/request-review": "wo-1", "/jobs/{id}/review": "wo-1", "/jobs/{id}/fix-failed": "wo-1",
@@ -69,7 +69,7 @@ def token(client, role):
 def token_for_operation(client, op_id, role):
     if op_id == "reviewJob" and role == "customer":
         r = client.post(f"{API_PREFIX}/auth/login",
-                        json={"email": "placeholder2@example.invalid", "phone": "PLACEHOLDER-PHONE-2"})
+                        json={"identifier": "placeholder2@example.invalid", "password": "fieldserve-dev"})
         assert r.status_code == 200, r.text
         return r.json()["access_token"]
     return token(client, role)
@@ -215,7 +215,7 @@ def test_dev_login_is_not_mounted_in_production():
 
     try:
         ports = register_real_adapters()
-        app = create_app(settings=Settings(app_profile="production", adapters=ports, jwt_secret="j"))
+        app = create_app(settings=Settings(app_profile="production", adapters=ports, jwt_secret="j", database_url="postgresql://x"))
     finally:
         unregister_real_adapters()
     paths = set(app.openapi()["paths"])

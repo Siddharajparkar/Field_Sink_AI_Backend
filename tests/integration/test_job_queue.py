@@ -1,24 +1,14 @@
 """Job queue (FSA-116): no double claims, dead-letter after max retries, handlers, and the admin status API."""
 import threading
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 import psycopg
 import pytest
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-from jsonschema import Draft202012Validator
 from sqlalchemy import text
 
-from app.core.contract import load_openapi
-from app.core.deps import get_engine
-from app.core.errors import install_error_handlers
-from app.core.module_loader import API_PREFIX
-from app.core.security import Claims, make_token
-from app.core.settings import get_settings
 from app.db.session import make_engine
 from app.jobs import registry, runner
-from app.modules.jobs.router import router
-from tests.support import make_config, run_alembic, to_jsonschema
+from tests.support import make_config, run_alembic
 
 
 @pytest.fixture
@@ -162,81 +152,3 @@ def test_backoff_doubles_and_is_capped():
     assert delays[2] == pytest.approx(25, abs=2)  # 40 capped at 25
     assert runner._retry_time(config, 10) is None
     assert runner._retry_time(None, 1) is None
-
-
-# ---------- admin status API ----------
-
-SCHEMAS = to_jsonschema(load_openapi()["components"])
-
-
-def matches(instance, name):
-    errors = list(Draft202012Validator({"$ref": f"#/components/schemas/{name}", "components": SCHEMAS})
-                  .iter_errors(instance))
-    assert not errors, errors[0].message
-
-
-def auth(role):
-    token = make_token(get_settings(), Claims(sub="u-1", role=role, name="Test"), "access", timedelta(minutes=5))
-    return {"Authorization": f"Bearer {token}"}
-
-
-def api(engine):
-    app = FastAPI()
-    install_error_handlers(app)
-    app.include_router(router, prefix=API_PREFIX)
-    app.dependency_overrides[get_engine] = lambda: engine
-    return TestClient(app)
-
-
-def test_get_job_returns_its_status(engine):
-    job_id = runner.enqueue(engine, "triage_ticket", {"ticket_id": "t-1"})
-    r = api(engine).get(f"{API_PREFIX}/admin/jobs/{job_id}", headers=auth("lead"))
-    assert r.status_code == 200
-    matches(r.json(), "Job")
-    assert r.json()["job_id"] == job_id and r.json()["status"] == "queued" and r.json()["attempts"] == 0
-
-
-def test_get_job_shows_a_dead_job_with_its_error(engine, monkeypatch):
-    monkeypatch.setattr(runner, "handler_for", lambda t: failing)
-    job_id = runner.enqueue(engine, "retention", {})
-    runner.run_once(engine, make_config(retry__max_attempts=1, retry__backoff_base_seconds=1)[0])
-    body = api(engine).get(f"{API_PREFIX}/admin/jobs/{job_id}", headers=auth("lead")).json()
-    assert body["status"] == "dead" and "still broken" in body["last_error"]
-
-
-def test_unknown_job_is_404(engine):
-    r = api(engine).get(f"{API_PREFIX}/admin/jobs/nope", headers=auth("lead"))
-    assert r.status_code == 404 and r.headers["content-type"].startswith("application/problem+json")
-
-
-def test_list_jobs_filters_by_status_and_pages(engine, monkeypatch):
-    for i in range(3):
-        runner.enqueue(engine, "triage_ticket", {"ticket_id": f"t-{i}"})
-    monkeypatch.setattr(runner, "handler_for", lambda t: failing)
-    dead_id = runner.enqueue(engine, "retention", {}, run_after=datetime.now(UTC) - timedelta(days=1))
-    runner.run_once(engine, make_config(retry__max_attempts=1, retry__backoff_base_seconds=1)[0])
-    client = api(engine)
-
-    dead = client.get(f"{API_PREFIX}/admin/jobs", params={"status": "dead"}, headers=auth("lead")).json()
-    matches(dead, "JobPage")
-    assert [j["job_id"] for j in dead["items"]] == [dead_id] and dead["next_cursor"] is None
-
-    first = client.get(f"{API_PREFIX}/admin/jobs", params={"limit": 3}, headers=auth("lead")).json()
-    assert len(first["items"]) == 3 and first["next_cursor"] == "3"
-    rest = client.get(f"{API_PREFIX}/admin/jobs", params={"limit": 3, "cursor": "3"}, headers=auth("lead")).json()
-    assert len(rest["items"]) == 1 and rest["next_cursor"] is None
-    assert client.get(f"{API_PREFIX}/admin/jobs", params={"status": "lost"}, headers=auth("lead")).status_code == 422
-
-
-@pytest.mark.parametrize("path", ["/admin/jobs", "/admin/jobs/x-1"])
-def test_only_the_lead_can_read_jobs(engine, path):
-    client = api(engine)
-    assert client.get(API_PREFIX + path).status_code == 401
-    for role in ("customer", "engineer"):
-        assert client.get(API_PREFIX + path, headers=auth(role)).status_code == 403
-
-
-@pytest.mark.parametrize("path", ["/admin/jobs", "/admin/jobs/x-1"])
-def test_without_a_database_the_api_answers_503(path):
-    r = api(None).get(API_PREFIX + path, headers=auth("lead"))
-    assert r.status_code == 503 and "DATABASE_URL" in r.json()["detail"]

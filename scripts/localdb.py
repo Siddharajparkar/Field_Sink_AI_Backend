@@ -24,6 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DEMO_CONFIG = {"approval.cost_threshold": 100000, "auth.lockout_minutes": 15,
                "estimate.labour_rate_per_hour": 2200, "flags.learning_enabled": True,
                "approval.timer_minutes_by_priority": {"critical": 15, "high": 60, "medium": 240, "low": 480}}
+# The passkey step is switched off for now: at every start a stored value other than "off" is set back to "off" (the
+# change is audited). To let the lead's choice stand again, set this to None.
+PASSKEY_MODE_AT_START = "off"
 PHONE_PREFIX = "PLACEHOLDER-"  # the dataset marks its made-up numbers with this; removed so they can be typed
 
 
@@ -34,6 +37,8 @@ def apply_demo_config(config, store) -> None:
     for key, value in DEMO_CONFIG.items():
         if key not in stored:
             config.set(key, value, "localdb", "demo values")
+    if PASSKEY_MODE_AT_START and config.get("auth.passkey_mode") != PASSKEY_MODE_AT_START:
+        config.set("auth.passkey_mode", PASSKEY_MODE_AT_START, "localdb", "passkey step switched off for now")
 
 
 def recover_database(bin_dir: Path, folder: Path) -> None:
@@ -126,9 +131,15 @@ def prepare(url: str, keys: dict, reseed: bool, reset_passwords: bool) -> tuple[
             from scripts.seed.run import backfill_required_certificates
 
             backfill_required_certificates(url)
+        with admin.connect() as conn:
+            unnamed = conn.execute(text("SELECT count(*) FROM svc.work_orders_history WHERE engineer_id IS NULL")).scalar()
+        if unnamed:  # earlier repairs loaded before migration 0020 do not say who did them
+            from scripts.seed.run import backfill_history_engineers
+
+            backfill_history_engineers(url)
         with admin.begin() as conn:  # on your own server a password that is already set is left alone
             # a hash the auth module cannot read (the old seed fallback wrote base64) is replaced as well
-            conn.execute(text("UPDATE app.users SET password_hash = :h WHERE role <> 'customer' "
+            conn.execute(text("UPDATE app.users SET password_hash = :h WHERE active "
                               "AND (:reset OR password_hash IS NULL "
                               "OR password_hash !~ '^scrypt[$][0-9]+[$][0-9]+[$][0-9]+[$][0-9a-f]+[$][0-9a-f]+$')"),
                          {"h": hash_password(keys["staff_password"]), "reset": reset_passwords})
@@ -172,10 +183,10 @@ def prepare(url: str, keys: dict, reseed: bool, reset_passwords: bool) -> tuple[
         if not os.environ.get(name):
             env[name] = value
     info = (f"customers {counts[0]}, equipment {counts[1]}, tickets {counts[2]}, users {counts[3]}\n"
-            f"customer login : {customer.email}   phone: {customer.phone}\n"
+            f"customer login : {customer.email} or {customer.phone}  (same password as staff)\n"
             f"lead login     : {lead}\n"
             f"engineer login : {engineer}\n"
-            f"staff password : {keys['staff_password'] if reset_passwords else '(SEED_DEMO_PASSWORD)'}\n"
+            f"demo password  : {keys['staff_password'] if reset_passwords else '(SEED_DEMO_PASSWORD)'}\n"
             f"try in chat    : {customer.serial_no} is not working")
     return env, info
 

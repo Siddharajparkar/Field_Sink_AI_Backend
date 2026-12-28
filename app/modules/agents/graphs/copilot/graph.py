@@ -1,4 +1,4 @@
-"""Engineer Copilot graph: answer a question about one job from the database and the knowledge base only.
+"""Engineer FIXORA graph: answer a question about one job from the database and the knowledge base only.
 
 gather is done by the caller (facts.py and retrieval); the graph is pure: compose writes the answer from those
 facts, verify makes sure it rests on something. A real model (ADAPTERS__LLM=azure) words the answer from the same
@@ -34,6 +34,8 @@ def factual_answer(question: str, facts: dict) -> str:
     if not job:
         return ""
     lines = [f"{job.get('model_name') or 'Equipment'} (serial {job.get('serial_no')}): {job['summary']}"]
+    if facts.get("earlier_work"):  # a reopened ticket: what was done before, whatever is asked
+        lines.append("Earlier work on this ticket (the customer says the problem is not solved):\n" + facts["earlier_work"])
     if job.get("description") and _wants(question, "customer", "said", "report", "problem", "detail"):
         lines.append("The customer told us:\n" + job["description"])
     if not fault:

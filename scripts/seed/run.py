@@ -110,6 +110,20 @@ def backfill_qualifications(url: str) -> int:
     return len(held)
 
 
+def backfill_history_engineers(url: str) -> int:
+    """For a database filled before migration 0020: names the engineer of each earlier repair, so "Fixed before" shows
+    who did it. Only an empty engineer is filled, and only with an engineer the database knows. Returns the rows filled."""
+    cfg = load_config()
+    rows = [{"history_id": r["history_id"], "engineer_id": r["engineer_id"]}
+            for r in load_fixture(cfg, cfg.step("work_orders_history"))["svc.work_orders_history"] if r.get("engineer_id")]
+    with psycopg.connect(url) as conn, conn.cursor() as cur:
+        cur.executemany(
+            "UPDATE svc.work_orders_history h SET engineer_id = %(engineer_id)s WHERE h.history_id = %(history_id)s "
+            "AND h.engineer_id IS NULL AND EXISTS (SELECT 1 FROM svc.engineers e WHERE e.engineer_id = %(engineer_id)s)", rows)
+        cur.execute("SELECT count(*) FROM svc.work_orders_history WHERE engineer_id IS NOT NULL")
+        return cur.fetchone()[0]
+
+
 def backfill_required_certificates(url: str) -> None:
     """For a database filled before migration 0010: fills the empty certificate lists of the root causes."""
     cfg = load_config()
@@ -139,7 +153,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("steps", nargs="*", help="step names (default: all)")
     parser.add_argument("--dry-run", action="store_true", help="roll back after reporting")
     parser.add_argument("--list", action="store_true", help="list the steps and exit")
+    parser.add_argument("--backfill", action="store_true",
+                        help="fill values that databases loaded by an older release lack (safe to repeat), then exit")
     args = parser.parse_args(argv)
+    if args.backfill:
+        print(f"earlier repairs with an engineer: {backfill_history_engineers(cfg.database_url())}")
+        return
     if args.list:
         for s in cfg.steps:
             print(f"{s.name:<20} task {s.task:<4} {s.file:<26} {', '.join(s.order)}")
