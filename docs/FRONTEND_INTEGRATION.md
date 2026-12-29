@@ -46,7 +46,7 @@ Backend: `uv run python -m app` (see [SETUP.md](SETUP.md)); frontend: `npm ci; n
 | Engineer | Calendar | `GET /engineer/calendar` |
 | Lead | Board, ticket page | `GET /lead/board`, `GET /tickets`, `GET /tickets/{id}`, timeline, seen-before, `POST /tickets/{id}/dispatch`, `GET /lead/tickets/{id}/engineers`, `POST /lead/tickets/{id}/reassign` |
 | Lead | Approvals, exceptions, reassignments | `GET /approvals`, `POST /approvals/{id}/decide`, `GET /lead/exceptions`, `GET /lead/reassignments` |
-| Lead | Documents, learning | `GET /kb/documents`, `POST /kb/uploads`, `GET /learning/overview`, `GET /learning/approvals`, `POST /learning/approvals/{id}/decide` |
+| Lead | Documents, learning | `GET /kb/documents`, `POST /kb/uploads`, `GET /learning/overview` (with `refresh`, CC-057), `GET /learning/approvals`, `POST /learning/approvals/{id}/decide`; fixes carry `recent` and `superseded_by` |
 | Lead | People, settings, metrics, audit | `/admin/users`, `/admin/certifications`, `/admin/contacts`, `/admin/config/{key}`, `/lead/metrics`, `/lead/analytics`, `/audit` |
 | All | Notices | `GET /notifications`, `POST /notifications/{id}/read`, `GET /notifications/stream` |
 

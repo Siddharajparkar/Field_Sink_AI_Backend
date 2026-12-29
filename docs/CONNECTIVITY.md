@@ -589,5 +589,7 @@ $env:DATABASE_URL = "<the migrator or admin URL>"   # from Key Vault, never type
 uv run python -m scripts.seed.run --backfill        # prints: earlier repairs with an engineer: 300
 ```
 
+**Migration 0021** (the 120-day learning refresh: `last_confirmed_at` and `superseded_by` on learned fixes and lessons) fills the dates itself, so first setup, a re-run and `scripts/server.py deploy` need no extra step. Back up the shared Azure database first. The daily refresh stays off until `learning.refresh_enabled` is switched on in Settings.
+
 **Migration 0020** (first-come-first-served offers, the ask column and the engineer column of the repair history) must be
 applied after a database backup on the shared Azure database.

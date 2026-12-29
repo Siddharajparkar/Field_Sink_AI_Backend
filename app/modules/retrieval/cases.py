@@ -8,6 +8,7 @@ from sqlalchemy import Engine, text
 from app.core.deps import get_config_service
 from app.db.rls import RlsContext, rls_transaction
 from app.modules.feedback.service import confidence
+from app.modules.learning import recency
 from app.modules.learning.pii import redact
 from app.modules.learning.service import case_chunk_id, case_doc_id
 
@@ -15,7 +16,7 @@ READERS = ("engineer", "lead", "admin", "system")
 
 _WORKED = text(
     "SELECT case_id, fix, hours::float8 AS hours, counts, success_count, failure_count, caution, summary, "
-    "published_at FROM app.resolved_cases WHERE fault_id = :f AND (CAST(:m AS text) IS NULL OR model_id IS NULL "
+    "published_at, last_confirmed_at, superseded_by FROM app.resolved_cases WHERE fault_id = :f AND (CAST(:m AS text) IS NULL OR model_id IS NULL "
     "OR model_id = :m) AND status = 'active' AND NOT stale AND fix IS NOT NULL")
 _FAILED_CASES = text(
     "SELECT c.case_id, c.fix, c.failure_count, c.status, "
@@ -34,12 +35,13 @@ _TRIED = text(
     "WHERE r.ticket_id = :t AND o.worked = false AND o.followed IS NOT false ORDER BY o.at, r.rec_id")
 
 
-def _worked_entry(row) -> dict:
+def _worked_entry(row, window: int = 120, weight: float = 0.0) -> dict:
     summary = row.summary or {}
     entry = {"case_id": row.case_id, "fix": row.fix, "hours": row.hours, "parts": summary.get("parts", []),
              "occurrences": row.counts, "successes": row.success_count, "failures": row.failure_count,
              "caution": row.caution, "confidence": confidence(row.success_count, row.failure_count, row.caution),
-             "citation": None}
+             "citation": None, "recent": recency.is_recent(row.last_confirmed_at, row.success_count, window, weight),
+             "superseded_by": row.superseded_by or None}
     if row.published_at:  # only a published case can be cited: its section can be opened
         entry["citation"] = {"chunk_id": case_chunk_id(row.case_id), "doc_id": case_doc_id(row.case_id),
                              "section_ref": "fix", "doc_type": "resolved_case"}
@@ -59,8 +61,10 @@ def case_advice(engine: Engine, ctx: RlsContext, fault_id: str, model_id: str | 
         failed = conn.execute(_FAILED_CASES, params).all()
         tried = conn.execute(_TRIED, {"t": ticket_id}).all() if ticket_id else []
         pitfalls = conn.execute(_PITFALLS, params).all()
-    out["worked"] = sorted((_worked_entry(r) for r in worked),
-                           key=lambda c: (-c["confidence"], -c["occurrences"], c["case_id"]))
+    window, weight = recency.settings()  # recent confirmed fixes first, older ones after them, none removed
+    out["worked"] = sorted((_worked_entry(r, window, weight) for r in worked),
+                           key=lambda c: (*recency.rank_key(c["recent"], c["superseded_by"]), -c["confidence"],
+                                          -c["occurrences"], c["case_id"]))
     out["failed"] = [{"case_id": r.case_id, "fix": r.fix, "failures": r.failure_count,
                       "note": (f"Failed {r.failure_count} time(s)" + (" and was withdrawn" if r.status == "demoted" else "")
                                + (f". What worked instead: {redact(r.instead)}" if r.instead else "."))} for r in failed]

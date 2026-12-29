@@ -24,6 +24,7 @@ from sqlalchemy.types import Text
 
 from app.core import prompts
 from app.db.rls import RlsContext, rls_transaction
+from app.modules.learning import recency
 from app.providers.embedder.interface import EmbedderPort
 from app.providers.llm.interface import LLMPort
 from app.providers.reranker.fake import KeepOrder
@@ -209,7 +210,7 @@ FROM svc.work_orders_history h LEFT JOIN svc.assets a ON a.asset_id = h.asset_id
 WHERE h.fault_id = :fault AND h.fix IS NOT NULL
 """
 _SIMILAR_CASES_SQL = """
-SELECT case_id, fix, hours::float8 AS hours FROM app.resolved_cases
+SELECT case_id, fix, hours::float8 AS hours, last_confirmed_at, success_count, superseded_by FROM app.resolved_cases
 WHERE fault_id = :fault AND status = 'active' AND NOT stale AND fix IS NOT NULL
 """
 SCORE_SAME_FAULT_AND_MODEL = 1.0  # a closed work order for the same fault on the same model
@@ -231,8 +232,10 @@ def similar_cases(engine: Engine, ctx: RlsContext, fault_id: str, model_id: str 
         cases = conn.execute(text(_SIMILAR_CASES_SQL), {"fault": fault_id}).all()
     out = [{"case_id": r.case_id, "fix": r.fix, "hours": r.hours, "source": "work_order",
             "score": SCORE_SAME_FAULT_AND_MODEL if (model_id and r.same_model) else SCORE_SAME_FAULT} for r in history]
+    window, weight = recency.settings()  # a recent confirmed fix a little ahead, a replaced one a little behind
     out += [{"case_id": r.case_id, "fix": r.fix, "hours": r.hours, "source": "resolved_case",
-             "score": SCORE_RESOLVED_CASE} for r in cases]
+             "score": SCORE_RESOLVED_CASE + (0.1 * weight if recency.is_recent(r.last_confirmed_at, r.success_count, window, weight) else 0.0)
+             - (0.05 if r.superseded_by else 0.0)} for r in cases]
     out.sort(key=lambda c: (-c["score"], c["case_id"]))
     return out[:top_k]
 
@@ -348,6 +351,7 @@ def run_search(engine: Engine, ctx: RlsContext, question: str, embedder: Embedde
     with rls_transaction(engine, ctx) as conn:
         hits = hybrid_search(conn, ctx, keyword_text, vector, top_k=pool, min_score=min_score,
                              product_id=product_id, doc_types=doc_types)
+        hits = recency.boost_hits(conn, hits, config)  # recent learned fixes a little higher; nothing removed
     if reordering:
         hits = reranker.rerank(question, hits, top_k, product_hint or product_id)
     hits = _without_orders(hits)

@@ -222,4 +222,6 @@ def test_the_learning_page_shows_the_funnel_the_breaker_tiers_and_suggestions(wo
     assert sum(body["answers_by_tier"].values()) == 1 and "lessons_waiting" in body["funnel"]
     assert body["fast_path"]["enabled"] is True and body["fast_path"]["failure_limit"] == 0.5
     assert body["suggestions"]["threshold"]["current"] == 0.92
+    assert body["refresh"] == {"enabled": False, "window_days": 120, "last_run_at": None, "new_candidates": 0, "superseded": 0,
+                               "recent_cases": 0, "older_cases": 0, "replaced_cases": 0}
     assert client.get(f"{API}/learning/overview", headers=eng).status_code == 403

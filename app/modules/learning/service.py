@@ -274,6 +274,15 @@ def recent_cases(engine: Engine, limit: int = 20) -> list[dict]:
     """What the system has learned lately, for the lead to read (650)."""
     with rls_transaction(engine, SYSTEM) as conn:
         rows = conn.execute(text(
-            "SELECT case_id, status, fix, success_count AS successes, failure_count AS failures, caution "
+            "SELECT case_id, status, fix, success_count AS successes, failure_count AS failures, caution, "
+            "last_confirmed_at, superseded_by "
             "FROM app.resolved_cases ORDER BY created_at DESC, case_id LIMIT :n"), {"n": limit}).all()
-    return [dict(r._mapping) for r in rows]
+    from app.modules.learning import (
+        recency,  # imported here: recency imports the configuration, this module must not at load
+    )
+
+    window, weight = recency.settings()
+    return [{"case_id": r.case_id, "status": r.status, "fix": r.fix, "successes": r.successes, "failures": r.failures,
+             "caution": r.caution, "superseded_by": r.superseded_by or None,
+             "last_confirmed_at": r.last_confirmed_at.isoformat() if r.last_confirmed_at else None,
+             "recent": recency.is_recent(r.last_confirmed_at, r.successes, window, weight)} for r in rows]

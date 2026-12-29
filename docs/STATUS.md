@@ -14,6 +14,7 @@ real Azure chat model, embeddings, Content Safety and Vision, on a local databas
 | Engineer | Offers, jobs, calendar, FIXORA with sources, visit pack with repair time, set-up and travel, visit log, review request, "Fixed before" with the engineer's name |
 | Close | Customer review; stock, parts and repair history updated; "not fixed" reopens as a new work order (up to 2 rounds) |
 | Learning | Candidate case, evidence and safety gates, probation, lead approval, attribution of outcomes (proven on real Azure) |
+| Learning refresh | Rolling 120-day window: recent confirmed fixes first, older fixes kept and marked replaced when a newer one exists; daily `learning_refresh` job, off by default (proven on real Azure: queued 16 jobs, replaced 1 fix, a second run changed nothing) |
 | MCP | `sms`, `knowledge`, `calculator`, `toolbox` servers match their contracts; agents call them in-process |
 | Lead | Board by state (Allocation in progress = offered, nobody accepted), approvals, people, documents, settings, metrics, audit |
 | Screens | Person, company and site on every ticket; minimal customer Activity; engineer Activity without offer round-trips |

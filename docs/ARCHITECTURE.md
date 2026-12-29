@@ -60,7 +60,17 @@ number. A visit pack adds `est_hours` (the repair work), `setup_minutes` and, fr
 
 A settled job becomes a candidate case. Evidence and safety gates decide whether search may use it; it starts on
 probation and becomes active after enough followed successes or quiet days (`learning.min_successes_to_activate`,
-`learning.probation_days`). Later outcomes count for or against it. A lead approves fixes on `/lead/knowledge`.
+`learning.probation_days`). Later outcomes count for or against it. A lead approves fixes on `/lead/knowledge` (tab **Self learning**).
+
+**The 120-day refresh** keeps the knowledge current without deleting anything (`app/modules/learning/recency.py`, `refresh.py`).
+A fix is *recent* when a followed success or the lead's approval confirmed it inside `learning.window_days` (120) and it has at
+least one followed success (`last_confirmed_at`). Recent fixes are ranked first in "Fixed before", the advice, `similar_cases`, the
+fast path and search (a bounded lift of `learning.recency_weight`, 0.25; 0 ignores age); older fixes follow and are still used. The
+daily job `learning_refresh` (switched on with `learning.refresh_enabled`, off by default, needs `flags.learning_enabled`) queues
+the normal `learn_case` job for closed jobs of the window that never reached learning (at most `learning.refresh_batch`, 50, per
+run) and marks an older unconfirmed fix `superseded_by` a newer one for the same fault and model. The lead still approves every
+new case. A fix confirmed again loses the mark. Retention (3 months) never touches learned cases, lessons or the knowledge base.
+Migration 0021 adds `last_confirmed_at` and `superseded_by` to `app.resolved_cases` and `app.lessons` and fills existing rows.
 
 ## Security
 

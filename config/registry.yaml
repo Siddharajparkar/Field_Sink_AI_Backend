@@ -203,6 +203,14 @@ keys:
     {type: integer, min: 2, max: 120, default: 20, owner: M1, note: "Longest wait for FIXORA's model step. When it is slower the engineer gets the job facts with a note, not an error (K9)."}
   copilot.embed_retries:
     {type: integer, min: 0, max: 5, default: 2, owner: M1, note: "Extra tries, with growing waits, when embedding the engineer's question fails (K9)."}
+  learning.refresh_enabled:
+    {type: boolean, default: false, owner: M1, note: "Switches the daily learning refresh on (it also needs flags.learning_enabled): closed jobs of the last window_days that never reached the learning loop are queued for it, and an older fix that nobody confirmed inside the window is marked as replaced by a newer one for the same fault and model. Nothing is deleted."}
+  learning.window_days:
+    {type: integer, min: 7, max: 365, default: 120, owner: M1, note: "The rolling window of the learning refresh, in days. A fix confirmed inside it (a followed success or the lead's approval) counts as recent and is ranked before older fixes. Older fixes are kept and still found."}
+  learning.recency_weight:
+    {type: number, min: 0, max: 1, default: 0.25, owner: M1, note: "How much a recent confirmation lifts a learned fix in search (its score is multiplied by 1 plus this). 0 ignores age everywhere. Only a fix with at least one followed success counts as recent."}
+  learning.refresh_batch:
+    {type: integer, min: 1, max: 1000, default: 50, owner: M1, note: "Most closed jobs the daily learning refresh sends to the learning loop in one run (keeps the AI cost bounded)."}
   learning.breaker_window_days:
     {type: integer, min: 1, max: 90, default: 7, owner: M1, note: "Circuit breaker (K12): days of followed fast-path fixes it looks at."}
   learning.breaker_failure_rate:
