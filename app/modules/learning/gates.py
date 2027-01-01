@@ -188,8 +188,8 @@ def decide_lesson(engine: Engine, lesson_id: str, approve: bool, lead_id: str, e
             ingest.dispose()
     status = "active" if approve else "quarantined"
     with rls_transaction(engine, SYSTEM) as conn:
-        conn.execute(text("UPDATE app.lessons SET status = :s WHERE lesson_id = :l AND status = 'candidate'"),
-                     {"s": status, "l": lesson_id})
+        conn.execute(text("UPDATE app.lessons SET status = :s, last_confirmed_at = now() "
+                          "WHERE lesson_id = :l AND status = 'candidate'"), {"s": status, "l": lesson_id})
     _event(engine, lesson["ticket_id"], "learning.decision", {"lesson_id": lesson_id, "approved": approve,
                                                                "by": lead_id})
     get_audit_writer().write(AuditEntry(actor=lead_id, action="learning.decide_lesson", entity=lesson_id,
@@ -216,6 +216,8 @@ def decide(engine: Engine, case_id: str, approve: bool, lead_id: str, embedder, 
         if not ingest_url:
             raise ValueError("Publishing needs the knowledge database login (DATABASE_URL_INGEST)")
         set_status(engine, case_id, "probation")
+        with rls_transaction(engine, SYSTEM) as conn:  # the lead's approval counts as a confirmation (refresh window)
+            conn.execute(text("UPDATE app.resolved_cases SET last_confirmed_at = now() WHERE case_id = :c"), {"c": case_id})
         ingest = create_engine(ingest_url)
         try:
             publish_case(engine, ingest, case_id, embedder)

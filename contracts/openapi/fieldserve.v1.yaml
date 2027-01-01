@@ -1798,7 +1798,7 @@ components:
       properties:
         times: {type: integer, description: earlier closed jobs with this fault}
         past_repairs: {type: array, items: {type: object, properties: {fix: {type: string}, hours: {type: number, nullable: true}, closed_at: {type: string, nullable: true}, ticket_id: {type: string, nullable: true}, wo_id: {type: string, nullable: true}, problem: {type: string, nullable: true}, engineer_name: {type: string, nullable: true, description: who did the repair}, root_cause: {type: string, nullable: true}, serial_no: {type: string, nullable: true}, parts_used: {type: array, items: {type: string}}}}}
-        worked: {type: array, items: {type: object, properties: {case_id: {type: string}, fix: {type: string}, successes: {type: integer}, failures: {type: integer}, occurrences: {type: integer}, caution: {type: boolean}, confidence: {type: number}}}}
+        worked: {type: array, items: {type: object, properties: {case_id: {type: string}, fix: {type: string}, successes: {type: integer}, failures: {type: integer}, occurrences: {type: integer}, caution: {type: boolean}, confidence: {type: number}, recent: {type: boolean, description: "Confirmed inside the refresh window and followed at least once"}, superseded_by: {type: string, nullable: true, description: "A newer fix for the same fault and model replaced this one in the ranking; it is kept and still found"}}}}
         failed: {type: array, items: {type: object, properties: {fix: {type: string}, note: {type: string}}}}
         already_tried: {type: array, items: {type: object, properties: {fix: {type: string}, note: {type: string}}}}
         pitfalls: {type: array, description: "Approved lessons for this fault: fixes that did not work, and why (K6).", items: {type: object, properties: {lesson_id: {type: string}, text: {type: string}}}}
@@ -1929,10 +1929,22 @@ components:
       type: object
       required: [funnel, cases, fast_path, answers_by_tier, suggestions]
       properties:
+        refresh:
+          type: object
+          description: "The 120-day learning refresh: a rolling window, recent confirmed fixes ranked first, older fixes kept (CC-057)."
+          properties:
+            enabled: {type: boolean}
+            window_days: {type: integer}
+            last_run_at: {type: string, format: date-time, nullable: true}
+            new_candidates: {type: integer, description: "Jobs queued for learning by the last run"}
+            superseded: {type: integer, description: "Fixes the last run marked as replaced by a newer one"}
+            recent_cases: {type: integer}
+            older_cases: {type: integer}
+            replaced_cases: {type: integer}
         funnel: {type: object, description: "Count per status (candidate, probation, active, demoted, quarantined), stale, lessons_waiting, lessons_active", additionalProperties: {type: integer}}
         cases:
           type: array
-          items: {type: object, required: [case_id, status], properties: {case_id: {type: string}, status: {type: string}, fix: {type: string, nullable: true}, successes: {type: integer}, failures: {type: integer}, caution: {type: boolean}}}
+          items: {type: object, required: [case_id, status], properties: {case_id: {type: string}, status: {type: string}, fix: {type: string, nullable: true}, successes: {type: integer}, failures: {type: integer}, caution: {type: boolean}, recent: {type: boolean, description: "Confirmed inside the refresh window and followed at least once"}, superseded_by: {type: string, nullable: true, description: "A newer fix for the same fault and model replaced this one in the ranking; it is kept and still found"}}}
         fast_path:
           type: object
           properties:
@@ -2010,7 +2022,7 @@ components:
       type: object
       required: [items]
       properties:
-        items: {type: array, items: {type: object, required: [case_id, status], properties: {case_id: {type: string}, status: {type: string}, fix: {type: string, nullable: true}, successes: {type: integer}, failures: {type: integer}, caution: {type: boolean}}}}
+        items: {type: array, items: {type: object, required: [case_id, status], properties: {case_id: {type: string}, status: {type: string}, fix: {type: string, nullable: true}, successes: {type: integer}, failures: {type: integer}, caution: {type: boolean}, recent: {type: boolean, description: "Confirmed inside the refresh window and followed at least once"}, superseded_by: {type: string, nullable: true, description: "A newer fix for the same fault and model replaced this one in the ranking; it is kept and still found"}}}}
     LeadAnalytics:
       type: object
       required: [chats_started, chats_with_ticket, drop_offs, ratings_by_week, fast_path_hits, cases, duplicates_linked, repeat_faults, proof_flags]

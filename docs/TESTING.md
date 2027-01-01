@@ -46,6 +46,7 @@ Needs `az login` and access to the Key Vault ([CONNECTIVITY.md](CONNECTIVITY.md)
 | Every backend feature used like a person would | `uv run python -m scripts.e2e_real_azure` |
 | Search quality of the held-out questions | `uv run python scripts/retrieval_check.py` |
 | Answers are built from the retrieved passages | `uv run python scripts/eval_answers.py` |
+| The 120-day refresh (real PostgreSQL: ranking, replaced marks, the daily job, batch, off switch, migration 0021 up and down) | `uv run pytest tests/integration/test_learning_refresh.py` |
 | MCP servers and the learning loop on a running backend | `uv run python -m scripts.audit_mcp_learning` (29 checks) |
 | One ticket through the whole job, real logins | `uv run python scripts/walkthrough.py` (backend started by `scripts/local_demo.py`) |
 | First setup and re-run with real services | start `uv run python -m scripts.run_local_azure` on a new `FIELDSERVE_DB_DIR`; stop it; empty `svc.work_orders_history.engineer_id`; start it again on the same folder; every repair shows an engineer (this is how the 28 December backfill was verified) |
@@ -59,6 +60,7 @@ embeddings over the full corpus has therefore not been re-tested since the corpu
 |---|---|
 | Customer | chat creates a ticket; the ticket's Activity lists only Ticket created, Ticket allocation in progress, Status: Accepted, Status: Scheduled |
 | Lead | board lane **Allocation in progress** holds only tickets nobody accepted, each showing "Offered to ..." or "Waiting for an engineer"; cards show person, company and site; Ticket 360 shows the same |
+| Lead | Knowledge has two tabs at the top, **Knowledge base** and **Self learning** (also `/lead/knowledge?view=self-learning`); the second shows the pipeline, waiting fixes with Approve and Reject, learned fixes, the fast path and the state legend; approving updates the counts |
 | Engineer | job shows the customer, company and site; repair time reads like "18 min" or "1 h 30 min"; set-up and travel time and distance show; Activity has no "taken" or "broadcast" lines and keeps Status: Accepted; "Fixed before" names an engineer |
 
 ## 5. Not tested

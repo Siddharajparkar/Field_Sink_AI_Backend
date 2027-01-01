@@ -23,7 +23,7 @@ If nobody accepts in time the model offers the job to another engineer; the lead
 |---|---|
 | Customer | the ticket, with an Activity of four steps only: **Ticket created**, **Ticket allocation in progress**, **Status: Accepted**, **Status: Scheduled** |
 | Engineer | their jobs and jobs offered to them; per job: the customer's person, company and site, repair time, set-up and travel time and distance, FIXORA, "Fixed before" (who fixed this fault before and how), Activity (without the broadcast and taken lines; one "offered" line) |
-| Lead | the board by state (the offered state is titled **Allocation in progress**); each card shows the person, the company, the site and either the engineer who accepted or who it is offered to; the ticket page with the full timeline |
+| Lead | the board by state (the offered state is titled **Allocation in progress**); each card shows the person, the company, the site and either the engineer who accepted or who it is offered to; the ticket page with the full timeline; **Knowledge, Self learning** tab: the learning pipeline with live counts, a **Staying up to date** card (recent, older and replaced fixes; what the last daily check found), the fixes and lessons waiting for approval (approve or reject), the learned fixes with worked and failed counts, the fast path, where FIXORA's answers come from, and what each state means |
 
 "Fixed before" shows the engineer of each earlier repair. A repair whose engineer cannot be found shows "Engineer not
 detected"; the seed data and the backfill (see [SETUP.md](SETUP.md)) name all 300 earlier repairs.

@@ -68,7 +68,8 @@ def score_outcome(engine: Engine, outcome_id: str, *, attributed: bool, demote_a
         if not case_id:
             return None
         if row.worked:
-            sql = "UPDATE app.resolved_cases SET success_count = success_count + 1"
+            sql = ("UPDATE app.resolved_cases SET success_count = success_count + 1, last_confirmed_at = now(), "
+                   "superseded_by = NULL")
         elif attributed:
             sql = "UPDATE app.resolved_cases SET failure_count = failure_count + 1, caution = true"
         else:

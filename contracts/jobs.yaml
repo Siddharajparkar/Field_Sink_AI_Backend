@@ -39,6 +39,11 @@ jobs:
       type: object
       required: [wo_id]
       properties: {wo_id: {type: string}}
+  learning_refresh:
+    description: Once a day, when learning.refresh_enabled is on, queue learning for recent closed jobs that never reached it, and mark an older unconfirmed fix as replaced by a newer one for the same fault and model. Deletes nothing.
+    payload:
+      type: object
+      properties: {}
   reflect_failure:
     description: Build a lesson from a failed fix.
     payload:

@@ -13,6 +13,7 @@ from sqlalchemy import Engine, text
 
 from app.db.rls import RlsContext, rls_transaction
 from app.modules.feedback.service import confidence
+from app.modules.learning import recency
 from app.modules.learning.service import case_chunk_id, case_doc_id, unpublish_case
 from app.modules.retrieval.cases import READERS
 from app.modules.retrieval.service import log_search, search
@@ -27,7 +28,7 @@ SHADOW_TOP = 4
 
 _GATE = "c.status = 'active' AND NOT c.stale AND NOT c.caution AND c.failure_count <= c.success_count AND c.fix IS NOT NULL"
 _COLUMNS = ("c.case_id, c.fix, c.hours::float8 AS hours, c.counts, c.success_count, c.failure_count, c.summary, "
-            "c.fault_id, c.published_at")
+            "c.fault_id, c.published_at, c.last_confirmed_at, c.superseded_by")
 
 
 @dataclass(frozen=True)
@@ -90,12 +91,16 @@ def tier1(engine: Engine, ctx: RlsContext, model_id: str, fault_id: str, symptom
             f"FROM app.resolved_cases c WHERE c.model_id = :m AND c.fault_id = :f AND {_GATE}"),
             {"m": model_id, "f": fault_id, "a": asset_id}).all()
     ranked = []
+    window, weight = recency.settings()
     for row in rows:
         match = symptom_match((row.summary or {}).get("symptoms", ""), symptoms)
         if match is not None and match < min_overlap:
             continue
         case = _case(row)
-        ranked.append(((not row.same_asset, -(match or 0.0), -case.confidence, -case.occurrences, case.case_id), case))
+        recent = recency.is_recent(row.last_confirmed_at, row.success_count, window, weight)
+        # the newest confirmed fix for the fault and model wins; an older or replaced one only when nothing newer matches
+        ranked.append(((not row.same_asset, *recency.rank_key(recent, row.superseded_by), -(match or 0.0),
+                        -case.confidence, -case.occurrences, case.case_id), case))
     if not ranked:
         return None
     ordered = [case for _, case in sorted(ranked, key=lambda pair: pair[0])]

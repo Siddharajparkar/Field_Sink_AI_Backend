@@ -10,17 +10,20 @@ from app.jobs.runner import POLL_SECONDS, enqueue, run_once
 
 log = logging.getLogger(__name__)
 TIMER_SECONDS = 60
-RETENTION_SECONDS = 86_400  # the retention job runs once a day
+RETENTION_SECONDS = 86_400  # the retention and learning refresh jobs run once a day
 
 
 async def _loop(engine, config) -> None:
     clock = asyncio.get_running_loop().time
-    swept = kept = None
+    swept = kept = refreshed = None
     while True:
         try:
             if kept is None or clock() - kept >= RETENTION_SECONDS:
                 await asyncio.to_thread(enqueue, engine, "retention", {})
                 kept = clock()
+            if refreshed is None or clock() - refreshed >= RETENTION_SECONDS:
+                await asyncio.to_thread(enqueue, engine, "learning_refresh", {})
+                refreshed = clock()
             if swept is None or clock() - swept >= TIMER_SECONDS:
                 await asyncio.to_thread(enqueue, engine, "ticket_timers", {})
                 swept = clock()

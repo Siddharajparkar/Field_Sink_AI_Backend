@@ -12,7 +12,7 @@ from app.core.fixtures import NOW, load
 from app.core.security import Claims
 from app.core.settings import get_settings
 from app.db.rls import RlsContext, rls_transaction
-from app.modules.learning import gates, service, suggest
+from app.modules.learning import gates, recency, service, suggest
 from app.modules.retrieval.fastpath import breaker
 from app.modules.retrieval.fastpath import service as fastpath
 from app.providers import registry
@@ -81,10 +81,27 @@ def get_learning_overview():
             "SELECT tier, count(*) AS n FROM app.copilot_messages WHERE role = 'assistant' AND tier IS NOT NULL "
             "AND created_at >= now() - interval '30 days' GROUP BY tier"))}
     seen = breaker.failure_rates(engine, int(config.get("learning.breaker_window_days")))
+    window, _ = recency.settings(config)
+    with rls_transaction(engine, RlsContext.system()) as conn:
+        recent_cases = conn.execute(text(
+            "SELECT count(*) FROM app.resolved_cases WHERE status IN ('probation', 'active') "
+            "AND last_confirmed_at >= now() - make_interval(days => :d)"), {"d": window}).scalar()
+        older_cases = conn.execute(text(
+            "SELECT count(*) FROM app.resolved_cases WHERE status IN ('probation', 'active') "
+            "AND (last_confirmed_at IS NULL OR last_confirmed_at < now() - make_interval(days => :d))"), {"d": window}).scalar()
+        replaced = conn.execute(text("SELECT count(*) FROM app.resolved_cases WHERE superseded_by IS NOT NULL")).scalar()
+        last = conn.execute(text("SELECT at, after FROM app.audit_log WHERE action = 'learning.refresh' "
+                                 "ORDER BY at DESC LIMIT 1")).first()
+    ran = (last.after or {}) if last else {}
+    refresh = {"enabled": bool(config.get("learning.refresh_enabled")), "window_days": window,
+               "last_run_at": last.at.isoformat() if last else None, "new_candidates": int(ran.get("queued", 0)),
+               "superseded": int(ran.get("superseded", 0)), "recent_cases": recent_cases, "older_cases": older_cases,
+               "replaced_cases": replaced}
     embedder = registry.get_adapter("embedder")
     llm = None if registry.is_fake("llm", registry.selected()["llm"]) else registry.get_adapter("llm")
     return {
         "funnel": funnel,
+        "refresh": refresh,
         "cases": service.recent_cases(engine),
         "fast_path": {
             "enabled": bool(config.get("flags.fastpath_enabled")),
